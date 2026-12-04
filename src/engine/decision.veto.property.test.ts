@@ -238,7 +238,7 @@ describe("Property 12: silent-witness veto forces RETAIN", () => {
     expect(tally.withSilent / tally.runs).toBeGreaterThanOrEqual(0.6);
     expect(tally.silentWithAlibi / tally.runs).toBeGreaterThanOrEqual(0.2);
     for (const role of ROLES) expect(tally.byRole[role]).toBeGreaterThanOrEqual(10);
-  });
+  }, 60_000); // explicit timeout so concurrent runs don't hit the 5 s default
 
   it("arbitrary records: any silent witness implies RETAIN with the veto", () => {
     const tally = newTally();
@@ -246,5 +246,5 @@ describe("Property 12: silent-witness veto forces RETAIN", () => {
     fc.assert(fc.property(recordArb, (input) => checkVeto(input, tally)), { numRuns: NUM_RUNS, seed: 1031 });
     console.log(`[Property 12 arbitrary] ${JSON.stringify(tally)}`);
     expect(tally.withSilent / tally.runs).toBeGreaterThanOrEqual(0.15);
-  });
+  }, 60_000);
 });

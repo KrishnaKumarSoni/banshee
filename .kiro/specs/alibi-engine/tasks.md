@@ -113,21 +113,21 @@ Safety rule for every task: when a property or the bench FN check fails, make th
     - Pure, input unchanged; only target channel from start to Onset changes; sample counts kept; all randomness from Seeded_RNG
     - Noise amplitude ∝ strength × Reference_Segment amplitude; Ghost_Pulse takes `{rateBpm, jitter}` (jitter 0 periodic for now)
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.10, 10.11_
-  - [-]* 7.2 Write property test for possession purity and locality
+  - [x]* 7.2 Write property test for possession purity and locality
     - **Property 13: Possession purity and locality**
     - **Validates: Requirements 10.2, 10.3**
   - [ ]* 7.3 Write property test that Ghost_Pulse jitter 0 is periodic
     - **Property 14: Ghost_Pulse jitter 0 is periodic**
     - **Validates: Requirements 10.8**
 
-- [ ] 8. Metrics and benchmark CLI
+- [x] 8. Metrics and benchmark CLI
   - [x] 8.1 Implement `src/engine/metrics.ts` (`computeMetrics`)
     - TP/FN/TN/FP, false alarms caught, true alarms missed, PhysioNet score; null on zero denominator
     - _Requirements: 11.1, 11.2, 11.3_
   - [ ]* 8.2 Write property test for the metrics counting invariant
     - **Property 15: Metrics counting invariant**
     - **Validates: Requirements 11.4**
-  - [-] 8.3 Implement `scripts/bench.ts` (`npm run bench`)
+  - [x] 8.3 Implement `scripts/bench.ts` (`npm run bench`)
     - 122 records × 5 conditions (clean + 4 grid possessions, Assumption 10 params) for Banshee and Naive_Filter
     - FN sweep (Assumption 11): every grid possession × every channel × every true alarm at starts Onset-30, -16, -8 s
     - Write `public/results/benchmark.json` (per record/condition verdicts + rule; per split/condition metrics; sweep attack count and offenders); deterministic except `generatedAt`
@@ -137,7 +137,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [ ]* 8.4 Write integration tests for bench: non-zero exit on an injected FN fixture, and two runs identical except `generatedAt`
     - _Requirements: 13.6, 13.7_
 
-- [ ] 9. Checkpoint: run `npm test` and `npm run bench`
+- [-] 9. Checkpoint: run `npm test` and `npm run bench`
   - Ensure all tests pass and the bench exits zero with real dev/test numbers in `public/results/benchmark.json`, ask the user if questions arise.
 
 - [ ] 10. Refine detectors and trust checks on dev only
