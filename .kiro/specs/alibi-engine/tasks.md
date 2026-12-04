@@ -105,7 +105,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [ ]* 5.3 Write an integration test for datacheck exit code using a fixture where a true alarm is SUPPRESSed
     - _Requirements: 12.3_
 
-- [ ] 6. Checkpoint: run `npm test` and `npm run datacheck`
+- [x] 6. Checkpoint: run `npm test` and `npm run datacheck`
   - Ensure all tests pass and no true alarm is SUPPRESSed on clean data, ask the user if questions arise.
 
 - [ ] 7. Grid possessions
