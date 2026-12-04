@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { AnalysisResult } from "../data/analysis";
 import { engineErrorTitle } from "../data/analysis";
 import { t } from "../strings";
@@ -27,6 +28,17 @@ export function AlibiReport({ recordId, label, result, revealCount, showRule, sh
   const shown = Math.max(0, Math.min(reports.length, Math.floor(revealCount)));
   const questioning = result?.ok === true && shown < reports.length;
 
+  // When the case file scrolls internally (1440x900, 1280x720), keep the newest
+  // statement, rule or verdict in view as it is revealed. Scrolls only this
+  // container, never the page.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el || el.scrollHeight <= el.clientHeight || typeof el.scrollTo !== "function") return;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+  }, [shown, showRule, showVerdict]);
+
   return (
     <section className={["case-file", "panel", className].filter(Boolean).join(" ")} aria-label={t("report.title")}>
       <header className="case-head">
@@ -34,7 +46,7 @@ export function AlibiReport({ recordId, label, result, revealCount, showRule, sh
         <h2 className="case-number num">{t("report.caseNumber", { id: recordId })}</h2>
       </header>
 
-      <div className="case-body">
+      <div className="case-body" ref={bodyRef}>
         {result === null && <p className="case-note">{t("report.awaiting")}</p>}
 
         {result !== null && !result.ok && (

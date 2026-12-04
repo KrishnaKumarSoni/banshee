@@ -926,8 +926,14 @@ button {
   min-width: 0;
 }
 
+/* Failed check sits on one line (label then value) so a 4-witness case file
+ * keeps its verdict and expert label in view at 1920x1080 (Req 13.3). */
 .witness-fact-wide {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
 }
 
 .witness-fact dt {

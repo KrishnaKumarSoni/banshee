@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Banshee</title>
+  <!-- Black monitor tile (theme bg #000, panel #0b0d10). -->
+  <rect width="32" height="32" rx="6" fill="#000"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="5.5" fill="none" stroke="#0b0d10"/>
+  <!-- Veiled wraith: a hood over two eyes (theme text-dim #8b95a1, text #d8dde3). -->
+  <path d="M8 20 V13 a8 8 0 0 1 16 0 V20" fill="none" stroke="#8b95a1" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="13" cy="14" r="1.6" fill="#d8dde3"/>
+  <circle cx="19" cy="14" r="1.6" fill="#d8dde3"/>
+  <!-- ECG trace: one beat, then the flatline (theme ecg #39ff6a). -->
+  <path d="M3 24 H9 L11 19 L13 28 L15 24 H29" fill="none" stroke="#39ff6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
