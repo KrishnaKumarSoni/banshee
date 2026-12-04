@@ -1,0 +1,79 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create the Vite + React + TypeScript project with strict mode, npm scripts and README": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363030476
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363143442
+      }
+    ],
+    "1.2 Add engine foundations: `types.ts`, `rng.ts`, `thresholds.ts`": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363143456
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363644928
+      }
+    ],
+    "2.1 Implement `scripts/prepare_data.py`": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363144006
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363646048
+      }
+    ],
+    "2. Prepare the data": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363646051
+      }
+    ],
+    "1.3 Write the engine purity guard test": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363646428
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363756687
+      }
+    ],
+    "3.1 Implement `src/engine/codec.ts` (`decode`, `encode`, `CodecError`)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363646866
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363757647
+      }
+    ],
+    "1. Scaffold the project": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363756691
+      }
+    ]
+  }
+}

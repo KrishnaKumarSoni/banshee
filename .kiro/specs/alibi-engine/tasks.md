@@ -8,25 +8,25 @@ Safety rule for every task: when a property or the bench FN check fails, make th
 
 ## Tasks
 
-- [ ] 1. Scaffold the project
-  - [ ] 1.1 Create the Vite + React + TypeScript project with strict mode, npm scripts and README
+- [x] 1. Scaffold the project
+  - [x] 1.1 Create the Vite + React + TypeScript project with strict mode, npm scripts and README
     - `tsconfig` `strict: true`; Vite `base: "./"` for GitHub Pages sub-paths
     - Scripts: `dev`, `build`, `test` (`vitest --run`), `bench` (`tsx scripts/bench.ts`), `datacheck` (`tsx scripts/datacheck.ts`)
     - `fast-check` under runtime `dependencies`; `vitest`, `tsx` under devDependencies
     - README: PhysioNet/CinC 2015 attribution (ODC Attribution License) and "research prototype, not a medical device"
     - `.gitignore` covers `data/raw/` and `.venv/`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.7_
-  - [ ] 1.2 Add engine foundations: `types.ts`, `rng.ts`, `thresholds.ts`
+  - [x] 1.2 Add engine foundations: `types.ts`, `rng.ts`, `thresholds.ts`
     - Types from the design (Role, Verdict, Channel, ProcessedRecord, ChannelReport, DecisionRule, Explanation)
     - Seeded_RNG (mulberry32), pure; constants: Onset 30.0 s, fs 125, 3750 samples, Evidence_Window [14,30), Reference_Segment [0,10), gap limit 4.0 s, refractory 0.3 s
     - Every threshold in `thresholds.ts` tagged `tunedOn: "dev"`
     - _Requirements: 5.10, 10.10_
-  - [ ] 1.3 Write the engine purity guard test
+  - [x] 1.3 Write the engine purity guard test
     - Fails if any file under `src/engine/` contains `Math.random`, imports `react`, or references `window` or `document`
     - _Requirements: 1.6_
 
-- [ ] 2. Prepare the data
-  - [ ] 2.1 Implement `scripts/prepare_data.py`
+- [x] 2. Prepare the data
+  - [x] 2.1 Implement `scripts/prepare_data.py`
     - Read ALARMS, select `Asystole`; download `.hea`/`.mat` into `data/raw/`, skip existing, retry ×3 then exit non-zero naming the file
     - Use `wfdb` if it imports, else scipy `.mat` + hand-parsed `.hea`
     - Keep [Onset-30 s, Onset), anti-alias resample to 125 Hz (3750 samples); keep ECG leads, ABP, PLETH; drop RESP and unknown signals with a log line
@@ -39,7 +39,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
     - _Requirements: 2.11_
 
 - [ ] 3. Record codec and loaders
-  - [ ] 3.1 Implement `src/engine/codec.ts` (`decode`, `encode`, `CodecError`)
+  - [x] 3.1 Implement `src/engine/codec.ts` (`decode`, `encode`, `CodecError`)
     - physical = stored × scale + offset, `null` → NaN; error names record and field on missing field or length ≠ 3750
     - _Requirements: 3.1, 3.2, 3.3_
   - [ ] 3.2 Implement record loaders for Node (`scripts/lib/loadRecords.ts`, reads `public/data/`) and browser (`src/data/loadRecords.ts`, fetch, lazy per record)
