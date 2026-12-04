@@ -10,6 +10,8 @@ import {
   glitchBands,
   initialGlitch,
   monitorLayout,
+  numericsBox,
+  NUMERICS,
   shouldCommitCursor,
   stepGlitch,
   timeToX,
@@ -30,6 +32,49 @@ describe("monitorLayout", () => {
       expect(r.traceTop).toBeGreaterThan(r.top);
       expect(r.traceBottom).toBeLessThan(r.top + r.height);
     }
+  });
+});
+
+describe("numericsBox (no overlap in the numerics column)", () => {
+  it("keeps label, HR digits and bpm unit apart at every monitor height from 160 px", () => {
+    // Violations are collected and asserted once (one expect per box is slow).
+    const bad: string[] = [];
+    const eps = 1e-9;
+    for (const channels of [1, 2, 3, 4]) {
+      for (let h = 160; h <= 900; h += 1) {
+        for (const w of [700, 1280, 1900]) {
+          const L = monitorLayout(w, h, channels);
+          const panelW = w - L.numLeft;
+          for (const a of [0.68, 0.73, 0.78]) {
+            for (const r of L.rows) {
+              const b = numericsBox(r, panelW, a);
+              const bottom = r.top + r.height - NUMERICS.bottomPad + eps;
+              const why: string[] = [];
+              // Digits start below the label line and the unit ends inside the row.
+              if (b.digitsY - a * b.size < b.labelY + NUMERICS.labelDescent - eps) why.push("digits over label");
+              if (b.unitY > bottom || b.digitsY > bottom) why.push("past row bottom");
+              if (b.size < NUMERICS.minSize) why.push("digits too small");
+              if (b.mode === "stacked") {
+                // Unit cap sits below the digit baseline.
+                if (b.unitY - NUMERICS.unitAscent < b.digitsY + NUMERICS.unitGap - eps) why.push("unit over digits");
+              } else {
+                if (b.unitY !== b.digitsY) why.push("inline baselines differ");
+                // "000" (0.6 em per glyph), gap and "bpm" (3 × 6 px) fit between the panel margins.
+                if (1.8 * b.size + 2 * NUMERICS.unitGap + 18 > panelW - 28) why.push("inline too wide");
+              }
+              if (why.length) bad.push(`${channels}ch ${w}x${h} a=${a} row@${r.top}: ${why.join(", ")}`);
+            }
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("uses the unit-beside layout for the short Lab monitor (4 rows in 190 px)", () => {
+    const L = monitorLayout(900, 190, 4);
+    const b = numericsBox(L.rows[0]!, 900 - L.numLeft);
+    expect(b.mode).toBe("inline");
   });
 });
 

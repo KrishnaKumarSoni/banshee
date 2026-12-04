@@ -109,6 +109,68 @@ export function monitorLayout(width: number, height: number, channels: number): 
   return { width, height, headerH, axisH, traceLeft, traceRight, numLeft, rows };
 }
 
+/** Numerics column constants (CSS px). Rows shorter than `compactRowH` move the label line up. */
+export const NUMERICS = Object.freeze({
+  compactRowH: 52,
+  labelBaseline: 16,
+  labelBaselineCompact: 10,
+  /** Below the label baseline: descent of "(", ")" plus a little air. */
+  labelDescent: 4,
+  /** Ascent of the 10 px "bpm" unit. */
+  unitAscent: 8,
+  unitGap: 4,
+  bottomPad: 3,
+  /** Under this digit size the unit moves beside the digits instead of below them. */
+  minStacked: 18,
+  minSize: 8,
+  maxSize: 64,
+  /** Digit cap height / font size when the canvas cannot measure it. */
+  digitAscent: 0.73,
+});
+
+/** Geometry of one row of the numerics column. Every value is in CSS px. */
+export interface NumericsBox {
+  /** Baseline of the row labels (channel name, role, "HR (display)"). */
+  labelY: number;
+  /** "stacked": unit under the digits. "inline": unit left of the digits, same baseline. */
+  mode: "stacked" | "inline";
+  /** HR digit font size. */
+  size: number;
+  digitsY: number;
+  unitY: number;
+}
+
+/**
+ * Numerics layout for one row: the label line on top, then the HR digits and the
+ * "bpm" unit inside [labelY + labelDescent, row bottom − bottomPad]. The unit
+ * goes under the digits when both fit at `minStacked` or more, otherwise beside
+ * them, so digits, unit and label never overlap at any row height of 28 px or
+ * more (4 channels in a 160 px monitor). `digitAscent` is the measured cap
+ * height of the digit font as a fraction of its size.
+ */
+export function numericsBox(
+  row: Pick<RowRect, "top" | "height">,
+  panelW: number,
+  digitAscent: number = NUMERICS.digitAscent,
+): NumericsBox {
+  const N = NUMERICS;
+  const a = digitAscent > 0 ? digitAscent : N.digitAscent;
+  const compact = row.height < N.compactRowH;
+  const labelY = row.top + (compact ? N.labelBaselineCompact : N.labelBaseline);
+  const zoneTop = labelY + N.labelDescent;
+  const zoneH = Math.max(0, row.top + row.height - N.bottomPad - zoneTop);
+  const ideal = Math.min(N.maxSize, Math.max(22, row.height * 0.46), panelW * 0.4);
+  const stacked = Math.floor(Math.min(ideal, (zoneH - N.unitGap - N.unitAscent) / a));
+  if (stacked >= N.minStacked) {
+    const block = a * stacked + N.unitGap + N.unitAscent;
+    const digitsY = zoneTop + (zoneH - block) / 2 + a * stacked;
+    return { labelY, mode: "stacked", size: stacked, digitsY, unitY: digitsY + N.unitGap + N.unitAscent };
+  }
+  const size = Math.max(N.minSize, Math.floor(Math.min(ideal, zoneH / a)));
+  const digitsY = zoneTop + (zoneH + a * size) / 2;
+  return { labelY, mode: "inline", size, digitsY, unitY: digitsY };
+}
+
 /** Time (s from record start) to x in CSS px. */
 export function timeToX(sec: number, layout: Pick<MonitorLayout, "traceLeft" | "traceRight">): number {
   const f = Math.min(1, Math.max(0, sec / ONSET_SEC));
@@ -524,7 +586,7 @@ function buildLayers(
     const r = rows[i]!;
     const isPossessed = i === pIdx;
     const color = isPossessed ? palette.possessed : palette.trace[ch.role];
-    const labelY = r.top + 16;
+    const labelY = numericsBox(r, cssW - numLeft).labelY;
     g.save();
     g.textBaseline = "alphabetic";
     g.textAlign = "left";
@@ -762,29 +824,36 @@ function drawFrame(
 
   // Live numerics: big HR (display) per row, monospace.
   const panelW = layout.width - layout.numLeft;
+  const right = layout.width - 14;
+  // Measured digit cap height (fraction of font size) so the layout fits the real font.
+  ctx.save();
+  ctx.font = `600 100px ${palette.mono}`;
+  const digitAscent = (ctx.measureText("0123456789").actualBoundingBoxAscent ?? 0) / 100;
+  ctx.restore();
   record.channels.forEach((ch, i) => {
     const r = rows[i]!;
     const hr = displayHr(beats[ch.name] ?? [], cursor);
     const text = hr === null ? t("witness.noValue") : String(hr);
-    const size = Math.round(Math.min(64, Math.max(22, r.height * 0.46, 0)));
-    const sizeCapped = Math.min(size, Math.round(panelW * 0.4));
-    const baseY = r.top + r.height * 0.5 + sizeCapped * 0.36 + 6;
+    const box = numericsBox(r, panelW, digitAscent);
     const violet = inPossessedSegment(ch.name, cursor, L.possessed);
     ctx.save();
     ctx.textAlign = "right";
     ctx.textBaseline = "alphabetic";
-    ctx.font = `600 ${sizeCapped}px ${palette.mono}`;
+    ctx.font = `600 ${box.size}px ${palette.mono}`;
+    const digitsW = ctx.measureText(text).width;
     ctx.fillStyle = violet ? palette.possessed : palette.trace[ch.role];
     ctx.shadowColor = violet ? palette.possessedGlow : palette.glow[ch.role];
     ctx.shadowBlur = 6 * dpr;
     ctx.globalAlpha = hr === null ? 0.55 : 1;
-    ctx.fillText(text, layout.width - 14, baseY);
+    ctx.fillText(text, right, box.digitsY);
     ctx.restore();
     ctx.save();
     ctx.textAlign = "right";
+    ctx.textBaseline = "alphabetic";
     ctx.font = `500 10px ${palette.mono}`;
     ctx.fillStyle = palette.textDim;
-    ctx.fillText(t("monitor.bpm"), layout.width - 14, Math.min(r.top + r.height - 8, baseY + 14));
+    const unitX = box.mode === "stacked" ? right : right - digitsW - 2 * NUMERICS.unitGap;
+    ctx.fillText(t("monitor.bpm"), unitX, box.unitY);
     ctx.restore();
   });
 }

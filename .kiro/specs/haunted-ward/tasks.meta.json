@@ -9,16 +9,18 @@
       "lastRunTimestamp": 1796365951242
     },
     "2.4 Write property test for label and split invariance": {
-      "status": "passed",
-      "lastRunTimestamp": 1796366087526
+      "status": "failed",
+      "failingExample": "No counterexample: the two real-record tests time out at 60 s (115 s, 229 s) against the uncommitted engine (decide 800 ms per real record vs 18 ms at HEAD). They pass against the HEAD engine.",
+      "lastRunTimestamp": 1796400471355
     },
     "2.3 Write property test for the verdict banner": {
-      "status": "passed",
-      "lastRunTimestamp": 1796366091586
+      "status": "failed",
+      "failingExample": "No counterexample: \"every real record, clean\" and \"real records, possessed with engine GRID_POSSESSIONS\" exceed the 60 s timeout (157 s, 279 s) against the uncommitted engine in src/engine/** (decide 800 ms per real record vs 18 ms at HEAD). All 23 tests in analysis.property/answerBlind/analysis.test pass in 10.9 s against the HEAD engine.",
+      "lastRunTimestamp": 1796400469812
     },
     "7.4 Write property test for grid numbers": {
       "status": "passed",
-      "lastRunTimestamp": 1796390298931
+      "lastRunTimestamp": 1796400472377
     }
   },
   "executionHistory": {
