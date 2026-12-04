@@ -74,7 +74,15 @@ export const THRESHOLDS = Object.freeze({
 
   // Check 5: implausible beat-to-beat variation
   RR_MIN_COV: t(0.01, "coefficient of variation",
-    "RR CoV below this is machine-perfect regularity (ghost pulse)"),
+    "RR CoV below this is machine-perfect regularity (ghost pulse). Task 10.3 (dev): kept at 0.01. " +
+    "Lowering it suppresses dev true alarm a653l (machine-regular ECG reference, likely pacing): FN at 0.006"),
+  RR_MIN_SD_SEC: t(0.008, "s (1 sample at 125 Hz)",
+    "RR standard deviation below this is machine-perfect regularity, at any rate. Task 10.3 (dev): " +
+    "a jitter-0 ghost detected at 125 Hz has RR SD of at most 0.587 samples (0.0047 s) over 33,030 " +
+    "cleanly detected dev ghosts at 30-200 bpm, but its CoV reaches 0.0121 at 175 bpm, above " +
+    "RR_MIN_COV, so the CoV floor alone let it through at high rates. 1 sample is 1.7x the worst " +
+    "ghost. Dev cost: 3 false alarms (a171l ABP, a363l PLETH, a599l PLETH; real RR SD 0.86-0.97 " +
+    "samples) lose their alibi. 0.006 s would keep 2 of them at only 1.28x margin: not taken"),
   RR_MAX_COV: t(0.35, "coefficient of variation", "RR CoV above this is implausible"),
   AMP_MIN_COV: t(0.01, "coefficient of variation",
     "Beat-amplitude CoV below this is machine-identical (ghost pulse)"),
@@ -104,6 +112,21 @@ export const THRESHOLDS = Object.freeze({
     "relative, so without a floor it fires on the low-level noise of a connected asystolic " +
     "lead, and a truly silent ECG could never become a Silent_Witness. Fewer ECG beats can " +
     "only weaken an ECG alibi or create a Silent_Witness: the conservative direction"),
+  DETECT_ECG_SEARCHBACK_ENABLED: t(1, "flag (1 on, 0 off)",
+    "ECG QRS detector refinements from task 10.2: Pan-Tompkins search-back, median-of-block-maxima " +
+    "initial signal level, and DETECT_ECG_LEVEL_CLAMP. Kept as a threshold so tune.ts can compare on/off"),
+  DETECT_ECG_SEARCHBACK_RR_FACTOR: t(1.66, "x mean RR",
+    "Search-back triggers when the time since the last QRS exceeds this multiple of the mean recent RR"),
+  DETECT_ECG_SEARCHBACK_THRESHOLD_FRAC: t(0.5, "fraction of current threshold",
+    "A rejected peak in the gap is accepted by search-back if it exceeds this fraction of the current threshold"),
+  DETECT_ECG_SEARCHBACK_RR_HISTORY: t(8, "RR intervals", "Search-back RR mean uses this many most recent intervals"),
+  DETECT_ECG_SEARCHBACK_MIN_RR: t(2, "RR intervals",
+    "Search-back needs at least this many RR intervals so the RR mean reflects a rhythm"),
+  DETECT_ECG_SEARCHBACK_LEVEL_ALPHA: t(0.25, "fraction",
+    "Signal-level update weight for a beat recovered by search-back (Pan-Tompkins)"),
+  DETECT_ECG_LEVEL_CLAMP: t(2, "x current signal level",
+    "ECG: a detected peak's contribution to the running signal level is capped at this multiple " +
+    "of the current level, so one artifact spike cannot hide every later QRS"),
   DETECT_ECG_LOCATE_SEC: t(0.075, "s",
     "Half-width of the search for the R peak around each integrated-energy peak"),
   DETECT_PULSE_LOWPASS_HZ: t(10, "Hz", "ABP/PLETH lowpass cutoff before slope analysis"),

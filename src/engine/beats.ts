@@ -119,8 +119,23 @@ function movingSum(x: Float64Array, start: number, end: number): Float64Array {
  * visited in time order; a peak above threshold becomes a beat unless it falls
  * inside the refractory period of the previous beat, in which case the larger
  * of the two is kept.
+ *
+ * With `ecgMode` (ECG only), Pan-Tompkins search-back recovers missed beats:
+ * when the time since the last beat exceeds DETECT_ECG_SEARCHBACK_RR_FACTOR x
+ * the mean of the recent RR intervals, the largest peak previously rejected in
+ * that gap is accepted if it clears DETECT_ECG_SEARCHBACK_THRESHOLD_FRAC x the
+ * current threshold, and is at least one refractory period from both the last
+ * beat and the current position. This repeats until the gap is short enough or
+ * no candidate remains. It is also applied at the end of the run. Only peaks
+ * already visited (samples inside this pre-onset run) are searched, so there is
+ * no lookahead, and it is deterministic.
+ *
+ * Also ECG only (same flag): the initial signal level is the median of the
+ * 1 s block maxima of the learning window instead of its maximum, so a single
+ * artifact (or a filter edge transient after a NaN gap) cannot set it; and a
+ * peak's contribution to the signal level is clamped (DETECT_ECG_LEVEL_CLAMP).
  */
-function adaptivePeaks(feature: Float64Array): number[] {
+function adaptivePeaks(feature: Float64Array, ecgMode = false): number[] {
   const n = feature.length;
   if (n < 3) return [];
   let maxF = 0;
@@ -134,28 +149,86 @@ function adaptivePeaks(feature: Float64Array): number[] {
     learnSum += feature[i]!;
     if (feature[i]! > learnMax) learnMax = feature[i]!;
   }
+  if (ecgMode) {
+    const block = secToSamples(1);
+    const maxima: number[] = [];
+    for (let a = 0; a < learnN; a += block) {
+      let m = 0;
+      for (let i = a; i < Math.min(learnN, a + block); i++) if (feature[i]! > m) m = feature[i]!;
+      maxima.push(m);
+    }
+    maxima.sort((p, q) => p - q);
+    if (maxima.length > 0) learnMax = maxima[Math.floor((maxima.length - 1) / 2)]!;
+  }
   let signalLevel = 0.5 * learnMax;
   let noiseLevel = learnSum / learnN;
   const frac = THRESHOLDS.DETECT_THRESHOLD_FRAC.value;
   const alpha = THRESHOLDS.DETECT_LEVEL_ALPHA.value;
 
   const beats: number[] = [];
+  // Search-back state: recent RR intervals (samples) and rejected peaks since the last beat.
+  const rrFactor = THRESHOLDS.DETECT_ECG_SEARCHBACK_RR_FACTOR.value;
+  const sbFrac = THRESHOLDS.DETECT_ECG_SEARCHBACK_THRESHOLD_FRAC.value;
+  const rrHistory = Math.max(1, Math.round(THRESHOLDS.DETECT_ECG_SEARCHBACK_RR_HISTORY.value));
+  const minRr = Math.max(1, Math.round(THRESHOLDS.DETECT_ECG_SEARCHBACK_MIN_RR.value));
+  const sbAlpha = THRESHOLDS.DETECT_ECG_SEARCHBACK_LEVEL_ALPHA.value;
+  const levelClamp = THRESHOLDS.DETECT_ECG_LEVEL_CLAMP.value;
+  const rr: number[] = [];
+  let rejected: number[] = [];
+
+  const pushRr = (interval: number) => {
+    rr.push(interval);
+    if (rr.length > rrHistory) rr.shift();
+  };
+
+  /** Recover missed beats in the gap between the last beat and `now`. */
+  const runSearchBack = (now: number) => {
+    while (beats.length > 0 && rr.length >= minRr) {
+      const last = beats[beats.length - 1]!;
+      const rrMean = rr.reduce((a, b) => a + b, 0) / rr.length;
+      if (!(now - last > rrFactor * rrMean)) return;
+      const threshold2 = sbFrac * (noiseLevel + frac * (signalLevel - noiseLevel));
+      let best = -1;
+      for (const p of rejected) {
+        if (p - last < REFRACTORY_SAMPLES || now - p < REFRACTORY_SAMPLES) continue;
+        if (!(feature[p]! > threshold2)) continue;
+        if (best < 0 || feature[p]! > feature[best]!) best = p;
+      }
+      if (best < 0) return;
+      beats.push(best);
+      pushRr(best - last);
+      signalLevel = sbAlpha * feature[best]! + (1 - sbAlpha) * signalLevel;
+      rejected = rejected.filter((p) => p > best);
+    }
+  };
+
   for (let i = 1; i < n - 1; i++) {
     const v = feature[i]!;
     if (!(v > 0 && v > feature[i - 1]! && v >= feature[i + 1]!)) continue;
+    if (ecgMode) runSearchBack(i);
     const threshold = noiseLevel + frac * (signalLevel - noiseLevel);
     if (v > threshold) {
       const prev = beats.length > 0 ? beats[beats.length - 1]! : -Infinity;
       if (i - prev < REFRACTORY_SAMPLES) {
-        if (v > feature[prev]!) beats[beats.length - 1] = i;
+        if (v > feature[prev]!) {
+          beats[beats.length - 1] = i;
+          if (rr.length > 0 && beats.length > 1) rr[rr.length - 1] = i - beats[beats.length - 2]!;
+        }
       } else {
+        if (Number.isFinite(prev)) pushRr(i - prev);
         beats.push(i);
+        rejected = [];
       }
-      signalLevel = alpha * v + (1 - alpha) * signalLevel;
+      // ECG: one huge artifact must not lift the signal level so far that every
+      // later QRS falls below threshold. Its contribution is clamped.
+      const contrib = ecgMode && signalLevel > 0 ? Math.min(v, levelClamp * signalLevel) : v;
+      signalLevel = alpha * contrib + (1 - alpha) * signalLevel;
     } else {
       noiseLevel = alpha * v + (1 - alpha) * noiseLevel;
+      if (ecgMode) rejected.push(i);
     }
   }
+  if (ecgMode) runSearchBack(n);
   return beats;
 }
 
@@ -195,7 +268,7 @@ function detectEcgRun(x: Float64Array, scale: number): number[] {
   const locate = secToSamples(THRESHOLDS.DETECT_ECG_LOCATE_SEC.value);
   // Peaks below the absolute QRS floor are noise, not QRS complexes.
   const minQrs = THRESHOLDS.DETECT_ECG_MIN_QRS_MV.value;
-  return adaptivePeaks(mwi)
+  return adaptivePeaks(mwi, THRESHOLDS.DETECT_ECG_SEARCHBACK_ENABLED.value !== 0)
     .map((p) => argmaxIn(bp, p - locate, p + locate, true))
     .filter((k) => Math.abs(bp[k]!) * scale >= minQrs);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detectBeats } from "./beats";
 import { createRng } from "./rng";
-import { SPEC } from "./thresholds";
+import { SPEC, THRESHOLDS } from "./thresholds";
 import { CHECK_NAMES, checkTrust } from "./trust";
 import type { Channel, Role, TrustResult } from "./types";
 
@@ -124,6 +124,19 @@ describe("checkTrust", () => {
   it("check 5: a perfectly periodic synthetic pulse fails as machine-perfect", () => {
     const beats = beatTimes(80, 0, 5);
     expect(check(ch(abp(beats)), beats)).toMatchObject({ trusted: false, failedCheck: 5 });
+  });
+
+  it("check 5: a periodic pulse quantised to samples at 176 bpm fails, though its RR CoV clears RR_MIN_COV", () => {
+    // Period 42.5 samples: RR alternates 42/43, CoV about 0.0118 (> RR_MIN_COV 0.01), SD 0.5 samples (< 1).
+    const beats: number[] = [];
+    for (let k = 0; 5.25 + k * 42.5 < N - 10; k++) beats.push(Math.round(5.25 + k * 42.5) / FS);
+    const rr = beats.slice(1).map((b, i) => b - beats[i]!);
+    const m = rr.reduce((a, b) => a + b, 0) / rr.length;
+    const sd = Math.sqrt(rr.reduce((a, b) => a + (b - m) ** 2, 0) / rr.length);
+    expect(sd / m).toBeGreaterThan(THRESHOLDS.RR_MIN_COV.value);
+    const r = check(ch(abp(beats)), beats);
+    expect(r).toMatchObject({ trusted: false, failedCheck: 5 });
+    expect(r.detail).toMatch(/RR spread/);
   });
 
   it("check 6: shape change versus the reference fails", () => {

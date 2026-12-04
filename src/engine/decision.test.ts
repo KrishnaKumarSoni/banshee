@@ -131,3 +131,47 @@ describe("decide: wording", () => {
     }
   });
 });
+
+// Veto-off option (task 10.4, Req 7.2, 13.4): cost reporting only.
+describe("decide: disableSilentWitnessVeto option", () => {
+  const cases: [string, EngineInput][] = [
+    ["no channels", input()],
+    ["lead-off + ABP", input(leadOff(), abp())],
+    ["silent ECG + ABP", input(silentEcg(), abp())],
+    ["lead-off only", input(leadOff())],
+    ["silent ECG only", input(silentEcg())],
+  ];
+
+  it.each(cases)("default equals explicit { disableSilentWitnessVeto: false } (%s)", (_n, i) => {
+    expect(decide(i, { disableSilentWitnessVeto: false })).toEqual(decide(i));
+    expect(decide(i, {})).toEqual(decide(i));
+  });
+
+  it("silent ECG + trusted covering ABP: default RETAIN veto, veto-off SUPPRESS alibi-confirmed", () => {
+    const i = input(silentEcg(), abp());
+    const on = decide(i);
+    expect(on.verdict).toBe("RETAIN");
+    expect(on.explanation.rule.id).toBe("silent-witness-veto");
+
+    const off = decide(i, { disableSilentWitnessVeto: true });
+    expect(off.verdict).toBe("SUPPRESS");
+    expect(off.explanation.rule.id).toBe("alibi-confirmed");
+    expect(off.explanation.rule.text).toContain("ABP");
+    // Channel reports are unaffected by the option; only the rule changes.
+    expect(off.explanation.channelReports).toEqual(on.explanation.channelReports);
+  });
+
+  it("veto-off with no alibi still RETAINs", () => {
+    const silentOnly = decide(input(silentEcg()), { disableSilentWitnessVeto: true });
+    expect(silentOnly.verdict).toBe("RETAIN");
+    expect(silentOnly.explanation.rule.id).toBe("no-trustworthy-alibi");
+
+    const leadOffOnly = decide(input(leadOff()), { disableSilentWitnessVeto: true });
+    expect(leadOffOnly.verdict).toBe("RETAIN");
+    expect(leadOffOnly.explanation.rule.id).toBe("no-trustworthy-alibi");
+
+    const none = decide(input(), { disableSilentWitnessVeto: true });
+    expect(none.verdict).toBe("RETAIN");
+    expect(none.explanation.rule.id).toBe("no-evidence");
+  });
+});

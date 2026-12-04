@@ -133,6 +133,38 @@ describe("detectBeats on synthetic signals", () => {
     const { ch } = syntheticEcg(100, 7);
     expect(detectBeats(ch)).toEqual(detectBeats({ ...ch, samples: Float64Array.from(ch.samples) }));
   });
+
+  it("ECG: one large artifact does not hide every later QRS", () => {
+    const { ch, truth } = syntheticEcg(80, 3);
+    const s = Float64Array.from(ch.samples);
+    // 10x spike at 12 s.
+    for (let i = 0; i < 6; i++) s[1500 + i] = s[1500 + i]! + 10 * Math.sin((Math.PI * i) / 5);
+    const found = detectBeats({ ...ch, samples: s });
+    const lateTruth = truth.filter((t) => t >= 14);
+    expect(matchedFraction(found.filter((t) => t >= 14), lateTruth)).toBeGreaterThanOrEqual(0.9);
+    expectRefractory(found);
+  });
+
+  it("ECG: search-back recovers smaller QRS after a sudden amplitude drop", () => {
+    const { ch, truth } = syntheticEcg(70, 4);
+    const s = Float64Array.from(ch.samples);
+    // Beats after 18 s shrink to 35% of their earlier size (still well above the 0.05 mV floor).
+    for (let i = 18 * FS; i < N; i++) s[i] = 0.35 * s[i]!;
+    const found = detectBeats({ ...ch, samples: s });
+    const lateTruth = truth.filter((t) => t >= 18.2);
+    expect(matchedFraction(found.filter((t) => t >= 18), lateTruth)).toBeGreaterThanOrEqual(0.9);
+    expectRefractory(found);
+  });
+
+  it("ECG: search-back does not invent beats in a connected asystolic tail", () => {
+    const { ch } = syntheticEcg(75, 5);
+    const rng = createRng(9);
+    const s = Float64Array.from(ch.samples);
+    // Asystole from 15 s: baseline wander plus low-level noise, no QRS.
+    for (let i = 15 * FS; i < N; i++) s[i] = 0.1 * Math.sin((2 * Math.PI * 0.3 * i) / FS) + 0.005 * rng.normal();
+    const found = detectBeats({ ...ch, samples: s });
+    expect(found.filter((t) => t >= 15.5)).toEqual([]);
+  });
 });
 
 describe("detectBeats on real records", () => {

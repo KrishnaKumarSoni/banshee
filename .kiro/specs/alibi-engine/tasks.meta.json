@@ -332,6 +332,90 @@
         "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
         "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
         "timestamp": 1796365709444
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796365776095
+      }
+    ],
+    "10.1 Implement `scripts/tune.ts` that loads only dev records and prints per-threshold dev metrics": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796365799521
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796365985755
+      }
+    ],
+    "10.2 Refine `beats.ts` detectors and their thresholds in `thresholds.ts` using dev records": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796366013570
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796366418022
+      }
+    ],
+    "10.7 Write unit tests for Naive_Filter contrast (noise or ghost on pulse channel → naive SUPPRESS, Banshee RETAIN)": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796366014037
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796366418542
+      }
+    ],
+    "10.3 Refine `trust.ts` check thresholds in `thresholds.ts` using dev records, keeping 0 dev true alarms missed": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796366438761
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368503610
+      }
+    ],
+    "10.4 Add a veto-off evaluation option to `decision.ts`, used for cost reporting only": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368522866
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368653033
+      }
+    ],
+    "11.1 Add Ghost_Pulse jitter in [0, 0.20] to `possess.ts`": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368523090
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368653349
+      }
+    ],
+    "10.5 Report the Silent_Witness_Veto dev cost in `scripts/bench.ts` and `benchmark.json`": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368675746
       }
     ]
   }

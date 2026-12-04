@@ -9,7 +9,7 @@ import { SPEC } from "./thresholds";
 
 export { decode } from "./codec";
 export { decide, decideJson, DISPLAY_LABELS } from "./decision";
-export type { Decision, DecisionRuleId } from "./decision";
+export type { Decision, DecisionRuleId, DecideOptions } from "./decision";
 export { naiveFilter } from "./naive";
 export type { NaiveResult, NaiveChannelReport } from "./naive";
 export { detectBeats } from "./beats";

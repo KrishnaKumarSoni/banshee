@@ -15,8 +15,14 @@
 // FN sweep. The naive filter is expected to miss true alarms; that is reported,
 // never a failure.
 //
-// Not covered here: the Silent_Witness_Veto dev cost (Req 13.4, design field
-// `vetoCost`) is added by task 10.5, once decide() has the veto-off option.
+// Silent_Witness_Veto dev cost (Req 13.4): dev non-true alarms that are RETAIN
+// via `silent-witness-veto` on clean data but SUPPRESS when the same input is
+// re-run with decide(input, { disableSilentWitnessVeto: true }). The veto-off run
+// is used only for this count; every verdict in benchmark.json uses default
+// decide(), so the veto stays in force. `vetoCost.byRole` counts a record once
+// under each role that has at least one Silent_Witness in it, so a record with
+// silent witnesses of several roles counts under each, and the byRole values can
+// sum to more than `dev`. `vetoCostRecords` lists the record ids and roles.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -34,7 +40,7 @@ import {
   type NamedPossession,
 } from "../src/engine/possess";
 import { SPEC } from "../src/engine/thresholds";
-import type { ChannelReport, EngineInput, ProcessedRecord, Split, Verdict } from "../src/engine/types";
+import type { ChannelReport, EngineInput, ProcessedRecord, Role, Split, Verdict } from "../src/engine/types";
 import { loadRecords } from "./lib/loadRecords";
 
 export const DISCLAIMER =
@@ -109,6 +115,22 @@ export interface SplitConditionMetrics {
   naive: Metrics;
 }
 
+/** Design schema for the Silent_Witness_Veto dev cost (Req 13.4). */
+export interface VetoCost {
+  /** Dev non-true alarms kept RETAIN by the veto that would be SUPPRESS without it. */
+  dev: number;
+  /** Per silent-witness role; a record with several silent roles counts under each. */
+  byRole: Record<Role, number>;
+}
+
+export interface VetoCostRecord {
+  recordId: string;
+  /** Roles with at least one Silent_Witness, in ECG, ABP, PLETH order. */
+  silentRoles: Role[];
+  /** Silent_Witness channel names. */
+  silentChannels: string[];
+}
+
 export interface BenchmarkBody {
   disclaimer: string;
   dataset: string;
@@ -124,6 +146,9 @@ export interface BenchmarkBody {
   counts: { records: number; trueAlarms: number; bySplit: Record<Split, { records: number; trueAlarms: number }> };
   records: RecordResult[];
   metrics: Record<Split, Record<ConditionName, SplitConditionMetrics>>;
+  vetoCost: VetoCost;
+  /** The records counted in vetoCost.dev, in manifest order. */
+  vetoCostRecords: VetoCostRecord[];
   /** Banshee true-alarm SUPPRESS verdicts in the 5 grid conditions. Must be empty. */
   gridTrueAlarmsSuppressed: Offender[];
   fnSweep: {
@@ -166,6 +191,34 @@ function possessionParams(fn: NamedPossession, channel: string, startSec: number
     seed: GRID_CONDITION.seed,
     ghost: fn.family === "ghostPulse" ? { ...GRID_CONDITION.ghost } : null,
   };
+}
+
+const ROLES: readonly Role[] = ["ECG", "ABP", "PLETH"];
+
+/**
+ * Silent_Witness_Veto dev cost (Req 13.4), clean condition only. A dev non-true
+ * alarm counts when default decide() returns RETAIN via `silent-witness-veto` and
+ * the veto-off evaluation returns SUPPRESS. The veto-off verdict is never stored
+ * as a Banshee verdict.
+ */
+export function computeVetoCost(records: readonly ProcessedRecord[]): {
+  vetoCost: VetoCost;
+  vetoCostRecords: VetoCostRecord[];
+} {
+  const byRole: Record<Role, number> = { ECG: 0, ABP: 0, PLETH: 0 };
+  const vetoCostRecords: VetoCostRecord[] = [];
+  for (const rec of records) {
+    if (rec.split !== "dev" || rec.label) continue;
+    const input = engineInput(rec);
+    const withVeto = decide(input);
+    if (withVeto.verdict !== "RETAIN" || withVeto.explanation.rule.id !== "silent-witness-veto") continue;
+    if (decide(input, { disableSilentWitnessVeto: true }).verdict !== "SUPPRESS") continue;
+    const silent = withVeto.explanation.channelReports.filter((r) => r.silentWitness);
+    const silentRoles = ROLES.filter((role) => silent.some((r) => r.role === role));
+    for (const role of silentRoles) byRole[role]++;
+    vetoCostRecords.push({ recordId: rec.recordId, silentRoles, silentChannels: silent.map((r) => r.name) });
+  }
+  return { vetoCost: { dev: vetoCostRecords.length, byRole }, vetoCostRecords };
 }
 
 /** Pure: run the whole benchmark on the given records (manifest order). */
@@ -256,6 +309,8 @@ export function runBenchmark(records: readonly ProcessedRecord[]): BenchmarkBody
     bySplit[split] = { records: rows.length, trueAlarms: rows.filter((r) => r.label).length };
   }
 
+  const { vetoCost, vetoCostRecords } = computeVetoCost(records);
+
   return {
     disclaimer: DISCLAIMER,
     dataset:
@@ -272,6 +327,8 @@ export function runBenchmark(records: readonly ProcessedRecord[]): BenchmarkBody
     counts: { records: results.length, trueAlarms: results.filter((r) => r.label).length, bySplit },
     records: results,
     metrics,
+    vetoCost,
+    vetoCostRecords,
     gridTrueAlarmsSuppressed: gridOffenders,
     fnSweep: {
       startsSec: [...SWEEP_STARTS_SEC],
@@ -342,6 +399,15 @@ export function formatSummary(body: BenchmarkBody): string {
   }
 
   const sweep = body.fnSweep;
+  const vc = body.vetoCost;
+  const vcIds = body.vetoCostRecords.map((r) => r.recordId).join(", ");
+  lines.push("");
+  lines.push(
+    `Silent-witness veto keeps ${vc.dev} dev non-true alarms retained that would otherwise be suppressed ` +
+      `(by silent witness role: ECG ${vc.byRole.ECG}, ABP ${vc.byRole.ABP}, PLETH ${vc.byRole.PLETH}; ` +
+      `a record with several silent roles counts under each)${vc.dev > 0 ? `: ${vcIds}` : ""}. The veto stays on.`,
+  );
+
   const sweepTrue = new Set(body.records.filter((r) => r.label).map((r) => r.recordId)).size;
   lines.push("");
   lines.push(

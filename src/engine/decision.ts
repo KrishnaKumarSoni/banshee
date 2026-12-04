@@ -92,9 +92,20 @@ function noEvidence(channelReports: ChannelReport[], text: string): Decision {
   return retain(channelReports, { id: "no-evidence", text });
 }
 
+/**
+ * Options for decide(). Cost reporting only (Req 13.4): the benchmark uses
+ * `disableSilentWitnessVeto: true` to count dev false alarms the veto keeps
+ * retained. Banshee's real verdicts (UI, bench verdicts, Horde, data check)
+ * never pass it, so they always apply the veto (Req 7.2).
+ */
+export interface DecideOptions {
+  /** Skip rule 2 (silent-witness-veto). Default false. Never use for a real verdict. */
+  disableSilentWitnessVeto?: boolean;
+}
+
 /** Apply rules 2-4 to finished channel reports. */
-function applyRules(reports: ChannelReport[]): Decision {
-  const silent = reports.filter((r) => r.silentWitness);
+function applyRules(reports: ChannelReport[], disableSilentWitnessVeto: boolean): Decision {
+  const silent = disableSilentWitnessVeto ? [] : reports.filter((r) => r.silentWitness);
   if (silent.length > 0) {
     const who = silent.map((r) => `${witnessName(r)} shows no beat for ${fmtSec(r.longestGapSec)}`).join("; ");
     return retain(reports, {
@@ -131,8 +142,12 @@ function applyRules(reports: ChannelReport[]): Decision {
 /**
  * Banshee's verdict for one alarm. Accepts an EngineInput; a ProcessedRecord fits
  * structurally, and its label and split are never read.
+ *
+ * `options` exists only for veto cost reporting; omit it for every real verdict.
  */
-export function decide(input: EngineInput): Decision {
+export function decide(input: EngineInput, options?: DecideOptions): Decision {
+  // Only an explicit `true` disables the veto; anything else keeps it (when in doubt, scream).
+  const disableVeto = options?.disableSilentWitnessVeto === true;
   let channels: unknown[];
   try {
     const raw = (input as { channels?: unknown } | null | undefined)?.channels;
@@ -145,7 +160,7 @@ export function decide(input: EngineInput): Decision {
   if (channels.length === 0) return noEvidence([], "No evidence: the record has no channels.");
 
   try {
-    return applyRules(channels.map(analyseChannel));
+    return applyRules(channels.map(analyseChannel), disableVeto);
   } catch (e) {
     // Unreachable in normal operation; if it happens, scream with one report per channel.
     const reason = e instanceof Error ? e.message : String(e);

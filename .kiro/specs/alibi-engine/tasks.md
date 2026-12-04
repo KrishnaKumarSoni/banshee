@@ -137,31 +137,31 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [ ]* 8.4 Write integration tests for bench: non-zero exit on an injected FN fixture, and two runs identical except `generatedAt`
     - _Requirements: 13.6, 13.7_
 
-- [-] 9. Checkpoint: run `npm test` and `npm run bench`
+- [x] 9. Checkpoint: run `npm test` and `npm run bench`
   - Ensure all tests pass and the bench exits zero with real dev/test numbers in `public/results/benchmark.json`, ask the user if questions arise.
 
 - [ ] 10. Refine detectors and trust checks on dev only
-  - [ ] 10.1 Implement `scripts/tune.ts` that loads only dev records and prints per-threshold dev metrics
+  - [x] 10.1 Implement `scripts/tune.ts` that loads only dev records and prints per-threshold dev metrics
     - Must refuse to load test records; test numbers are printed only by the bench, never used for tuning
     - _Requirements: 16.1_
-  - [ ] 10.2 Refine `beats.ts` detectors and their thresholds in `thresholds.ts` using dev records
+  - [x] 10.2 Refine `beats.ts` detectors and their thresholds in `thresholds.ts` using dev records
     - _Requirements: 4.1, 4.2, 4.6, 5.10_
-  - [ ] 10.3 Refine `trust.ts` check thresholds in `thresholds.ts` using dev records, keeping 0 dev true alarms missed
+  - [x] 10.3 Refine `trust.ts` check thresholds in `thresholds.ts` using dev records, keeping 0 dev true alarms missed
     - _Requirements: 5.2, 5.3, 5.4, 5.6, 5.8, 5.10, 16.1_
-  - [ ] 10.4 Add a veto-off evaluation option to `decision.ts`, used for cost reporting only
+  - [x] 10.4 Add a veto-off evaluation option to `decision.ts`, used for cost reporting only
     - `decide(input, { disableSilentWitnessVeto })`; Banshee's real verdicts always use the veto
     - No "lead went silent" mitigation: a lead failing checks 1-3 is no evidence (design, open issue 1)
     - _Requirements: 7.2, 13.4_
-  - [ ] 10.5 Report the Silent_Witness_Veto dev cost in `scripts/bench.ts` and `benchmark.json`
+  - [-] 10.5 Report the Silent_Witness_Veto dev cost in `scripts/bench.ts` and `benchmark.json`
     - Count dev false alarms RETAIN via `silent-witness-veto` that would be SUPPRESS without it, broken down by the silent witness's role; keep the veto
     - _Requirements: 13.4_
   - [ ]* 10.6 Write unit tests for detector accuracy on clean synthetic signals at 30-200 bpm (within 0.1 s, no extra beats)
     - _Requirements: 4.6_
-  - [ ]* 10.7 Write unit tests for Naive_Filter contrast (noise or ghost on pulse channel → naive SUPPRESS, Banshee RETAIN)
+  - [x]* 10.7 Write unit tests for Naive_Filter contrast (noise or ghost on pulse channel → naive SUPPRESS, Banshee RETAIN)
     - _Requirements: 9.2, 7.3_
 
 - [ ] 11. Full attack families
-  - [ ] 11.1 Add Ghost_Pulse jitter in [0, 0.20] to `possess.ts`
+  - [x] 11.1 Add Ghost_Pulse jitter in [0, 0.20] to `possess.ts`
     - _Requirements: 10.7, 10.8_
   - [ ] 11.2 Add Pulse_Shaped_Noise (band-limited 0.5-3 Hz) and `ATTACK_FAMILIES` to `possess.ts`, excluded from `GRID_POSSESSIONS`
     - _Requirements: 10.9, 10.10, 10.11_

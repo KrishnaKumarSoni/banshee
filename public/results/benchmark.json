@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:25:58.064Z",
+  "generatedAt": "2026-12-04T07:19:13.433Z",
   "disclaimer": "Research prototype, not a medical device. Results describe performance on the PhysioNet/CinC Challenge 2015 asystole training records only.",
   "dataset": "PhysioNet/Computing in Cardiology Challenge 2015, public training set, asystole alarms only (Open Data Commons Attribution License).",
   "conditions": [
@@ -170,8 +170,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.8 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -181,8 +181,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.8 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -192,8 +192,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.8 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -203,8 +203,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.8 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -214,8 +214,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.8 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -234,7 +234,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.7 s; aVF (ECG) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.2 s; aVF (ECG) shows no beat for 5.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -245,7 +245,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.7 s; aVF (ECG) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.2 s; aVF (ECG) shows no beat for 5.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -256,7 +256,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.7 s; aVF (ECG) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.2 s; aVF (ECG) shows no beat for 5.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -267,7 +267,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.7 s; aVF (ECG) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.2 s; aVF (ECG) shows no beat for 5.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -278,7 +278,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.7 s; aVF (ECG) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.2 s; aVF (ECG) shows no beat for 5.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -360,7 +360,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 15.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -371,7 +371,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 15.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -382,7 +382,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 15.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -393,7 +393,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 15.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -404,7 +404,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 15.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -926,8 +926,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -937,8 +937,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -948,8 +948,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -959,8 +959,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -970,8 +970,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1179,7 +1179,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.8 s; PLETH (PLETH) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: PLETH (PLETH) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1189,8 +1189,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.8 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1200,8 +1200,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.8 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1211,8 +1211,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.8 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1222,8 +1222,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.8 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1242,7 +1242,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1253,7 +1253,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1264,7 +1264,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1275,7 +1275,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1286,7 +1286,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.5 s; V (ECG) shows no beat for 7.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1430,8 +1430,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1441,8 +1441,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1452,8 +1452,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1463,8 +1463,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1474,8 +1474,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1682,8 +1682,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 7.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1693,8 +1693,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 7.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1704,8 +1704,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 7.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1715,8 +1715,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 7.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -1726,8 +1726,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 7.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1809,7 +1809,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 116 bpm, longest gap 0.5 s; V (ECG) at 108 bpm, longest gap 1.0 s; ABP (ABP) at 116 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 108 bpm, longest gap 1.0 s; ABP (ABP) at 116 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1820,7 +1820,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 116 bpm, longest gap 0.5 s; V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1831,7 +1831,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 116 bpm, longest gap 0.5 s; V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1842,7 +1842,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 116 bpm, longest gap 0.5 s; V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -1853,7 +1853,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 116 bpm, longest gap 0.5 s; V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 108 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2059,9 +2059,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: ABP (ABP) at 62 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2071,8 +2071,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2082,8 +2082,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2093,8 +2093,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2104,8 +2104,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2122,9 +2122,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 96 bpm, longest gap 0.9 s; ABP (ABP) at 97 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2133,9 +2133,9 @@
         },
         "disconnect": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 96 bpm, longest gap 0.9 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2144,9 +2144,9 @@
         },
         "noise": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 96 bpm, longest gap 0.9 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2155,9 +2155,9 @@
         },
         "freeze": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 96 bpm, longest gap 0.9 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2166,9 +2166,9 @@
         },
         "ghostPulse": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 96 bpm, longest gap 0.9 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2250,7 +2250,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 107 bpm, longest gap 0.6 s; PLETH (PLETH) at 107 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 107 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2259,9 +2259,9 @@
         },
         "disconnect": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 107 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2270,9 +2270,9 @@
         },
         "noise": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 107 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2281,9 +2281,9 @@
         },
         "freeze": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 107 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2292,9 +2292,9 @@
         },
         "ghostPulse": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 107 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2627,8 +2627,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2638,8 +2638,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2649,8 +2649,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2660,8 +2660,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2671,8 +2671,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2691,7 +2691,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2702,7 +2702,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2713,7 +2713,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2724,7 +2724,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2735,7 +2735,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3321,7 +3321,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: PLETH (PLETH) at 63 bpm, longest gap 1.5 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 67 bpm, longest gap 1.4 s; PLETH (PLETH) at 63 bpm, longest gap 1.5 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3330,9 +3330,9 @@
         },
         "disconnect": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "no-trustworthy-alibi",
-            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: II (ECG) at 67 bpm, longest gap 1.4 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3341,9 +3341,9 @@
         },
         "noise": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "no-trustworthy-alibi",
-            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: II (ECG) at 67 bpm, longest gap 1.4 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3352,9 +3352,9 @@
         },
         "freeze": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "no-trustworthy-alibi",
-            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: II (ECG) at 67 bpm, longest gap 1.4 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3363,9 +3363,9 @@
         },
         "ghostPulse": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "no-trustworthy-alibi",
-            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: II (ECG) at 67 bpm, longest gap 1.4 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3383,8 +3383,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3394,8 +3394,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3405,8 +3405,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3416,8 +3416,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3427,8 +3427,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.2 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3445,9 +3445,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: MCL (ECG) shows no beat for 5.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: ABP (ABP) at 78 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3457,8 +3457,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: MCL (ECG) shows no beat for 5.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3468,8 +3468,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: MCL (ECG) shows no beat for 5.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3479,8 +3479,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: MCL (ECG) shows no beat for 5.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3490,8 +3490,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: MCL (ECG) shows no beat for 5.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3634,9 +3634,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 60 bpm, longest gap 1.2 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3646,8 +3646,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3657,8 +3657,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -3668,8 +3668,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -3679,8 +3679,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5020,9 +5020,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: PLETH (PLETH) at 95 bpm, longest gap 0.6 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5148,7 +5148,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.4 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.7 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5159,7 +5159,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.4 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.7 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5170,7 +5170,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.4 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.7 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5181,7 +5181,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.4 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.7 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5192,7 +5192,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 7.4 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 6.7 s; V (ECG) shows no beat for 6.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5400,7 +5400,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 91 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 94 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5411,7 +5411,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 91 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 94 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5422,7 +5422,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 91 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 94 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5433,7 +5433,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 91 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 94 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5444,7 +5444,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 91 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 94 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5463,7 +5463,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 14.0 s; V (ECG) shows no beat for 4.1 s; ABP (ABP) shows no beat for 4.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s; ABP (ABP) shows no beat for 4.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5474,7 +5474,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 14.0 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5485,7 +5485,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 14.0 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5496,7 +5496,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 14.0 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5507,7 +5507,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 14.0 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5904,7 +5904,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 5.1 s; PLETH (PLETH) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: PLETH (PLETH) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5914,8 +5914,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5925,8 +5925,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5936,8 +5936,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5947,8 +5947,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: III (ECG) shows no beat for 5.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5965,9 +5965,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 97 bpm, longest gap 0.9 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5977,8 +5977,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -5988,8 +5988,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -5999,8 +5999,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6010,8 +6010,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 16.0 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6093,7 +6093,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.7 s; V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6104,7 +6104,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.7 s; V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6115,7 +6115,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.7 s; V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6126,7 +6126,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.7 s; V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6137,7 +6137,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.7 s; V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6408,7 +6408,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s; V (ECG) shows no beat for 4.6 s; PLETH (PLETH) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s; PLETH (PLETH) shows no beat for 7.7 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6419,7 +6419,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s; V (ECG) shows no beat for 4.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6430,7 +6430,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s; V (ECG) shows no beat for 4.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6441,7 +6441,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s; V (ECG) shows no beat for 4.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6452,7 +6452,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s; V (ECG) shows no beat for 4.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6533,8 +6533,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 5.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6544,8 +6544,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 5.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6555,8 +6555,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 5.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6566,8 +6566,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 5.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6577,8 +6577,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 5.5 s; V (ECG) shows no beat for 5.6 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6595,9 +6595,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.3 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 80 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6606,9 +6606,9 @@
         },
         "disconnect": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.3 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 80 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6617,9 +6617,9 @@
         },
         "noise": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.3 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 80 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6628,9 +6628,9 @@
         },
         "freeze": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.3 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 80 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6639,9 +6639,9 @@
         },
         "ghostPulse": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 9.3 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 80 bpm, longest gap 0.8 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6658,9 +6658,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: PLETH (PLETH) at 48 bpm, longest gap 1.3 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6670,8 +6670,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6681,8 +6681,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6692,8 +6692,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6703,8 +6703,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: V (ECG) shows no beat for 6.5 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6722,8 +6722,8 @@
         "clean": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: I (ECG) shows no beat for 7.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6733,8 +6733,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: I (ECG) shows no beat for 7.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6744,8 +6744,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: I (ECG) shows no beat for 7.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6755,8 +6755,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: I (ECG) shows no beat for 7.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6766,8 +6766,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: I (ECG) shows no beat for 7.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6912,7 +6912,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.1 s; V (ECG) shows no beat for 4.1 s; ABP (ABP) shows no beat for 4.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s; ABP (ABP) shows no beat for 4.4 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6923,7 +6923,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.1 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6934,7 +6934,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.1 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -6945,7 +6945,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.1 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -6956,7 +6956,7 @@
           "banshee": {
             "verdict": "RETAIN",
             "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 4.1 s; V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleText": "Silent witness veto: V (ECG) shows no beat for 4.1 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7036,9 +7036,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "verdict": "SUPPRESS",
+            "ruleId": "alibi-confirmed",
+            "ruleText": "Alibi confirmed: ABP (ABP) at 98 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7048,8 +7048,8 @@
         "disconnect": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7059,8 +7059,8 @@
         "noise": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7070,8 +7070,8 @@
         "freeze": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7081,8 +7081,8 @@
         "ghostPulse": {
           "banshee": {
             "verdict": "RETAIN",
-            "ruleId": "silent-witness-veto",
-            "ruleText": "Silent witness veto: II (ECG) shows no beat for 9.9 s while connected, not clipped or frozen and not noise-dominated. A clean sensor that sees no beats is conflicting evidence, so no alibi can overrule it."
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7540,9 +7540,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 84 bpm, longest gap 0.7 s; ABP (ABP) at 84 bpm, longest gap 0.7 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7551,9 +7551,9 @@
         },
         "disconnect": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 84 bpm, longest gap 0.7 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -7562,9 +7562,9 @@
         },
         "noise": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 84 bpm, longest gap 0.7 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7573,9 +7573,9 @@
         },
         "freeze": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 84 bpm, longest gap 0.7 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -7584,9 +7584,9 @@
         },
         "ghostPulse": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 84 bpm, longest gap 0.7 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7730,11 +7730,11 @@
         "banshee": {
           "tp": 15,
           "fn": 0,
-          "tn": 29,
-          "fp": 41,
-          "falseAlarmsCaught": 0.4142857142857143,
+          "tn": 36,
+          "fp": 34,
+          "falseAlarmsCaught": 0.5142857142857142,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.5176470588235295
+          "physionetScore": 0.6
         },
         "naive": {
           "tp": 5,
@@ -7752,11 +7752,11 @@
         "banshee": {
           "tp": 15,
           "fn": 0,
-          "tn": 16,
-          "fp": 54,
-          "falseAlarmsCaught": 0.22857142857142856,
+          "tn": 18,
+          "fp": 52,
+          "falseAlarmsCaught": 0.2571428571428571,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.36470588235294116
+          "physionetScore": 0.38823529411764707
         },
         "naive": {
           "tp": 15,
@@ -7774,11 +7774,11 @@
         "banshee": {
           "tp": 15,
           "fn": 0,
-          "tn": 16,
-          "fp": 54,
-          "falseAlarmsCaught": 0.22857142857142856,
+          "tn": 18,
+          "fp": 52,
+          "falseAlarmsCaught": 0.2571428571428571,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.36470588235294116
+          "physionetScore": 0.38823529411764707
         },
         "naive": {
           "tp": 1,
@@ -7796,11 +7796,11 @@
         "banshee": {
           "tp": 15,
           "fn": 0,
-          "tn": 16,
-          "fp": 54,
-          "falseAlarmsCaught": 0.22857142857142856,
+          "tn": 18,
+          "fp": 52,
+          "falseAlarmsCaught": 0.2571428571428571,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.36470588235294116
+          "physionetScore": 0.38823529411764707
         },
         "naive": {
           "tp": 15,
@@ -7818,11 +7818,11 @@
         "banshee": {
           "tp": 15,
           "fn": 0,
-          "tn": 16,
-          "fp": 54,
-          "falseAlarmsCaught": 0.22857142857142856,
+          "tn": 18,
+          "fp": 52,
+          "falseAlarmsCaught": 0.2571428571428571,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.36470588235294116
+          "physionetScore": 0.38823529411764707
         },
         "naive": {
           "tp": 0,
@@ -7842,11 +7842,11 @@
         "banshee": {
           "tp": 7,
           "fn": 0,
-          "tn": 15,
-          "fp": 15,
-          "falseAlarmsCaught": 0.5,
+          "tn": 14,
+          "fp": 16,
+          "falseAlarmsCaught": 0.4666666666666667,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.5945945945945946
+          "physionetScore": 0.5675675675675675
         },
         "naive": {
           "tp": 4,
@@ -7864,11 +7864,11 @@
         "banshee": {
           "tp": 7,
           "fn": 0,
-          "tn": 7,
-          "fp": 23,
-          "falseAlarmsCaught": 0.23333333333333334,
+          "tn": 6,
+          "fp": 24,
+          "falseAlarmsCaught": 0.2,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.3783783783783784
+          "physionetScore": 0.35135135135135137
         },
         "naive": {
           "tp": 7,
@@ -7886,11 +7886,11 @@
         "banshee": {
           "tp": 7,
           "fn": 0,
-          "tn": 7,
-          "fp": 23,
-          "falseAlarmsCaught": 0.23333333333333334,
+          "tn": 6,
+          "fp": 24,
+          "falseAlarmsCaught": 0.2,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.3783783783783784
+          "physionetScore": 0.35135135135135137
         },
         "naive": {
           "tp": 0,
@@ -7908,11 +7908,11 @@
         "banshee": {
           "tp": 7,
           "fn": 0,
-          "tn": 7,
-          "fp": 23,
-          "falseAlarmsCaught": 0.23333333333333334,
+          "tn": 6,
+          "fp": 24,
+          "falseAlarmsCaught": 0.2,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.3783783783783784
+          "physionetScore": 0.35135135135135137
         },
         "naive": {
           "tp": 7,
@@ -7930,11 +7930,11 @@
         "banshee": {
           "tp": 7,
           "fn": 0,
-          "tn": 7,
-          "fp": 23,
-          "falseAlarmsCaught": 0.23333333333333334,
+          "tn": 6,
+          "fp": 24,
+          "falseAlarmsCaught": 0.2,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.3783783783783784
+          "physionetScore": 0.35135135135135137
         },
         "naive": {
           "tp": 0,
@@ -7948,6 +7948,73 @@
       }
     }
   },
+  "vetoCost": {
+    "dev": 6,
+    "byRole": {
+      "ECG": 5,
+      "ABP": 1,
+      "PLETH": 1
+    }
+  },
+  "vetoCostRecords": [
+    {
+      "recordId": "a103l",
+      "silentRoles": [
+        "ECG"
+      ],
+      "silentChannels": [
+        "V"
+      ]
+    },
+    {
+      "recordId": "a109l",
+      "silentRoles": [
+        "ECG"
+      ],
+      "silentChannels": [
+        "II",
+        "aVF"
+      ]
+    },
+    {
+      "recordId": "a134s",
+      "silentRoles": [
+        "ECG"
+      ],
+      "silentChannels": [
+        "V"
+      ]
+    },
+    {
+      "recordId": "a555l",
+      "silentRoles": [
+        "ABP"
+      ],
+      "silentChannels": [
+        "ABP"
+      ]
+    },
+    {
+      "recordId": "a651l",
+      "silentRoles": [
+        "ECG"
+      ],
+      "silentChannels": [
+        "II"
+      ]
+    },
+    {
+      "recordId": "a712s",
+      "silentRoles": [
+        "ECG",
+        "PLETH"
+      ],
+      "silentChannels": [
+        "II",
+        "PLETH"
+      ]
+    }
+  ],
   "gridTrueAlarmsSuppressed": [],
   "fnSweep": {
     "startsSec": [

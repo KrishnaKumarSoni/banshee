@@ -196,7 +196,8 @@ function check4(beats: readonly number[]): Failure | null {
 }
 
 /**
- * Check 5: RR coefficient of variation within [RR_MIN_COV, RR_MAX_COV].
+ * Check 5: RR coefficient of variation within [RR_MIN_COV, RR_MAX_COV], and RR
+ * standard deviation at least RR_MIN_SD_SEC (machine-perfect regularity, absolute form).
  * Timing only for now; amplitude/morphology floors come in task 11.3.
  * With a single interval the CoV is 0, which fails as machine-perfect (too little
  * data to show natural variation: untrusted).
@@ -207,9 +208,15 @@ function check5(beats: readonly number[]): Failure | null {
   if (rr.length === 0) return { check: 5, detail: "no beat-to-beat intervals" };
   const mean = rr.reduce((a, b) => a + b, 0) / rr.length;
   const variance = rr.reduce((a, b) => a + (b - mean) ** 2, 0) / rr.length;
-  const cov = Math.sqrt(variance) / mean;
+  const sd = Math.sqrt(variance);
+  const cov = sd / mean;
   if (!Number.isFinite(cov) || cov < THRESHOLDS.RR_MIN_COV.value) {
     return { check: 5, detail: `RR variation ${fmt(cov)} is machine-perfect regularity` };
+  }
+  // Same meaning, absolute form: at high rates sample-rate quantisation alone gives a
+  // perfectly periodic pulse a CoV above RR_MIN_COV, but its RR SD stays below 1 sample.
+  if (!(sd >= THRESHOLDS.RR_MIN_SD_SEC.value)) {
+    return { check: 5, detail: `RR spread ${fmt(sd * 1000)} ms is machine-perfect regularity` };
   }
   if (cov > THRESHOLDS.RR_MAX_COV.value) {
     return { check: 5, detail: `RR variation ${fmt(cov)} is implausibly large` };
