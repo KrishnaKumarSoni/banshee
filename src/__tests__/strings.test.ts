@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_KEYS, STRINGS, t } from "../strings";
+import { CHECK_KEYS, FALSE_ALARM_TAGS, STRINGS, t } from "../strings";
 
 describe("strings", () => {
   it("substitutes template variables", () => {
@@ -27,9 +27,9 @@ describe("strings", () => {
     expect(t(CHECK_KEYS[5])).toBe("too regular to be a real heart (ghost pulse)");
   });
 
-  it("uses 'false alarm' only in metric or legend entries", () => {
+  it("uses 'false alarm' only in metric, legend, expert-reveal or problem-statistic entries", () => {
     for (const entry of Object.values(STRINGS)) {
-      if (/false alarm/i.test(entry.text)) expect(["metric", "legend"]).toContain(entry.tag);
+      if (/false alarm/i.test(entry.text)) expect(FALSE_ALARM_TAGS).toContain(entry.tag);
       expect(entry.text).not.toMatch(/\b(safe|proven)\b/i);
     }
   });

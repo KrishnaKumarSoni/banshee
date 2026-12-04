@@ -4,15 +4,21 @@
 //   ui     - ordinary interface copy. Must never contain "false alarm".
 //   metric - metric names and metric templates (may name the dataset category).
 //   legend - grid legend text (may name the dataset category).
+//   expert-reveal     - Guided_Story copy stating the experts' finding (guided-experience Req 12.3).
+//   problem-statistic - Guided_Story problem sentence naming the dataset category (Req 1.2).
 //
-// Rules (Requirement 6, checked by Property 4):
-//   - "false alarm" only in `metric` or `legend` entries.
+// Rules (Requirement 6, amended by guided-experience Assumption 9, checked by Property 4):
+//   - "false alarm" only in `metric`, `legend`, `expert-reveal` or `problem-statistic` entries.
+//   - No record id in any `guided.*` or `term.*` string (guided-experience Req 9.7).
 //   - The words "safe" and "proven" never appear.
 //   - Verdict banner text is NOT here: it comes from the engine's DISPLAY_LABELS.
 //
 // Templates use `{name}` placeholders, filled by `t(key, vars)`.
 
-export type StringTag = "ui" | "metric" | "legend";
+export type StringTag = "ui" | "metric" | "legend" | "expert-reveal" | "problem-statistic";
+
+/** Tags whose copy may name the dataset category "false alarm". */
+export const FALSE_ALARM_TAGS: readonly StringTag[] = ["metric", "legend", "expert-reveal", "problem-statistic"];
 
 export interface StringEntry {
   readonly text: string;
@@ -22,6 +28,8 @@ export interface StringEntry {
 const ui = (text: string): StringEntry => ({ text, tag: "ui" });
 const metric = (text: string): StringEntry => ({ text, tag: "metric" });
 const legend = (text: string): StringEntry => ({ text, tag: "legend" });
+const expertReveal = (text: string): StringEntry => ({ text, tag: "expert-reveal" });
+const problemStatistic = (text: string): StringEntry => ({ text, tag: "problem-statistic" });
 
 const DEFS = {
   // ── Brand, disclaimer, attribution ────────────────────────────────────
@@ -198,6 +206,23 @@ const DEFS = {
   "grid.missing": ui("No benchmark results yet. Run `npm run bench`."),
   "grid.missedBanner": ui("TRUE ALARM SUPPRESSED"),
   "grid.missedBannerItem": ui("{id} under {condition}"),
+  "grid.loading": ui("Loading benchmark results…"),
+  "grid.headline": ui("CLEAN RECORDS"),
+  "grid.headlineNote": ui("No possession. Every condition is in the table below."),
+  "grid.metricsTitle": ui("METRICS BY CONDITION"),
+  "grid.stripsTitle": ui("RECORD STRIPS"),
+  "grid.stripsLabel": ui("Record strips, one cell per alarm. Arrow keys move between cells. Enter opens the record in the Ward."),
+  "grid.cellLabel": ui("{record}, {condition}: {state}"),
+  "grid.groupLabel": ui("{split} · {label}"),
+  "grid.openHint": ui("Enter or click: open in the Ward"),
+  "grid.params": ui(
+    "Grid possessions start at T−{sec} s, strength {strength}, seed {seed}. Ghost pulse {rate} bpm, jitter {jitter}.",
+  ),
+  "grid.paramsTarget": ui("Possessed channel: {target}."),
+  "grid.missedSourceGrid": ui("grid"),
+  "grid.missedSourceSweep": ui("FN sweep"),
+  "grid.missedOpen": ui("Open {id} in the Ward"),
+  "grid.retry": ui("Reload results"),
 
   // ── Verification grid: legends and cell states ────────────────────────
   "legend.title": legend("Legend"),
@@ -254,6 +279,163 @@ const DEFS = {
   "error.benchmark": ui("Could not read benchmark results: {reason}"),
   "error.retry": ui("Retry"),
   "error.dismiss": ui("Dismiss"),
+
+  // ══ Guided_Story (guided-experience) ═══════════════════════════════════
+  // Plain English first. No record id in any of these strings (Req 9.7).
+  // Never "false alarm" outside the expert-reveal / problem-statistic tags.
+
+  // ── Vocabulary: Plain_Term / Technical_Term / Term_Definition (Req 5.1, 5.3)
+  "term.asystole.plain": ui("heart stopped"),
+  "term.asystole.tech": ui("asystole"),
+  "term.asystole.def": ui(
+    "The heart has stopped beating: no electrical activity and no pulse. Monitors raise an alarm when they think this is happening.",
+  ),
+  "term.ECG.plain": ui("heart's electrical signal"),
+  "term.ECG.tech": ui("ECG"),
+  "term.ECG.def": ui("Electrocardiogram. Stickers on the chest record the electrical signal that starts each heartbeat."),
+  "term.PLETH.plain": ui("fingertip pulse"),
+  "term.PLETH.tech": ui("PPG (PLETH)"),
+  "term.PLETH.def": ui("Photoplethysmogram. A light clip on a finger measures blood volume, which swells with each heartbeat."),
+  "term.ABP.plain": ui("blood pressure line"),
+  "term.ABP.tech": ui("arterial BP (ABP)"),
+  "term.ABP.def": ui("Arterial blood pressure, measured by a thin tube in an artery. Each heartbeat makes a pressure pulse."),
+  "term.alibi.plain": ui("proof of heartbeat"),
+  "term.alibi.tech": ui("alibi witness"),
+  "term.alibi.def": ui("A sensor that passes all six trust checks and shows heartbeats, so Banshee believes the heart is beating."),
+  "term.silent.plain": ui("a working sensor that sees no heartbeat"),
+  "term.silent.tech": ui("silent witness"),
+  "term.silent.def": ui(
+    "A sensor that is connected and clean but shows no heartbeat for {gap} seconds or more. Banshee never overrules it.",
+  ),
+  "term.noEvidence.plain": ui("can't be trusted"),
+  "term.noEvidence.tech": ui("no evidence"),
+  "term.noEvidence.def": ui("A sensor that is flat, frozen or too noisy. Banshee ignores it: it neither proves nor disproves a heartbeat."),
+  "term.RETAIN.plain": ui("Alarm stays on"),
+  "term.RETAIN.tech": ui("RETAIN"),
+  "term.RETAIN.def": ui("Banshee keeps the alarm sounding because it found no trustworthy proof that the heart is beating."),
+  "term.SUPPRESS.plain": ui("Alarm can wait"),
+  "term.SUPPRESS.tech": ui("SUPPRESS"),
+  "term.SUPPRESS.def": ui("Banshee found trustworthy proof that the heart is beating, so the alarm can wait."),
+  "term.open": ui("What does {term} mean?"),
+  "term.close": ui("Close definition"),
+
+  // ── Sensor naming (Req 5.4) ───────────────────────────────────────────
+  "guided.sensor.lead": ui("{plain}, lead {channel}"),
+  "guided.sensor.channel": ui("{plain}, {channel}"),
+
+  // ── Problem_Step (Req 1.2, 1.6, 2.5, 21.5) ────────────────────────────
+  "guided.problem.sentence": problemStatistic(
+    "Hospital monitors often sound a \u201cheart stopped\u201d alarm while the heart is still beating. Experts judged {falseCount} of {total} such alarms here false alarms.",
+  ),
+  "guided.play": ui("Play the alarm"),
+  "guided.loading": ui("Loading the demonstration recording\u2026"),
+  "guided.verifying": ui("Checking the demonstration recording with Banshee\u2026"),
+  "guided.playDisabledReason": ui("Play is ready once the recording has been checked."),
+  "guided.unavailable.default": ui("No verified demonstration recording is available. Expert Mode still works."),
+  "guided.unavailable.arrest": ui("No verified cardiac-arrest recording is available."),
+  "guided.error.manifest": ui("Could not load the list of recordings: {reason}. Expert Mode still works."),
+  "guided.error.record": ui("Could not load a recording: {reason}. Expert Mode still works."),
+  "guided.error.engine": ui("Banshee could not analyse this recording: {reason}. No verdict is shown."),
+
+  // ── Replay_Step: the original monitor alarm (Req 3.4, 16.4) ───────────
+  "guided.alarm.plain": ui("Heart stopped"),
+  "guided.alarm.tech": ui("ASYSTOLE"),
+  "guided.alarm.announce": ui("Alarm: heart stopped"),
+  "guided.replay.caption": ui("The last 30 seconds before the monitor alarm"),
+
+  // ── Investigation_Step (Req 3.5, 20.1) ────────────────────────────────
+  "guided.investigation.heading": ui("Banshee checks the other sensors for trustworthy proof of a heartbeat."),
+  "guided.investigation.questioning": ui("Checking the {sensor}\u2026"),
+
+  // ── Reason_Line templates, keyed by Decision_Rule id (Req 4.4-4.6) ────
+  "guided.reason.alibi-confirmed": ui("Banshee found trustworthy proof the heart is beating: the {alibi}."),
+  "guided.reason.no-trustworthy-alibi": ui("Banshee found no trustworthy proof the heart is beating."),
+  "guided.reason.silent-witness-veto": ui("A working sensor sees no heartbeat, so the alarm stands."),
+  "guided.reason.no-evidence": ui("Banshee had no sensor it could trust."),
+  "guided.reason.unknown": ui("Technical detail: {text}"),
+  "guided.verdict.announce": ui("{headline}. {reason}"),
+  "guided.verdict.iconRetain": ui("Alarm on"),
+  "guided.verdict.iconSuppress": ui("Alarm waiting"),
+
+  // ── Reasoning_Step (Req 8) ────────────────────────────────────────────
+  "guided.reasoning.title": ui("Why Banshee decided this"),
+  "guided.reasoning.rule": ui("Deciding rule: {reason}"),
+  "guided.reasoning.proofMarker": ui("the proof Banshee relied on"),
+  "guided.reasoning.status": ui("Status"),
+  "guided.reasoning.problem": ui("Problem found"),
+  "guided.reasoning.beats": ui("Beats found"),
+  "guided.reasoning.hr": ui("Heart rate"),
+  "guided.reasoning.gap": ui("Longest gap"),
+  "guided.reasoning.hrValue": ui("{bpm} beats a minute"),
+  "guided.reasoning.gapValue": ui("{sec} s"),
+  "guided.reasoning.noValue": ui("\u2014"),
+
+  // ── Summary Annotations, keyed by Sensor_Status and failedCheck (Req 7.2) ─
+  "guided.annotation.trusted": ui("Steady pulse, {bpm} beats a minute, up to the alarm"),
+  "guided.annotation.trustedGap": ui("Pulse found, but no heartbeat for {sec} s"),
+  "guided.annotation.silent": ui("Working sensor, no heartbeat for {sec} s"),
+  "guided.annotation.untrusted": ui("Can't be trusted: {check}"),
+  "guided.annotation.untrustedNoCheck": ui("Can't be trusted"),
+  // Waveform markers (Req 7.3-7.6)
+  "guided.annotation.signalLost": ui("Signal lost here"),
+  "guided.annotation.longGap": ui("No heartbeat for {sec} s"),
+  "guided.annotation.onset": ui("Alarm fired here"),
+  "guided.annotation.proof": ui("Proof of heartbeat"),
+  "guided.canvas.alt": ui("Waveforms. {summary}"),
+  "guided.canvas.channelAlt": ui("{sensor}: {annotation}."),
+
+  // ── Plain failed-check phrases, keyed by failedCheck 1-6 (Req 5.5) ────
+  "guided.check.1": ui("signal lost: flat or disconnected"),
+  "guided.check.2": ui("stuck: clipped or frozen"),
+  "guided.check.3": ui("drowned in noise"),
+  "guided.check.4": ui("heart rate a person could not have"),
+  "guided.check.5": ui("too regular to be a real heart"),
+  "guided.check.6": ui("pulse shape unlike its own earlier beats"),
+
+  // ── Challenge_Step (Req 10) ───────────────────────────────────────────
+  "guided.challenge.title": ui("Try to fool Banshee"),
+  "guided.challenge.target": ui("Sensor to break"),
+  "guided.challenge.faults": ui("Choose a fault"),
+  "guided.challenge.running": ui("Running Banshee on the faulted recording\u2026"),
+  "guided.challenge.reset": ui("Reset"),
+  "guided.challenge.faulted": ui("Faulted: {fault}"),
+  "guided.fault.disconnect": ui("Unplug a sensor"),
+  "guided.fault.noise": ui("Add interference"),
+  "guided.fault.freeze": ui("Freeze a sensor"),
+  "guided.fault.ghostPulse": ui("Fake a heartbeat"),
+  "guided.safety": ui(
+    "Banshee only lets an alarm wait when it has trustworthy proof the heart is beating. Break or fake that proof and the alarm comes straight back.",
+  ),
+
+  // ── Fault_Explanation fragments, joined by plainText.ts (Req 11, ≤40 words) ─
+  "guided.faultExpl.changed": ui("The verdict changed: {headline}."),
+  "guided.faultExpl.same": ui("The verdict stayed the same: {headline}."),
+  "guided.faultExpl.check": ui("Banshee rejected the {sensor}: {check}."),
+  "guided.faultExpl.silent": ui("The {sensor} now reads as a working sensor that sees no heartbeat."),
+  "guided.faultExpl.removedProof": ui("The fault removed Banshee's only trustworthy proof, so the alarm came back on."),
+  "guided.faultExpl.notRelying": ui("Banshee was not relying on that sensor."),
+  "guided.faultExpl.proofStands": ui("The {sensor} still gives trustworthy proof of heartbeat."),
+
+  // ── Expert_Reveal (Req 12) ────────────────────────────────────────────
+  "guided.expert.button": ui("What did the experts say?"),
+  "guided.expert.title": ui("What the experts said"),
+  "guided.expert.false": expertReveal(
+    "Experts who reviewed this recording found the heart was beating: a false alarm.",
+  ),
+  "guided.expert.true": expertReveal("Experts who reviewed this recording found the heart had stopped: a real alarm."),
+  "guided.expert.agree": expertReveal("Banshee's verdict agrees with the experts."),
+  "guided.expert.disagree": expertReveal("Banshee's verdict differs from the experts."),
+
+  // ── Story controls (Req 3.9, 3.10, 14, 15, 19) ────────────────────────
+  "guided.skip": ui("Skip to verdict"),
+  "guided.replay": ui("Replay"),
+  "guided.arrest.watch": ui("Now watch a real cardiac arrest"),
+  "guided.arrest.back": ui("Back to the first recording"),
+  "guided.expertMode": ui("Expert Mode"),
+  "guided.expertMode.close": ui("Back to the story"),
+  "guided.mute": ui("Mute"),
+  "guided.unmute": ui("Unmute"),
+  "guided.soundUnavailable": ui("Sound unavailable"),
 } as const satisfies Record<string, StringEntry>;
 
 export type StringKey = keyof typeof DEFS;
@@ -283,4 +465,14 @@ export const CHECK_KEYS = {
   4: "check.4",
   5: "check.5",
   6: "check.6",
+} as const satisfies Record<1 | 2 | 3 | 4 | 5 | 6, StringKey>;
+
+/** Guided_Story plain-language failed-check phrase for trust check 1-6 (guided-experience Req 5.5). */
+export const GUIDED_CHECK_KEYS = {
+  1: "guided.check.1",
+  2: "guided.check.2",
+  3: "guided.check.3",
+  4: "guided.check.4",
+  5: "guided.check.5",
+  6: "guided.check.6",
 } as const satisfies Record<1 | 2 | 3 | 4 | 5 | 6, StringKey>;

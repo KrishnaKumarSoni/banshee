@@ -1,0 +1,149 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create vocabulary, guided strings and the Story_Timeline": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237363
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390246032
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390573242
+      }
+    ],
+    "1.2 Add design-quality tokens to `src/theme.css`": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237371
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390246044
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390573257
+      }
+    ],
+    "2.1 Implement `src/guided/alibiChannel.ts` and `src/guided/caseVerifier.ts`": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237398
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390599547
+      }
+    ],
+    "2.2 Write property test: default case only if verified at runtime": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237683
+      }
+    ],
+    "3.1 Implement `src/guided/plainText.ts` and `src/guided/annotationModel.ts`": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237779
+      }
+    ],
+    "3.2 Write property test: no hardcoded results text": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237803
+      }
+    ],
+    "3.3 Write property test: fault explanations match the engine": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237830
+      }
+    ],
+    "3.4 Write property test: \"false alarm\" never in a Banshee verdict": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237850
+      }
+    ],
+    "4.1 Add guided state, Problem_Step and Expert_Mode": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237857
+      }
+    ],
+    "4.2 Write Expert_Mode reachability test": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237863
+      }
+    ],
+    "5.1 Build `ReplayStep`, `InvestigationStep`, `Annotations.tsx`, `LiveRegion.tsx`": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237867
+      }
+    ],
+    "6.1 Build `VerdictStep`, `ReasoningStep`, `TermChip.tsx`, `Toggletip.tsx`, `ExpertReveal`": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237871
+      }
+    ],
+    "6.2 Write property test: expert label never visible before the verdict": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237876
+      }
+    ],
+    "7.1 Build `ChallengeStep` and `RealArrestControl`": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237880
+      }
+    ],
+    "8.1 Apply design-quality rules to the guided screens": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237885
+      }
+    ],
+    "9. Final checkpoint: tests, build, walkthrough and interface review": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390237890
+      }
+    ],
+    "1. Vocabulary, strings, timeline and theme tokens": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390573263
+      }
+    ]
+  }
+}
