@@ -23,18 +23,18 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
   - [ ]* 1.4 Write contrast unit test for every design-quality token pair
     - _Requirements: 18.4, 18.5_
 
-- [ ] 2. Alibi selection and runtime case verification
-  - [-] 2.1 Implement `src/guided/alibiChannel.ts` and `src/guided/caseVerifier.ts`
+- [x] 2. Alibi selection and runtime case verification
+  - [x] 2.1 Implement `src/guided/alibiChannel.ts` and `src/guided/caseVerifier.ts`
     - `selectAlibi(explanation)`, `faultTarget(explanation, record)` with `gridTargetChannel` fallback
     - `PREFERRED_DEFAULT_ID = "a279l"`, `defaultCheck`, `arrestCheck`, `verifyDefault` and `verifyArrest` with injected `load`/`analyse`, manifest-order fallback, records loaded one at a time, one `console.warn` on fallback, Expert_Label never displayed
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.9, 2.10, 14.2, 14.4, 21.2_
-  - [~] 2.2 Write property test: default case only if verified at runtime
+  - [x] 2.2 Write property test: default case only if verified at runtime
     - **Property 2 (P-G2): Default case is verified at runtime**
     - `src/guided/__tests__/caseVerifier.property.test.ts`, fast-check ≥100 runs, generated manifests with stubbed engine results per record
     - **Validates: Requirements 2.2, 2.6, 2.7**
 
 - [ ] 3. Plain-English templates and annotation model
-  - [~] 3.1 Implement `src/guided/plainText.ts` and `src/guided/annotationModel.ts`
+  - [x] 3.1 Implement `src/guided/plainText.ts` and `src/guided/annotationModel.ts`
     - `verdictHeadline`, `secondaryLabel`, `reasonLine` (≤20 words, unknown rule id → `rule.text` with "technical detail" marker), `sensorStatus`, `summaryAnnotation`, `failedCheckPhrase`, `faultExplanation` (≤40 words), `expertReveal`, `problemStatistic(manifest)`
     - Annotation model from `detectBeats` beat times, Channel_Reports, samples and `EVIDENCE_WINDOW`/`GAP_LIMIT_SEC`/`ONSET_SEC`: "Signal lost here" (longest NaN run ≥0.5 s), "No heartbeat for X s", "Alarm fired here", "Proof of heartbeat"; max 3 at once, ≤10 words each
     - Keyed only by engine values, filled only from engine, manifest or sample values

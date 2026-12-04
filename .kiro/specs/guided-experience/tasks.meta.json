@@ -45,6 +45,11 @@
         "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
         "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
         "timestamp": 1796390599547
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390828853
       }
     ],
     "2.2 Write property test: default case only if verified at runtime": [
@@ -52,6 +57,16 @@
         "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
         "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
         "timestamp": 1796390237683
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390847213
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796391152607
       }
     ],
     "3.1 Implement `src/guided/plainText.ts` and `src/guided/annotationModel.ts`": [
@@ -59,6 +74,16 @@
         "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
         "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
         "timestamp": 1796390237779
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796390847651
+      },
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796391152864
       }
     ],
     "3.2 Write property test: no hardcoded results text": [
@@ -143,6 +168,13 @@
         "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
         "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
         "timestamp": 1796390573263
+      }
+    ],
+    "2. Alibi selection and runtime case verification": [
+      {
+        "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796391152726
       }
     ]
   }
