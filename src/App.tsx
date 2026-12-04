@@ -3,11 +3,14 @@ import { audioEngine as sharedAudio, type AudioEngine } from "./audio/AudioEngin
 import { Footer } from "./components/Footer";
 import { MuteIndicator, type IndicatorStatus } from "./components/MuteIndicator";
 import { TopBar } from "./components/TopBar";
+import { loadManifest } from "./data/dataStore";
+import type { Manifest } from "./data/manifest";
 import { appReducer, initialState, type AppAction, type AppState, type ShellView } from "./state";
 import { t, type StringKey } from "./strings";
 import { hotkeyFor } from "./ui/hotkeys";
 import { StartScreen } from "./views/StartScreen";
 import { PossessionLab } from "./views/PossessionLab";
+import { VerificationGrid } from "./views/VerificationGrid";
 import { WardView } from "./views/WardView";
 
 /**
@@ -102,6 +105,14 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
             dispatch={dispatch}
             audio={audio}
           />
+        ) : state.view === "grid" ? (
+          <GridRoute
+            onOpenRecord={(id) => {
+              audio.stopAll();
+              dispatch({ type: "selectRecord", id, autoplay: false });
+              dispatch({ type: "setView", view: "ward" });
+            }}
+          />
         ) : (
           <ViewSwitch view={state.view} />
         )}
@@ -111,11 +122,26 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
   );
 }
 
-function ViewSwitch({ view }: { view: Exclude<ShellView, "ward" | "lab"> }) {
-  // Each case is replaced by its real view: grid 7.6, horde 9.4.
+/** Loads the manifest (record order only) for the Verification_Grid, which loads its own results. */
+function GridRoute({ onOpenRecord }: { onOpenRecord: (id: string) => void }) {
+  const [manifest, setManifest] = useState<Manifest | null>(null);
+  useEffect(() => {
+    let alive = true;
+    // A failed manifest only loses the record order; the grid still shows benchmark order.
+    loadManifest().then(
+      (m) => alive && setManifest(m),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return <VerificationGrid manifest={manifest} onOpenRecord={onOpenRecord} />;
+}
+
+function ViewSwitch({ view }: { view: Exclude<ShellView, "ward" | "lab" | "grid"> }) {
+  // Replaced by the real Horde view in 9.4.
   switch (view) {
-    case "grid":
-      return <ViewPlaceholder titleKey="grid.title" bodyKey="grid.missing" />;
     case "horde":
       return <ViewPlaceholder titleKey="horde.title" bodyKey="horde.intro" />;
   }

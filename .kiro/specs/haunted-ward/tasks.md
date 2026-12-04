@@ -164,8 +164,8 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
 - [x] 6. Checkpoint: Possession Lab works for scene 3
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Verification Grid (scene 4a)
-  - [ ] 7.1 Implement benchmark loading and validation
+- [x] 7. Verification Grid (scene 4a)
+  - [x] 7.1 Implement benchmark loading and validation
     - `src/data/benchmark.ts`: fetch `results/benchmark.json` by relative path; hand-written `parseBenchmark(json)` returning success or failure without throwing; any mismatch counts as missing
     - Shape follows alibi-engine Requirement 13 (design `Benchmark` type). If the real file differs, follow the engine and report
     - _Requirements: 8.1, 8.7_
@@ -174,12 +174,12 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - **Property 7: Malformed benchmark fails closed**
     - **Validates: Requirements 8.7**
 
-  - [ ] 7.3 Implement the grid view model
+  - [x] 7.3 Implement the grid view model
     - `src/ui/gridModel.ts`: `buildGrid(benchmark, manifest)` copies metrics per split, condition and filter, "X of N" with N = stored `tp + fn`, FN sweep attacks and missed count, veto dev cost, `generatedAt`; no arithmetic on metrics and no call to `computeMetrics`
     - Cell state lookup (Label + stored Banshee verdict) and the missed-true-alarm list including FN sweep suppressions
     - _Requirements: 8.2, 8.3, 8.5, 8.8_
 
-  - [ ] 7.4 Write property test for grid numbers
+  - [x] 7.4 Write property test for grid numbers
     - **Property 5: Grid numbers equal benchmark.json**
     - `src/ui/__tests__/gridModel.property.test.ts` with a fast-check `Benchmark` arbitrary
     - **Validates: Requirements 8.2, 8.5, 8.6**
@@ -188,7 +188,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - **Property 6: Grid cell states and missed-true-alarm banner**
     - **Validates: Requirements 8.3, 8.8, 13.7**
 
-  - [ ] 7.6 Build the Verification_Grid view
+  - [x] 7.6 Build the Verification_Grid view
     - `src/views/VerificationGrid.tsx` and `src/components/RecordStrip.tsx`: metrics table for Banshee and the naive filter, dev and test separately, one Record_Strip per condition with text-labelled cells, MISSED TRUE ALARM in alarm red
     - Hover/focus tooltip with id, Split, Expert_Label, both verdicts and Banshee's rule; activating a cell opens that record in the Ward_View
     - Veto dev cost, FN sweep counts, `generatedAt`; red banner when any true alarm is SUPPRESS; "No benchmark results yet" state when missing
