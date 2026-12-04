@@ -6,7 +6,7 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   test: {
-    include: ["src/**/*.test.ts", "tests/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "tests/**/*.test.ts", "scripts/**/*.test.ts"],
     environment: "node",
     passWithNoTests: true,
   },

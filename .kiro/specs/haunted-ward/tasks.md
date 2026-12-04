@@ -11,32 +11,32 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
 ## Tasks
 
 - [ ] 1. App shell, strings, start screen and minimal audio
-  - [ ] 1.1 Create the strings module and theme tokens
+  - [x] 1.1 Create the strings module and theme tokens
     - `src/strings.ts`: `STRINGS: Record<StringKey, { text; tag: "ui" | "metric" | "legend" }>` and `t(key, vars?)` with template substitution
     - Include all copy for every view: start screen, disclaimer, PhysioNet attribution with ODC-By link text, Expert_Label phrases, witness classes, the six plain-language check phrases, "X of N true alarms missed", "No counterexample found in X attacks", "No benchmark results yet. Run `npm run bench`.", Lab headline, mute indicator states ("SOUND ON", "MUTED", "SOUND UNAVAILABLE"), grid legends, error messages
     - "false alarm" only in entries tagged `metric` or `legend`; no "safe" or "proven" anywhere
     - `src/theme.css`: CSS custom properties from the design token table
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 13.1, 13.2_
 
-  - [ ] 1.2 Write property test for honest wording
+  - [-] 1.2 Write property test for honest wording
     - **Property 4: Honest wording**
     - `src/__tests__/strings.property.test.ts`, fast-check, `numRuns ≥ 100`, numeric substitutions arbitrary
     - Also scans `DISPLAY_LABELS` values. Engine dependency: `DISPLAY_LABELS`
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.5**
 
-  - [ ] 1.3 Build the app shell
+  - [x] 1.3 Build the app shell
     - `src/App.tsx`: one `useReducer` with the `AppState` from the design (views `start | ward | lab | grid | horde`), view switch, TopBar with wordmark and view tabs
     - `src/components/Footer.tsx`: disclaimer and attribution on every view after the start screen
     - `src/main.tsx` imports `theme.css` and `styles.css`; `src/styles.css` holds the CSS grid shell layout
     - _Requirements: 1.4, 13.4_
 
-  - [ ] 1.4 Implement the minimal Audio_Engine
+  - [x] 1.4 Implement the minimal Audio_Engine
     - `src/audio/AudioEngine.ts`: one `AudioContext`, `unlock()`, `setMuted()`, `muted`, `stopAll()`, graph `voiceGain → masterGain → destination`
     - `playAlarmTone()` and `playWail()` as short placeholder synthesized beeps (full synthesis in task 11.1)
     - If `AudioContext` is unavailable, every call is a no-op and the state reports "unavailable"
     - _Requirements: 1.2, 10.1, 10.5, 10.6_
 
-  - [ ] 1.5 Build the "Enter the ward" screen and wire audio
+  - [x] 1.5 Build the "Enter the ward" screen and wire audio
     - `src/views/StartScreen.tsx`: wordmark, tagline line, disclaimer, attribution with ODC-By link, one keyboard-operable "Enter the ward" button
     - Click handler calls `unlock()` then switches to the Ward_View
     - `App.tsx`: one `keydown` listener that ignores events from `input`, `textarea`, `select` or contenteditable targets; `M` toggles mute; TopBar mute indicator with text
@@ -48,7 +48,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 10.5_
 
 - [ ] 2. Ward data layer and engine adapters
-  - [ ] 2.1 Implement relative paths and the record store
+  - [-] 2.1 Implement relative paths and the record store
     - `src/data/paths.ts`: URLs built relative to `document.baseURI` / `import.meta.env.BASE_URL`, never a leading `/`
     - `src/data/dataStore.ts`: `loadManifest()`, `loadRecord(id)` fetch → engine `decode` → session cache; rejects with `RecordLoadError { id, reason }` and does not cache failures
     - Engine dependency: `decode`, `ProcessedRecord`
@@ -70,7 +70,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - `src/data/__tests__/answerBlind.property.test.ts`; asserts `toEngineInput` keys are exactly `recordId` and `channels`, and banner text, rule id/text and Witness_Card view models are identical after changing Label or Split
     - **Validates: Requirements 5.4, 5.6**
 
-  - [ ] 2.5 Implement witness classification and the Witness_Card view model
+  - [-] 2.5 Implement witness classification and the Witness_Card view model
     - `src/ui/witness.ts`: `witnessClass(report)` (trusted → "Alibi witness", else silentWitness → "Silent witness", else "No evidence"), `checkPhrase(n)` from `strings.ts`, `witnessCardModel(report)` with HR "—" when null and longest gap to one decimal
     - Reads engine `ChannelReport` fields only
     - _Requirements: 4.3_

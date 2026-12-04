@@ -1,0 +1,81 @@
+/* Banshee design tokens (haunted-ward design, "Visual tokens").
+ * Colour rules (Requirement 13.2):
+ *   --possessed: possessed channels only.
+ *   --alarm:     alarms, RETAIN, MISSED TRUE ALARM only (filled blocks or bold text with a label).
+ *   --abp:       ABP trace line only. Never used for alarm elements.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces and text */
+  --bg: #000000;
+  --panel: #0b0d10;
+  --panel-border: #1c2128;
+  --text: #d8dde3;      /* ≈ 15:1 on black */
+  --text-dim: #8b95a1;  /* ≈ 6.7:1 on black */
+
+  /* Monitor traces */
+  --ecg: #39ff6a;
+  --abp: #ff7a7a;
+  --pleth: #3fd8ff;
+  --possessed: #a66bff;
+
+  /* Phosphor glow: trace colour at 60% alpha (canvas glow pass, CSS text-shadow) */
+  --ecg-glow: rgba(57, 255, 106, 0.6);
+  --abp-glow: rgba(255, 122, 122, 0.45); /* thinner glow for ABP */
+  --pleth-glow: rgba(63, 216, 255, 0.6);
+  --possessed-glow: rgba(166, 107, 255, 0.6);
+  --glow-blur: 8px;
+
+  /* Window shading on the Monitor (distinct low-contrast fills) */
+  --evidence-fill: rgba(216, 221, 227, 0.05);
+  --reference-fill: rgba(63, 216, 255, 0.04);
+  --gap-fill: rgba(216, 221, 227, 0.12);
+  --grid-line: #0f1a12;
+
+  /* States */
+  --alarm: #ff1f2e;
+  --alarm-glow: rgba(255, 31, 46, 0.55);
+  --calm: #d8dde3;      /* SUPPRESS banner text: neutral, never "all clear" green */
+  --calm-bg: var(--panel);
+  --wraith: #e9e6f2;
+  --focus: #ffd75e;
+  --focus-ring: 2px solid var(--focus);
+  --focus-offset: 2px;
+
+  /* Typography */
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif; /* BANSHEE wordmark only */
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace; /* numerics, case-file headings */
+  --font-ui: "Inter", system-ui, sans-serif;
+  --wordmark-weight: 600;
+  --wordmark-tracking: 0.2em;
+  --dossier-tracking: 0.14em;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-hero: 3.5rem;
+
+  /* Spacing, shape, motion */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius: 4px;
+  --border: 1px solid var(--panel-border);
+  --report-col: 420px;
+  --report-col-narrow: 380px;
+  --dur-reveal: 400ms;
+  --dur-figure: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 1440px) {
+  :root {
+    --report-col: var(--report-col-narrow);
+  }
+}

@@ -1,31 +1,540 @@
-:root {
-  color-scheme: dark;
-  background: #000;
-  color: #d8d8d8;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+/* Banshee layout and components. Hand-written; tokens live in theme.css.
+ * Shell: CSS grid, 100vh, no page scroll at 1920x1080 (design "Layout").
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
   margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.app {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-.app h1 {
-  color: #33ff66;
-  letter-spacing: 0.05em;
-}
-
-.disclaimer,
-.attribution {
-  font-size: 0.875rem;
-  color: #9a9a9a;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 a {
-  color: #33ddff;
+  color: var(--pleth);
+  text-decoration-color: rgba(63, 216, 255, 0.4);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* ── Shared primitives ─────────────────────────────────────────────── */
+
+.panel {
+  background: var(--panel);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: var(--wordmark-weight);
+  letter-spacing: var(--wordmark-tracking);
+  color: var(--text);
+  /* Faint phosphor halo; restrained so the wordmark never competes with traces. */
+  text-shadow: 0 0 12px rgba(233, 230, 242, 0.18);
+}
+
+.dossier-heading {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--dossier-tracking);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+
+.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+  /* Ward darkness: a barely-there vignette, no decorative noise. */
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(255, 255, 255, 0.025) 100%),
+    var(--bg);
+}
+
+.shell-main {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--space-4) var(--space-5);
+  display: grid;
+}
+
+/* ── Top bar ───────────────────────────────────────────────────────── */
+
+.topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-6);
+  height: 56px;
+  padding: 0 var(--space-5);
+  border-bottom: var(--border);
+  background: linear-gradient(to bottom, #07090b, var(--bg));
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.topbar-brand .wordmark {
+  font-size: var(--fs-lg);
+}
+
+.topbar-tagline {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabs {
+  display: flex;
+  justify-self: center;
+  gap: 2px;
+  padding: 3px;
+  border: var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--panel);
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  padding: 6px var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-current="page"] {
+  color: var(--text);
+  background: #151a20;
+  box-shadow: inset 0 -2px 0 var(--ecg);
+}
+
+.topbar-trailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 120px;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-5);
+  border-top: var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.footer-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.footer-flag {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.footer-sep {
+  color: var(--text-dim);
+}
+
+.footer-scope {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+}
+
+.footer-attribution {
+  text-align: right;
+  min-width: 0;
+}
+
+/* ── Placeholder views (replaced by real views in later tasks) ─────── */
+
+.view-placeholder {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+
+.view-placeholder-body {
+  max-width: 56ch;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.flatline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 0;
+  border-top: 1.5px solid var(--ecg);
+  box-shadow: 0 0 var(--glow-blur) var(--ecg-glow);
+  opacity: 0.8;
+}
+
+/* ── Mute indicator (TopBar trailing slot) ─────────────────────────── */
+
+.mute-indicator {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mute-indicator:hover:not(:disabled) {
+  border-color: var(--text-dim);
+}
+
+.mute-indicator[data-state="muted"],
+.mute-indicator[data-state="unavailable"] {
+  color: var(--text-dim);
+}
+
+.mute-indicator:disabled {
+  cursor: default;
+}
+
+.mute-indicator-icon {
+  flex: none;
+}
+
+.mute-indicator-key {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  padding: 0 5px;
+  border: var(--border);
+  border-radius: 3px;
+  color: var(--text-dim);
+}
+
+/* ── Start screen ("Enter the ward") ───────────────────────────────── */
+
+.start {
+  position: relative;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: var(--space-6) var(--space-6) 0;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 48%, rgba(57, 255, 106, 0.035), transparent 70%),
+    var(--bg);
+}
+
+/* Faint monitor graticule, fading out toward the edges. */
+.start-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, #000 30%, transparent 85%);
+  opacity: 0.9;
+}
+
+.start-content {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  grid-row: 2;
+}
+
+.start-lower {
+  grid-row: 4;
+  align-self: start;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+}
+
+.wordmark-hero {
+  font-size: var(--fs-hero);
+}
+
+.start-wordmark {
+  font-size: clamp(3rem, 8vw, 6rem);
+  /* Tracking adds trailing space after the last letter; balance it. */
+  padding-left: var(--wordmark-tracking);
+  line-height: 1;
+  text-shadow:
+    0 0 18px rgba(233, 230, 242, 0.22),
+    0 0 60px rgba(57, 255, 106, 0.08);
+  animation: start-fade 1400ms var(--ease-out) both;
+}
+
+.start-tagline {
+  color: var(--text-dim);
+  font-size: var(--fs-lg);
+  letter-spacing: 0.01em;
+  animation: start-fade 1400ms var(--ease-out) 300ms both;
+}
+
+/* The ECG trace: a few beats, then flatline. Drawn once by a sweep. */
+.start-trace {
+  position: relative;
+  grid-row: 3;
+  width: min(1100px, 100%);
+  margin-top: var(--space-6);
+}
+
+.start-trace-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ecg);
+  opacity: 0.85;
+}
+
+.start-trace-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.start-trace-svg path {
+  fill: none;
+  stroke: var(--ecg);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: start-sweep 3200ms cubic-bezier(0.45, 0, 0.55, 1) 500ms forwards;
+}
+
+.start-trace-line {
+  stroke-width: 1.5px;
+}
+
+.start-trace-glow {
+  stroke-width: 4px;
+  opacity: 0.35;
+  filter: blur(3px);
+}
+
+.start-intro {
+  max-width: 58ch;
+  color: var(--text-dim);
+  font-size: var(--fs-md);
+  animation: start-fade 1000ms var(--ease-out) 600ms both;
+}
+
+.btn-enter {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid rgba(57, 255, 106, 0.45);
+  border-radius: var(--radius);
+  background: rgba(57, 255, 106, 0.04);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+  cursor: pointer;
+  animation: start-fade 1000ms var(--ease-out) 900ms both;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.btn-enter:hover {
+  border-color: var(--ecg);
+  background: rgba(57, 255, 106, 0.08);
+  box-shadow: 0 0 22px rgba(57, 255, 106, 0.18);
+}
+
+.btn-enter:active {
+  background: rgba(57, 255, 106, 0.12);
+}
+
+.start-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  animation: start-fade 1000ms var(--ease-out) 900ms both;
+}
+
+.start-footer {
+  position: relative;
+  grid-row: 5;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4) 0 var(--space-5);
+  border-top: var(--border);
+}
+
+.start-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.start-attribution {
+  max-width: 90ch;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+@keyframes start-sweep {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes start-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .start-trace {
+    margin-top: var(--space-4);
+  }
+  .start-lower {
+    padding-top: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .btn-enter {
+    transition: none;
+  }
+  /* Static start screen: full trace, no sweep, no fades. */
+  .start-wordmark,
+  .start-tagline,
+  .start-intro,
+  .btn-enter,
+  .start-hint,
+  .start-trace-svg path {
+    animation: none;
+  }
+  .start-trace-svg path {
+    stroke-dashoffset: 0;
+  }
 }
