@@ -22,3 +22,6 @@ data/raw/
 
 # TypeScript incremental build info
 tsconfig.tsbuildinfo
+
+# Rendered demo video (uploaded to YouTube, not stored in git)
+video/
