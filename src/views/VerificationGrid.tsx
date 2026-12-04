@@ -10,7 +10,15 @@
 // `metric.notApplicable` for stored nulls. No metric arithmetic happens here.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { displayCells, groupCells, RecordStrip, type ActivateVia } from "../components/RecordStrip";
+import {
+  cellsPerLine,
+  displayCells,
+  groupCells,
+  lineCount,
+  lineSegments,
+  RecordStrip,
+  type ActivateVia,
+} from "../components/RecordStrip";
 import { loadBenchmark as defaultLoadBenchmark, type BenchmarkGridCondition, type BenchmarkState } from "../data/benchmark";
 import type { Manifest } from "../data/manifest";
 import type { Split } from "../engine/index";
@@ -80,6 +88,12 @@ interface Active {
 }
 
 const TOOLTIP_WIDTH = 380;
+/** Strip label column (140 px) plus its gap (12 px); see .strip in styles.css. */
+const STRIP_LABEL_PX = 152;
+/** 24 px minimum cell hit area plus the 2 px gap between cells. */
+const CELL_PITCH_PX = 26;
+/** Up to four group gaps of 12 px per line (three between groups, one before the end-of-line pad). */
+const GROUP_GAPS_PX = 48;
 
 export function VerificationGrid({ manifest, onOpenRecord, loadBenchmark = defaultLoadBenchmark }: VerificationGridProps) {
   const [state, setState] = useState<BenchmarkState | null>(null);
@@ -352,6 +366,28 @@ function Strips({ model, onOpenRecord }: { model: GridModel; onOpenRecord: (id: 
   const stripCount = model.strips.length;
   const cellCount = ordered[0]?.length ?? 0;
 
+  // Each cell needs a 24 px hit area (design-quality), so a strip wraps onto
+  // as few lines as fit the measured width. Without a measurement (jsdom, first
+  // paint) two lines are assumed.
+  const [lines, setLines] = useState(2);
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || typeof ResizeObserver === "undefined" || cellCount === 0) return;
+    const fit = () => {
+      const width = wrap.clientWidth - STRIP_LABEL_PX;
+      if (width <= 0) return;
+      let n = 1;
+      while (n < cellCount && cellsPerLine(cellCount, n) * CELL_PITCH_PX + GROUP_GAPS_PX > width) n++;
+      setLines(n);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [cellCount]);
+  const perLine = cellsPerLine(cellCount, lines);
+  const headLines = useMemo(() => lineSegments(groups, perLine), [groups, perLine]);
+
   const activate = useCallback((strip: number, index: number, el: HTMLElement, via: ActivateVia) => {
     const wrap = wrapRef.current;
     let left = 0;
@@ -388,11 +424,22 @@ function Strips({ model, onOpenRecord }: { model: GridModel; onOpenRecord: (id: 
       case "ArrowLeft":
         i = Math.max(0, index - 1);
         break;
+      // Up/Down move between visual lines: within the strip first, then into
+      // the next/previous strip at the same column.
       case "ArrowDown":
-        s = Math.min(stripCount - 1, strip + 1);
+        if (index + perLine < cellCount) i = index + perLine;
+        else if (strip < stripCount - 1) {
+          s = strip + 1;
+          i = index % perLine;
+        }
         break;
       case "ArrowUp":
-        s = Math.max(0, strip - 1);
+        if (index - perLine >= 0) i = index - perLine;
+        else if (strip > 0) {
+          s = strip - 1;
+          const lastLine = Math.ceil(cellCount / perLine) - 1;
+          i = Math.min(cellCount - 1, lastLine * perLine + index);
+        }
         break;
       case "Home":
         i = 0;
@@ -449,10 +496,15 @@ function Strips({ model, onOpenRecord }: { model: GridModel; onOpenRecord: (id: 
         <div className="strip strip-header" aria-hidden="true">
           <div className="strip-label" />
           <div className="strip-cells">
-            {groups.map((g) => (
-              <div key={g.key} className="strip-group-head" style={{ flexGrow: g.cells.length }}>
-                <span className="strip-group-split">{splitText(g.split)}</span>
-                <span className="strip-group-label">{t(g.label ? "label.true" : "label.false")}</span>
+            {headLines.map((line, l) => (
+              <div key={l} className="strip-line">
+                {line.map((seg) => (
+                  <div key={seg.group.key} className="strip-group-head" style={{ flexGrow: seg.cells.length }}>
+                    <span className="strip-group-split">{splitText(seg.group.split)}</span>
+                    <span className="strip-group-label">{t(seg.group.label ? "label.true" : "label.false")}</span>
+                  </div>
+                ))}
+                {perLine > lineCount(line) && <span className="strip-pad" style={{ flexGrow: perLine - lineCount(line) }} />}
               </div>
             ))}
           </div>
@@ -465,6 +517,7 @@ function Strips({ model, onOpenRecord }: { model: GridModel; onOpenRecord: (id: 
               strip={{ ...strip, cells: ordered[s] ?? [] }}
               stripIndex={s}
               tabStop={tabStop.strip === s ? tabStop.index : null}
+              perLine={perLine}
               activeIndex={active && active.strip === s ? active.index : null}
               tooltipId={tooltipId}
               onActivate={activate}

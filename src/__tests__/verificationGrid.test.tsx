@@ -19,6 +19,7 @@ import type { Manifest } from "../data/manifest";
 import type { Verdict } from "../engine/index";
 import { t } from "../strings";
 import { VerificationGrid } from "../views/VerificationGrid";
+import { groupCells, lineSegments } from "../components/RecordStrip";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -186,5 +187,50 @@ describe("VerificationGrid", () => {
     expect(missed.getAttribute("aria-label")).toContain(t("legend.missedTrueAlarm"));
     act(() => banner!.querySelector<HTMLButtonElement>("button")!.click());
     expect(onOpen).toHaveBeenCalledWith("qq9");
+  });
+
+  it("wraps each strip onto lines and moves Up/Down between lines, then strips", async () => {
+    await mount(loaded(fixture(RECORDS)));
+    // Unmeasured (jsdom) layout: two lines per strip, so 3 cells split 2 + 1.
+    const first = container.querySelector(".strip-rows .strip")!;
+    expect([...first.querySelectorAll(".strip-line")].map((l) => l.querySelectorAll("button.strip-cell").length)).toEqual([2, 1]);
+
+    const at = (s: number, i: number) =>
+      container.querySelector<HTMLButtonElement>(`button.strip-cell[data-strip="${s}"][data-index="${i}"]`)!;
+    const focused = () => {
+      const el = document.activeElement as HTMLElement;
+      return `${el.dataset.strip}/${el.dataset.index}`;
+    };
+    const press = (key: string) =>
+      act(() => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      });
+
+    act(() => at(0, 0).focus());
+    press("ArrowDown");
+    expect(focused()).toBe("0/2");
+    press("ArrowDown");
+    expect(focused()).toBe("1/0");
+    press("ArrowUp");
+    expect(focused()).toBe("0/2");
+    press("ArrowUp");
+    expect(focused()).toBe("0/0");
+    press("End");
+    expect(focused()).toBe("0/2");
+    press("Home");
+    expect(focused()).toBe("0/0");
+    press("ArrowRight");
+    expect(focused()).toBe("0/1");
+  });
+});
+
+describe("lineSegments", () => {
+  it("splits grouped cells into lines of perLine cells, continuing groups across breaks", () => {
+    const cells = RECORDS.map((r, k) => ({ recordId: r.recordId, split: r.split, label: r.label, k }));
+    const groups = groupCells(cells as unknown as Parameters<typeof groupCells>[0]);
+    const lines = lineSegments(groups, 2);
+    expect(lines.map((l) => l.map((seg) => seg.cells.map((c) => c.recordId)))).toEqual([[["qq1"], ["qq2"]], [["qq3"]]]);
+    expect(lines.flat().map((seg) => seg.start)).toEqual([0, 1, 2]);
+    expect(lineSegments(groups, 3)).toHaveLength(1);
   });
 });

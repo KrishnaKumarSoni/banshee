@@ -214,6 +214,8 @@ export function PossessionLab({ selectedRecordId, possession, dispatch, audio, s
       )}
 
       <aside className="lab-side">
+        {/* Controls first: they stay above the fold on short screens; the record list takes the rest and scrolls. */}
+        <PossessionControls channels={shown?.channels ?? []} config={possession} dispatch={dispatch} />
         {manifestError !== null ? (
           <section className="panel ward-error" role="alert">
             <p className="ward-error-title dossier-heading">{t("error.title")}</p>
@@ -225,7 +227,6 @@ export function PossessionLab({ selectedRecordId, possession, dispatch, audio, s
         ) : (
           <RecordPicker manifest={manifest} selectedId={selectedRecordId} onSelect={onSelect} />
         )}
-        <PossessionControls channels={shown?.channels ?? []} config={possession} dispatch={dispatch} />
       </aside>
 
       <section className="lab-centre" aria-label={t("nav.lab")}>

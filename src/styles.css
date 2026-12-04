@@ -1468,7 +1468,7 @@ button {
 .possess {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
   padding: var(--space-3);
 }
@@ -1477,7 +1477,7 @@ button {
 .possess-ghost {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -1485,7 +1485,8 @@ button {
 }
 
 .possess-ghost {
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  gap: var(--space-2);
+  padding: 0 var(--space-1) var(--space-2);
   border: var(--border);
   border-radius: var(--radius);
 }
@@ -1498,8 +1499,25 @@ button {
   padding: 0 var(--space-1);
 }
 
+/* Channel: label and select on one line to keep the controls block short. */
+.possess-channel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .possess-channel select {
   font-size: var(--fs-sm);
+}
+
+/* Two sliders side by side (start | strength, rate | jitter). */
+.possess-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Bottom-aligned so the two sliders share a line even if one label wraps. */
+  align-items: end;
+  gap: var(--space-3);
 }
 
 .possess-field {
@@ -1512,7 +1530,7 @@ button {
 .possess-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
@@ -1536,6 +1554,8 @@ button {
 
 .possess-slider > label {
   grid-area: label;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .possess-slider > input {
@@ -1550,7 +1570,9 @@ button {
 
 .possess-readout {
   grid-area: readout;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text);
 }
 
@@ -1608,10 +1630,12 @@ button {
   overscroll-behavior: contain;
 }
 
-/* The picker's head and filters take ~165 px; the minimum keeps ~2.5 record rows visible. */
+/* Controls sit first and keep their height; the picker takes the rest and its
+ * list scrolls. The minimum (head and filters ~165 px) keeps ~2 record rows usable;
+ * below it the column scrolls internally. */
 .lab-side > .picker {
-  flex: 1 0 0;
-  min-height: 290px;
+  flex: 1 1 0;
+  min-height: 278px;
 }
 
 .lab-side > .possess {
@@ -2255,6 +2279,7 @@ button {
 
 .vgrid-legend-swatch {
   width: 14px;
+  min-width: 0;
   height: 20px;
   flex: none;
 }
@@ -2272,17 +2297,22 @@ button {
 
 .strip-rows {
   display: grid;
-  gap: 3px;
+  gap: var(--space-2);
 }
 
+/* A strip wraps onto several lines (each cell keeps a 24 px hit area); the
+ * label sits on the first line. Keep 140px + gap in sync with STRIP_LABEL_PX. */
 .strip {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: var(--space-3);
 }
 
+
 .strip-label {
+  align-self: start;
+  line-height: 24px;
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -2294,9 +2324,19 @@ button {
 }
 
 .strip-cells {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.strip-line {
   display: flex;
   gap: var(--space-3);
   min-width: 0;
+}
+
+.strip-pad {
+  flex-basis: 0;
 }
 
 .strip-group {
@@ -2306,8 +2346,11 @@ button {
   min-width: 0;
 }
 
+/* One line per head (split, then label) to keep the wrapped strips within 1920x1080. */
 .strip-group-head {
-  display: grid;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   flex-basis: 0;
   min-width: 0;
   padding-bottom: 2px;
@@ -2328,6 +2371,8 @@ button {
 }
 
 .strip-group-label {
+  min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2347,8 +2392,9 @@ button {
   position: relative;
   display: grid;
   place-items: center;
-  height: 30px;
-  min-width: 0;
+  /* 24×24 px minimum hit area (design-quality); the slot grid gives ≥24 px width. */
+  height: 24px;
+  min-width: 24px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 1px;

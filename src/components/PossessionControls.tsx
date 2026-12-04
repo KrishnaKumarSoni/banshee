@@ -83,41 +83,45 @@ export function PossessionControls({ channels, config, dispatch }: PossessionCon
           </div>
         </div>
 
-        <Slider
-          id={id("start")}
-          label={t("lab.start")}
-          value={config.startSec}
-          range={R.startSec}
-          readout={t("lab.startValue", { sec: (ONSET_CURSOR_SEC - config.startSec).toFixed(1) })}
-          onInput={(sec) => dispatch({ type: "possession/start", sec })}
-        />
-        <Slider
-          id={id("strength")}
-          label={t("lab.strength")}
-          value={config.strength}
-          range={R.strength}
-          readout={t("lab.strengthValue", { pct: pct(config.strength) })}
-          onInput={(value) => dispatch({ type: "possession/strength", value })}
-        />
+        <div className="possess-pair">
+          <Slider
+            id={id("start")}
+            label={t("lab.start")}
+            value={config.startSec}
+            range={R.startSec}
+            readout={t("lab.startValue", { sec: (ONSET_CURSOR_SEC - config.startSec).toFixed(1) })}
+            onInput={(sec) => dispatch({ type: "possession/start", sec })}
+          />
+          <Slider
+            id={id("strength")}
+            label={t("lab.strength")}
+            value={config.strength}
+            range={R.strength}
+            readout={t("lab.strengthValue", { pct: pct(config.strength) })}
+            onInput={(value) => dispatch({ type: "possession/strength", value })}
+          />
+        </div>
 
         <fieldset className="possess-ghost" disabled={noRecord || !isGhost}>
           <legend className="possess-label">{t("lab.ghostParams")}</legend>
-          <Slider
-            id={id("rate")}
-            label={t("lab.rate")}
-            value={config.ghost.rateBpm}
-            range={R.rateBpm}
-            readout={t("lab.rateValue", { bpm: Math.round(config.ghost.rateBpm) })}
-            onInput={(bpm) => dispatch({ type: "possession/rate", bpm })}
-          />
-          <Slider
-            id={id("jitter")}
-            label={t("lab.jitter")}
-            value={config.ghost.jitter}
-            range={R.jitter}
-            readout={t("lab.jitterValue", { pct: pct(config.ghost.jitter) })}
-            onInput={(value) => dispatch({ type: "possession/jitter", value })}
-          />
+          <div className="possess-pair">
+            <Slider
+              id={id("rate")}
+              label={t("lab.rate")}
+              value={config.ghost.rateBpm}
+              range={R.rateBpm}
+              readout={t("lab.rateValue", { bpm: Math.round(config.ghost.rateBpm) })}
+              onInput={(bpm) => dispatch({ type: "possession/rate", bpm })}
+            />
+            <Slider
+              id={id("jitter")}
+              label={t("lab.jitter")}
+              value={config.ghost.jitter}
+              range={R.jitter}
+              readout={t("lab.jitterValue", { pct: pct(config.ghost.jitter) })}
+              onInput={(value) => dispatch({ type: "possession/jitter", value })}
+            />
+          </div>
         </fieldset>
 
         <div className="possess-seed">
