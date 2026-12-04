@@ -1,5 +1,7 @@
 // App state (design "Data Models: App state"). One reducer, no state library.
-// Later tasks add actions for replay, possession, horde and hotkeys.
+// Later tasks add actions for possession, horde and hotkeys.
+
+import { initialReplay, replayReducer, type ReplayAction, type ReplayState } from "./ui/replay";
 
 export type View = "start" | "ward" | "lab" | "grid" | "horde";
 
@@ -17,13 +19,7 @@ export interface AppState {
   view: View;
   sceneStep: { lab: 0 | 1; four: 0 | 1 };
   selectedRecordId: string | null;
-  replay: {
-    playing: boolean;
-    speed: ReplaySpeed;
-    cursorSec: number; // 0..30
-    phase: ReplayPhase;
-    revealed: number;
-  };
+  replay: ReplayState;
   possession: {
     channel: string | null;
     family: PossessionFamily;
@@ -53,7 +49,10 @@ export type AppAction =
   | { type: "enterWard" }
   | { type: "setView"; view: ShellView }
   | { type: "dismissError" }
-  | { type: "toggleMute" };
+  | { type: "toggleMute" }
+  /** Make `id` the Ward's current record and start a fresh replay sequence. */
+  | { type: "selectRecord"; id: string; autoplay: boolean }
+  | ReplayAction;
 
 const DEFAULT_SEED = 13;
 
@@ -61,7 +60,7 @@ export const initialState: AppState = {
   view: "start",
   sceneStep: { lab: 0, four: 0 },
   selectedRecordId: null,
-  replay: { playing: false, speed: 3, cursorSec: 0, phase: "idle", revealed: 0 },
+  replay: initialReplay,
   possession: {
     channel: null,
     family: "noise",
@@ -95,5 +94,15 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return state.error === null ? state : { ...state, error: null };
     case "toggleMute":
       return { ...state, muted: !state.muted };
+    case "selectRecord":
+      return {
+        ...state,
+        selectedRecordId: action.id,
+        replay: replayReducer(state.replay, { type: "replay/select", autoplay: action.autoplay }),
+      };
+    default: {
+      const replay = replayReducer(state.replay, action);
+      return replay === state.replay ? state : { ...state, replay };
+    }
   }
 }

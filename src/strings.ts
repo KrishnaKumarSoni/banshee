@@ -102,6 +102,9 @@ const DEFS = {
   "replay.speed": ui("Speed"),
   "replay.speedValue": ui("{speed}×"),
   "alarm.asystole": ui("ASYSTOLE"),
+  "replay.controls": ui("Replay controls"),
+  "replay.cursor": ui("Sweep position"),
+  "ward.loadingRecord": ui("Loading record {id}…"),
 
   // ── Alibi report (case file) ──────────────────────────────────────────
   "report.title": ui("CASE FILE"),

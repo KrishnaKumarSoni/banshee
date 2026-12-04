@@ -84,7 +84,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Mocked `fetch`: manifest plus one record loaded lazily, cache hit, failed load names the id and leaves the previous record usable
     - _Requirements: 2.1, 2.2, 2.5_
 
-- [ ] 3. Ward view: monitor replay, alibi check and verdict (scenes 1-2)
+- [x] 3. Ward view: monitor replay, alibi check and verdict (scenes 1-2)
   - [x] 3.1 Build the Record_Picker
     - `src/components/RecordPicker.tsx`: filter by id substring, Expert_Label (all / true asystole / not asystole) and Split (all / dev / test); list id, Expert_Label, Split and channel roles from the manifest
     - _Requirements: 2.3, 2.4_
@@ -98,7 +98,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - **Property 10: Monitor geometry is faithful to engine output**
     - **Validates: Requirements 3.6, 3.7, 3.8**
 
-  - [-] 3.4 Build `MonitorCanvas`
+  - [x] 3.4 Build `MonitorCanvas`
     - `src/components/MonitorCanvas.tsx`: one canvas, one rAF loop stopped on unmount and pause, DPR-aware via `ResizeObserver`
     - Cached static layer: grid, labelled Evidence_Window and Reference_Segment fills, `Path2D` per channel; per frame clip to cursor, glow pass then crisp pass; ECG green, ABP coral, PLETH cyan; channel name and role labels
     - Beat ticks and Long_Gap highlights for times ≤ cursor; live "HR (display)" numerics in monospace
@@ -106,13 +106,13 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Commit cursor to React state at most every 100 ms
     - _Requirements: 3.1, 3.2, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9_
 
-  - [ ] 3.5 Build the case-file report components
+  - [x] 3.5 Build the case-file report components
     - `src/components/WitnessCard.tsx` from `witnessCardModel`
     - `src/components/VerdictBanner.tsx` showing `bannerText(verdict)`; RETAIN in alarm red, SUPPRESS in `--calm`; verdict always as text
     - `src/components/AlibiReport.tsx`: case number (record id), witness statements in Explanation order with progressive reveal count, Decision_Rule text and id, verdict, "Expert label: true asystole" / "Expert label: not asystole"
     - _Requirements: 4.3, 4.4, 4.5, 4.6, 4.7, 5.3, 13.7_
 
-  - [ ] 3.6 Build the Ward_View and the alibi check sequence
+  - [x] 3.6 Build the Ward_View and the alibi check sequence
     - `src/views/WardView.tsx`: Record_Picker, MonitorCanvas, replay controls (play/pause/restart, 1×/2×/3×/6×, default 3×), Skip, "ASYSTOLE" indicator, AlibiReport
     - State machine `idle → sweeping → alarm → witnesses(i) → rule → verdict`: alarm tone at onset, first card after 600 ms, cards 400 ms apart, then rule, then banner
     - RETAIN: `playWail()` once, red edge pulse; SUPPRESS: calm state. Skip reaches the same end state and runs end effects once

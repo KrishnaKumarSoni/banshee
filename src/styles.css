@@ -538,3 +538,831 @@ button {
     stroke-dashoffset: 0;
   }
 }
+
+/* ── Record_Picker (Ward side column) ──────────────────────────────── */
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-3);
+  gap: var(--space-3);
+}
+
+.picker-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.picker-count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.picker-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.picker-search {
+  grid-column: 1 / -1;
+}
+
+.picker-search,
+.picker-select select {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  color: var(--text);
+  border: var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.picker-search::placeholder {
+  color: var(--text-dim);
+}
+
+.picker-select {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.picker-note {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.picker-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--focus-offset);
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.picker-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto;
+  grid-template-areas:
+    "id label split"
+    "roles roles roles";
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: 2px;
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-row:hover {
+  background: rgba(216, 221, 227, 0.04);
+  border-color: var(--panel-border);
+}
+
+.picker-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.picker-row[aria-current="true"] {
+  background: rgba(216, 221, 227, 0.07);
+  border-color: var(--panel-border);
+  border-left-color: var(--text);
+}
+
+.picker-id {
+  grid-area: id;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.picker-label {
+  grid-area: label;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* Expert label is dataset annotation, not an alarm: no alarm red here. */
+.picker-label.is-true {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.picker-split {
+  grid-area: split;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.picker-roles {
+  grid-area: roles;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.role-chip {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+}
+
+.role-chip .role-count {
+  margin-left: 2px;
+  opacity: 0.8;
+}
+
+.role-ecg {
+  color: var(--ecg);
+}
+
+.role-abp {
+  color: var(--abp);
+}
+
+.role-pleth {
+  color: var(--pleth);
+}
+
+/* ── Monitor (bedside monitor canvas) ──────────────────────────────── */
+
+.monitor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--bg);
+  border: var(--border);
+  border-radius: var(--radius);
+  /* Faint inner bezel, like a monitor glass edge. */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.monitor-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Alibi_Report (case file) ──────────────────────────────────────── */
+
+.case-file {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.case-head {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px dashed var(--panel-border);
+}
+
+.case-number {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.case-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.case-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.case-note {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.case-witnesses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.case-rule-text {
+  font-size: var(--fs-md);
+  color: var(--text);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--text-dim);
+}
+
+.case-rule-id {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  padding-left: var(--space-3);
+}
+
+.case-error {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px dashed var(--text-dim);
+  border-radius: var(--radius);
+}
+
+.case-error-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: var(--dossier-tracking);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.case-error-detail {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+/* Expert label is dataset annotation: neutral, never alarm red. */
+.case-label {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px dashed var(--panel-border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.case-reveal {
+  animation: case-reveal var(--dur-reveal) var(--ease-out) both;
+}
+
+@keyframes case-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Witness_Card ──────────────────────────────────────────────────── */
+
+.witness-card {
+  /* Role colour (set by .role-ecg/.role-abp/.role-pleth) is the accent only. */
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: #080a0d;
+  border: var(--border);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius);
+}
+
+.witness-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.witness-index {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.witness-name {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.witness-badge {
+  margin-left: auto;
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  border: 1px solid var(--text-dim);
+}
+
+.witness-badge.is-alibi {
+  background: rgba(216, 221, 227, 0.12);
+  border-color: var(--text);
+}
+
+.witness-badge.is-silent {
+  border-style: solid;
+}
+
+.witness-badge.is-none {
+  color: var(--text-dim);
+  border-style: dashed;
+}
+
+.witness-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+}
+
+.witness-fact {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.witness-fact-wide {
+  grid-column: 1 / -1;
+}
+
+.witness-fact dt {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.witness-fact dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.witness-failed {
+  font-style: italic;
+}
+
+/* ── Verdict_Banner ────────────────────────────────────────────────── */
+
+.verdict-banner {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--panel-border);
+}
+
+.verdict-token {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--dossier-tracking);
+}
+
+.verdict-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+.verdict-banner.is-retain {
+  color: var(--alarm);
+  border-color: var(--alarm);
+  background: rgba(255, 31, 46, 0.08);
+  box-shadow: 0 0 18px var(--alarm-glow);
+}
+
+.verdict-banner.is-suppress {
+  color: var(--calm);
+  background: var(--calm-bg);
+  border-color: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-reveal {
+    animation: none;
+  }
+}
+
+/* ── Ward_View (scenes 1-2) ─────────────────────────────────────────
+ * Picker | Monitor | Case file. No page scroll at 1920x1080; the picker list
+ * and the case file scroll internally at smaller sizes.
+ */
+
+.ward {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr) var(--report-col);
+  gap: var(--space-4);
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.ward-picker,
+.ward-report {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ward-picker > .picker {
+  flex: 1 1 auto;
+}
+
+.ward-centre {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Status strip: record on the left, alarm message area on the right. */
+.ward-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: #050607;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.ward-bed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ward-bed-id {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.ward-bed-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.alarm-slot {
+  flex: none;
+  min-width: 180px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Monitor alarm message: a filled red block with a text label, flashing ~2 Hz
+ * like a high-priority bedside alarm. Black on --alarm ≈ 5.5:1. */
+.alarm-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--alarm);
+  border-radius: 2px;
+  background: var(--alarm);
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  box-shadow: 0 0 22px var(--alarm-glow);
+  animation: alarm-flash 1s steps(1, end) infinite;
+}
+
+.alarm-indicator.is-off {
+  visibility: hidden;
+  animation: none;
+  min-width: 160px;
+}
+
+.alarm-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@keyframes alarm-flash {
+  0% {
+    background: var(--alarm);
+    color: #000;
+    box-shadow: 0 0 22px var(--alarm-glow);
+  }
+  50% {
+    background: #000;
+    color: var(--alarm);
+    box-shadow: none;
+  }
+}
+
+.ward-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--text-dim);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.ward-monitor {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ward-monitor-empty {
+  display: grid;
+  place-items: center;
+}
+
+.ward-loading {
+  position: absolute;
+  left: var(--space-4);
+  bottom: 34px;
+  padding: 2px var(--space-2);
+  background: rgba(0, 0, 0, 0.8);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.ward-error {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  align-content: start;
+}
+
+.ward-error-detail {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ── Replay controls: a compact monitor-style bar ──────────────────── */
+
+.ward-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  background: #050607;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.ctl {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  padding: 0 var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.ctl:hover:not(:disabled) {
+  border-color: var(--text-dim);
+  background: #12161b;
+}
+
+.ctl:disabled {
+  color: var(--text-dim);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ctl-primary {
+  min-width: 92px;
+  border-color: rgba(57, 255, 106, 0.45);
+}
+
+.ctl-primary:hover:not(:disabled) {
+  border-color: var(--ecg);
+}
+
+.ctl-small {
+  height: 24px;
+  padding: 0 var(--space-2);
+}
+
+.ctl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: var(--space-2);
+  padding: 2px;
+  border: var(--border);
+  border-radius: calc(var(--radius) + 2px);
+}
+
+.ctl-group-label {
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.ctl-seg {
+  height: 24px;
+  padding: 0 var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+  text-transform: none;
+}
+
+.ctl-seg[aria-pressed="true"] {
+  color: var(--text);
+  background: #151a20;
+  border-color: var(--panel-border);
+  box-shadow: inset 0 -2px 0 var(--ecg);
+}
+
+.ctl-progress {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 4px;
+  margin: 0 var(--space-2);
+  overflow: hidden;
+  border-radius: 2px;
+  background: #151a20;
+}
+
+.ctl-progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--ecg);
+  box-shadow: 0 0 8px var(--ecg-glow);
+}
+
+.ctl-time {
+  min-width: 7.5ch;
+  font-size: var(--fs-sm);
+  text-align: right;
+  color: var(--text);
+}
+
+/* CSS-drawn icons, so no icon font or image files. */
+.ctl-icon {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.ctl-icon.is-play {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 9px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.ctl-icon.is-pause {
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  width: 9px;
+}
+
+.ctl-icon.is-restart {
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.ctl-icon.is-skip {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent currentColor;
+  box-shadow: 3px 0 0 0 currentColor;
+}
+
+/* ── Verdict edge: RETAIN pulses the screen edge alarm red; SUPPRESS is calm. */
+
+.ward-edge {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ward-edge[data-edge="retain"] {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 3px var(--alarm),
+    inset 0 0 140px 20px var(--alarm-glow);
+  animation: edge-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes edge-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Static colour change instead of flashing and pulsing (Req 4.9, 13.5). */
+  .alarm-indicator,
+  .ward-edge[data-edge="retain"] {
+    animation: none;
+  }
+  .ctl {
+    transition: none;
+  }
+}
+
+@media (max-width: 1440px) {
+  .ward {
+    grid-template-columns: 240px minmax(0, 1fr) var(--report-col);
+    gap: var(--space-3);
+  }
+  .ctl-group-label {
+    display: none;
+  }
+}

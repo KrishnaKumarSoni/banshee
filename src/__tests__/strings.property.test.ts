@@ -12,7 +12,7 @@ const NUM_RUNS = 200;
 const KEYS = Object.keys(STRINGS) as StringKey[];
 
 function placeholders(text: string): string[] {
-  return [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+  return [...text.matchAll(/\{(\w+)\}/g)].flatMap((m) => (m[1] === undefined ? [] : [m[1]]));
 }
 
 /** Arbitrary numeric value, as any metric, count or time could be. */

@@ -7,9 +7,14 @@ import { appReducer, initialState, type AppAction, type AppState, type ShellView
 import { t, type StringKey } from "./strings";
 import { hotkeyFor } from "./ui/hotkeys";
 import { StartScreen } from "./views/StartScreen";
+import { WardView } from "./views/WardView";
 
-/** The parts of the Audio_Engine the shell uses; tests pass a stand-in. */
-export type ShellAudio = Pick<AudioEngine, "unlock" | "setMuted" | "status" | "stopAll">;
+/**
+ * The parts of the Audio_Engine the shell uses; tests pass a stand-in.
+ * The play calls are optional so a stand-in without them stays silent.
+ */
+export type ShellAudio = Pick<AudioEngine, "unlock" | "setMuted" | "status" | "stopAll"> &
+  Partial<Pick<AudioEngine, "playAlarmTone" | "playWail">>;
 
 interface AppProps {
   /** For tests and scene presets; defaults to the start screen. */
@@ -48,17 +53,22 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
   }, [audio, state.muted]);
 
   // The app's only keydown listener. Ignores editable targets (Req 12.7).
+  const view = state.view;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const action = hotkeyFor(event);
       if (action === "toggleMute") {
         event.preventDefault();
         toggleMute();
+      } else if (action === "togglePlay" && view === "ward") {
+        // Space toggles the Sweep in the Ward_View only (Req 12.6).
+        event.preventDefault();
+        dispatch({ type: "replay/toggle" });
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleMute]);
+  }, [toggleMute, view]);
 
   const enterWard = () => enterWardWith(audio, dispatch, setAudioStatus);
 
@@ -77,18 +87,25 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
         trailing={<MuteIndicator status={audioStatus} muted={state.muted} onToggle={toggleMute} />}
       />
       <main className="shell-main" id="main">
-        <ViewSwitch view={state.view} />
+        {state.view === "ward" ? (
+          <WardView
+            selectedRecordId={state.selectedRecordId}
+            replay={state.replay}
+            dispatch={dispatch}
+            audio={audio}
+          />
+        ) : (
+          <ViewSwitch view={state.view} />
+        )}
       </main>
       <Footer />
     </div>
   );
 }
 
-function ViewSwitch({ view }: { view: ShellView }) {
-  // Each case is replaced by its real view: ward 3.6, lab 5.4, grid 7.6, horde 9.4.
+function ViewSwitch({ view }: { view: Exclude<ShellView, "ward"> }) {
+  // Each case is replaced by its real view: lab 5.4, grid 7.6, horde 9.4.
   switch (view) {
-    case "ward":
-      return <ViewPlaceholder titleKey="nav.ward" bodyKey="report.awaiting" />;
     case "lab":
       return <ViewPlaceholder titleKey="lab.title" bodyKey="lab.intro" />;
     case "grid":
