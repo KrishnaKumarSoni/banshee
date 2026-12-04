@@ -452,6 +452,30 @@
         "executionId": "f76e3c56-e8ec-4e99-a661-20e724824523",
         "chatSessionId": "sess_46a7e588-5fd4-4fbe-8e4b-7aa4bb704842",
         "timestamp": 1796370028185
+      },
+      {
+        "executionId": "ed4591dd-a41c-4714-a9a2-547ee8b4caaa",
+        "chatSessionId": "sess_46a7e588-5fd4-4fbe-8e4b-7aa4bb704842",
+        "timestamp": 1796391793353
+      },
+      {
+        "executionId": "107ac053-fac5-4801-8099-758a41b311a7",
+        "chatSessionId": "sess_46a7e588-5fd4-4fbe-8e4b-7aa4bb704842",
+        "timestamp": 1796402281030
+      }
+    ],
+    "11. Full attack families": [
+      {
+        "executionId": "107ac053-fac5-4801-8099-758a41b311a7",
+        "chatSessionId": "sess_46a7e588-5fd4-4fbe-8e4b-7aa4bb704842",
+        "timestamp": 1796402281040
+      }
+    ],
+    "14.1 Implement `src/engine/horde.ts` (`runHorde`)": [
+      {
+        "executionId": "107ac053-fac5-4801-8099-758a41b311a7",
+        "chatSessionId": "sess_46a7e588-5fd4-4fbe-8e4b-7aa4bb704842",
+        "timestamp": 1796402328857
       }
     ]
   }

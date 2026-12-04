@@ -1,8 +1,5 @@
 // Public engine API (design: "Public API (src/engine/index.ts)").
 // The haunted-ward UI spec imports exactly these names; keep them stable.
-//
-// Pending, added by later tasks (not stubbed here):
-//   task 14: runHorde, HordeProgress, HordeResult
 
 import { SPEC } from "./thresholds";
 
@@ -33,6 +30,29 @@ export type {
   Possession,
 } from "./possess";
 export { computeMetrics } from "./metrics";
+export { runHorde, hordeSummary, DEFAULT_HORDE_BATCH_SIZE } from "./horde";
+export type {
+  HordeAbortSignal,
+  HordeCounterexample,
+  HordeOptions,
+  HordeProgress,
+  HordeProperty,
+  HordeResult,
+} from "./horde";
+export {
+  ATTACK_SPACE,
+  attackArb,
+  recordAttackArb,
+  recordsAttackArb,
+  applyAttack,
+  startSecArb,
+  strengthArb,
+  rateBpmArb,
+  jitterArb,
+  seedArb,
+  familyArb,
+} from "./generators";
+export type { AttackParams } from "./generators";
 export type {
   Channel,
   ChannelReport,

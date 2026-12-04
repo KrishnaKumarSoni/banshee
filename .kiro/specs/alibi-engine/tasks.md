@@ -160,7 +160,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [x]* 10.7 Write unit tests for Naive_Filter contrast (noise or ghost on pulse channel → naive SUPPRESS, Banshee RETAIN)
     - _Requirements: 9.2, 7.3_
 
-- [ ] 11. Full attack families
+- [x] 11. Full attack families
   - [x] 11.1 Add Ghost_Pulse jitter in [0, 0.20] to `possess.ts`
     - _Requirements: 10.7, 10.8_
   - [x] 11.2 Add Pulse_Shaped_Noise (band-limited 0.5-3 Hz) and `ATTACK_FAMILIES` to `possess.ts`, excluded from `GRID_POSSESSIONS`
@@ -176,7 +176,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - Ensure all tests pass and the bench still exits zero after tuning and the new families, ask the user if questions arise.
 
 - [ ] 13. Property suite P1-P4
-  - [ ] 13.1 Implement shared fast-check attack generators in `src/engine/generators.ts`
+  - [x] 13.1 Implement shared fast-check attack generators in `src/engine/generators.ts`
     - All 5 families, every channel, start ∈ [Onset-30, Onset], strength ∈ [0,1], rate ∈ [30,200], jitter ∈ [0,0.20], seed; used by both the Property_Suite and the Horde_Runner
     - _Requirements: 14.2, 15.7_
   - [ ] 13.2 Implement test fixtures in `tests/fixtures.ts`: real records from `public/data/` plus seeded synthetic records
@@ -205,12 +205,12 @@ Safety rule for every task: when a property or the bench FN check fails, make th
     - **Validates: Requirements 4.7, 7.8, 10.10**
 
 - [ ] 14. Horde runner
-  - [ ] 14.1 Implement `src/engine/horde.ts` (`runHorde`)
+  - [x] 14.1 Implement `src/engine/horde.ts` (`runHorde`)
     - Uses the shared generators; checks P1 on true alarms and P2 on every record for the attacked channel
     - Batched with `onBatch` progress (attacks tried, true alarms silenced, P2 violations, counterexamples with full params); yields between batches; default batch < 100 ms; `shouldCancel` stops after the current batch
     - Clean run reports "no counterexample found in X attacks"; deterministic for same inputs; no DOM
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
-  - [ ] 14.2 Export `runHorde`, `ATTACK_FAMILIES`, `GRID_POSSESSIONS` and `computeMetrics` from `src/engine/index.ts` for the UI spec
+  - [x] 14.2 Export `runHorde`, `ATTACK_FAMILIES`, `GRID_POSSESSIONS` and `computeMetrics` from `src/engine/index.ts` for the UI spec
     - _Requirements: 10.11, 14.9_
   - [ ]* 14.3 Write unit tests for the Horde runner: cancellation, result wording, batch timing on the default size
     - _Requirements: 14.5, 14.6, 14.7_
