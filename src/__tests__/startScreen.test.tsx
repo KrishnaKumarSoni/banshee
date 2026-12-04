@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AudioEngine, type AudioStatus } from "../audio/AudioEngine";
 import { muteLabelKey } from "../components/MuteIndicator";
-import { appReducer, initialState } from "../state";
+import { appReducer, initialState, type AppState } from "../state";
 import { App, enterWardWith } from "../App";
 import { t } from "../strings";
 import { hotkeyFor, isEditableTarget } from "../ui/hotkeys";
@@ -30,8 +30,13 @@ describe("StartScreen (Req 1.1, 1.5)", () => {
     expect(buttons[0]).not.toContain("tabindex");
   });
 
-  it("is what the app shows on load", () => {
-    expect(renderToStaticMarkup(<App />)).toContain(`>${t("start.enter")}<`);
+  it("is no longer the landing screen: the guided story is (guided-experience Req 1.1)", () => {
+    const html = renderToStaticMarkup(<App />);
+    expect(html).not.toContain(`>${t("start.enter")}<`);
+    expect(html).toContain(t("guided.play"));
+    expect(renderToStaticMarkup(<App initial={{ ...initialState, view: "start" }} />)).toContain(
+      `>${t("start.enter")}<`,
+    );
   });
 });
 
@@ -49,7 +54,7 @@ describe("Enter the ward wiring (Req 1.2, 1.3)", () => {
       setMuted: () => {},
       stopAll: () => {},
     };
-    let state = initialState;
+    let state: AppState = { ...initialState, view: "start" };
     const done = enterWardWith(
       audio,
       (action) => {
@@ -66,7 +71,7 @@ describe("Enter the ward wiring (Req 1.2, 1.3)", () => {
 
   it("reports unavailable audio without blocking entry", async () => {
     const statuses: string[] = [];
-    let state = initialState;
+    let state: AppState = { ...initialState, view: "start" };
     const audio = new AudioEngine(() => null);
     await enterWardWith(audio, (a) => (state = appReducer(state, a)), (s) => statuses.push(s));
     expect(state.view).toBe("ward");

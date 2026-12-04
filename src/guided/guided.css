@@ -1,0 +1,743 @@
+/* Guided_Story styles (guided-experience). Tokens come from theme.css;
+ * rules follow .kiro/steering/design-quality.md. */
+
+.guided {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(57, 255, 106, 0.035), transparent 70%),
+    var(--bg);
+}
+
+/* ── Stable chrome: mute + Expert Mode on every step (Req 1.5, 19.4) ── */
+
+.guided-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5);
+  min-height: 56px;
+}
+
+.guided-chrome-wordmark {
+  font-size: var(--fs-lg);
+}
+
+.guided-chrome-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ── Expert_Mode_Control ───────────────────────────────────────────── */
+
+.expert-toggle {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border: 1px solid #3a434e;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-tech);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    border-color 120ms ease;
+}
+
+.expert-toggle:hover {
+  border-color: var(--text-dim);
+}
+
+.expert-toggle:active {
+  transform: scale(var(--press-scale));
+}
+
+.expert-toggle-back {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid #3a434e;
+  color: var(--text-dim);
+}
+
+.expert-mode {
+  height: 100%;
+}
+
+/* Inside the Expert_Mode TopBar the control must not crowd the tabs. Below
+ * 1440 px only "Back to the story" is drawn; "Expert Mode" stays in the
+ * accessible name (visually hidden), so the name still contains the visible text. */
+@media (max-width: 1440px) {
+  .expert-toggle[data-open="true"] .expert-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .expert-toggle[data-open="true"] .expert-toggle-back {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    color: var(--text);
+  }
+  /* The extra control narrows the tab column; let the tagline truncate instead of wrapping the tabs. */
+  .expert-mode .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-4);
+  }
+  .expert-mode .tab {
+    white-space: nowrap;
+  }
+}
+
+/* ── Main area ─────────────────────────────────────────────────────── */
+
+.guided-main {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  /* Body never scrolls; if a step outgrows a small viewport it scrolls here, never clips. */
+  overflow-y: auto;
+  padding-block: var(--space-5);
+  padding-inline: var(--space-5);
+}
+
+.guided-step-placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.guided-step-title {
+  font-size: var(--fs-reason);
+  line-height: var(--lh-reason);
+  font-weight: var(--fw-reason);
+  text-align: center;
+  text-wrap: balance;
+  max-width: 30ch;
+}
+
+/* ── Problem_Step ──────────────────────────────────────────────────── */
+
+.problem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  width: min(100%, 1040px);
+  text-align: center;
+}
+
+.problem-wordmark {
+  font-size: var(--fs-wordmark-max);
+  line-height: var(--lh-wordmark);
+  /* Optical centring: the tracking adds trailing space after the last letter. */
+  padding-inline-start: var(--wordmark-tracking);
+}
+
+.problem-trace {
+  width: 100%;
+  height: clamp(56px, 9vh, 96px);
+  pointer-events: none;
+}
+
+.problem-trace-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.problem-trace-line,
+.problem-trace-glow {
+  fill: none;
+  stroke: var(--ecg);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.problem-trace-line {
+  stroke-width: 2;
+}
+
+.problem-trace-glow {
+  stroke-width: 6;
+  opacity: 0.25;
+  filter: blur(3px);
+}
+
+.problem-sentence {
+  max-width: 40ch;
+  min-height: calc(2lh);
+  font-size: var(--fs-reason);
+  line-height: var(--lh-reason);
+  font-weight: var(--fw-reason);
+  color: var(--text);
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--dur-reveal) var(--ease-spring),
+    transform var(--dur-reveal) var(--ease-spring);
+}
+
+.problem-sentence[data-ready="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.problem-actions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.btn-play {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-6);
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    opacity var(--dur-reveal) var(--ease-spring);
+}
+
+.btn-play:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.btn-play:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+/* Disabled: still readable (4.5:1+), with a dashed border as a non-colour cue. */
+.btn-play:disabled {
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px dashed var(--text-dim);
+}
+
+/* Play receives focus programmatically when it becomes usable (Req 16.2), which
+ * does not trigger :focus-visible in every browser; always show where focus is. */
+.btn-play:focus,
+.btn-play:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.problem-status {
+  display: grid;
+  gap: var(--space-1);
+  min-height: calc(var(--fs-tech) * 1.4 * 2 + var(--space-1));
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  color: var(--text-dim);
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.problem-status[data-kind="unavailable"],
+.problem-status[data-kind="error"] {
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+
+/* ── Accessibility paths ───────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .problem-sentence,
+  .btn-play,
+  .expert-toggle {
+    transform: none !important;
+    transition: opacity var(--dur-reduced) linear;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .guided {
+    background: var(--bg);
+  }
+  .expert-toggle {
+    background: var(--panel);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .guided {
+    color: var(--hc-text);
+  }
+  .problem-sentence {
+    color: var(--hc-text);
+  }
+  .problem-status,
+  .expert-toggle-back {
+    color: var(--hc-dim);
+  }
+  .guided .wordmark {
+    text-shadow: none;
+  }
+  .problem-trace-glow {
+    display: none;
+  }
+  .btn-play:disabled {
+    color: var(--hc-dim);
+    border-color: var(--hc-dim);
+  }
+}
+
+/* ── Shared utilities ──────────────────────────────────────────────── */
+
+.guided-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.term-tech {
+  margin-inline-start: var(--space-2);
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  font-weight: var(--fw-tech);
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+/* ── Monitor stage: Replay_Step and Investigation_Step ─────────────── */
+
+.stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-5);
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  min-height: 0;
+}
+
+.stage-figure {
+  display: grid;
+  min-height: 0;
+  margin: 0;
+  /* Gutter above the monitor for the "Alarm fired here" tag. */
+  padding-block-start: 48px;
+}
+
+.stage-monitor {
+  position: relative;
+  min-height: 0;
+}
+
+.stage-monitor .monitor {
+  min-height: 200px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--panel-border);
+  transition: box-shadow var(--dur-reveal) var(--ease-spring);
+}
+
+/* Alarm: the monitor frame turns alarm red. The banner text is the non-colour cue. */
+.stage[data-alarm="true"] .stage-monitor .monitor {
+  box-shadow:
+    0 0 0 2px var(--alarm),
+    0 0 32px rgba(255, 31, 46, 0.25);
+}
+
+.stage-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: 112px;
+}
+
+.stage-panel-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.stage-caption {
+  margin: 0;
+  font-size: var(--fs-reason);
+  line-height: var(--lh-reason);
+  font-weight: var(--fw-reason);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.stage-skip {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-5);
+  border: 1px solid #3a434e;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    border-color 120ms ease;
+}
+
+.stage-skip:hover {
+  border-color: var(--text-dim);
+}
+
+.stage-skip:active {
+  transform: scale(var(--press-scale));
+}
+
+.stage-skip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* ── Alarm banner ──────────────────────────────────────────────────── */
+
+.alarm-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--alarm);
+}
+
+.alarm-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.alarm-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.alarm-plain {
+  font-size: calc(var(--fs-reason) * 1.5);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.alarm-tech {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tech);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.alarm-banner[data-size="compact"] {
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3) var(--space-4);
+  border: 1px solid var(--alarm);
+  border-radius: 999px;
+}
+
+.alarm-banner[data-size="compact"] .alarm-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.alarm-banner[data-size="compact"] .alarm-text {
+  gap: var(--space-2);
+}
+
+.alarm-banner[data-size="compact"] .alarm-plain {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ── Investigation_Step ────────────────────────────────────────────── */
+
+.investigation {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.investigation-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.investigation-heading {
+  margin: 0;
+  font-size: var(--fs-reason);
+  line-height: var(--lh-reason);
+  font-weight: var(--fw-reason);
+  text-wrap: balance;
+}
+
+.sensor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sensor-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3) var(--space-4);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  transition: border-color var(--dur-reveal) var(--ease-spring);
+}
+
+.sensor-item[data-state="pending"] {
+  border-style: dashed;
+  color: var(--text-dim);
+}
+
+.sensor-item[data-state="current"] {
+  border-color: var(--text);
+}
+
+.sensor-icon {
+  flex: none;
+  color: var(--text);
+}
+
+.sensor-icon[data-kind="pending"],
+.sensor-icon[data-kind="untrusted"] {
+  color: var(--text-dim);
+}
+
+.sensor-text {
+  display: grid;
+  gap: 2px;
+}
+
+.sensor-name {
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  color: var(--text-dim);
+}
+
+.sensor-name .term-tech {
+  font-size: var(--fs-tech);
+}
+
+.sensor-status {
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.sensor-status-pending {
+  color: var(--text-dim);
+}
+
+/* ── Annotations (HTML over the canvas) ────────────────────────────── */
+
+.ann-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ann {
+  position: absolute;
+  padding-block: 4px;
+  padding-inline: 10px;
+  border: 1px solid #3a434e;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.84);
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Summary label: a bar in the trace's own colour points at the row it describes. */
+.ann-label {
+  border-inline-start-width: 4px;
+}
+.ann-label[data-role="ECG"] {
+  border-inline-start-color: var(--ecg);
+}
+.ann-label[data-role="PLETH"] {
+  border-inline-start-color: var(--pleth);
+}
+.ann-label[data-role="ABP"] {
+  border-inline-start-color: var(--abp);
+}
+
+.ann-vline {
+  position: absolute;
+  width: 0;
+  border-inline-start: 2px dashed var(--text);
+  transform: translateX(-1px);
+}
+
+.ann-vline-onset {
+  border-inline-start-color: var(--alarm);
+}
+
+/* "Signal lost here": a diamond on a dashed line. */
+.ann-marker-head {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--text);
+  transform: translate(-6px, -2px) rotate(45deg);
+}
+
+/* "No heartbeat for X s": a dashed, hatched box over the gap. */
+.ann-span {
+  position: absolute;
+  border: 2px dashed var(--text);
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, rgba(216, 221, 227, 0.12) 0 6px, transparent 6px 12px);
+}
+
+/* "Alarm fired here": tag in the gutter above the monitor, arrow onto the Onset line. */
+.ann-onset {
+  top: -44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-color: var(--alarm);
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.ann-onset-arrow {
+  flex: none;
+}
+
+.ann-tick {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: var(--text);
+  transform: translateX(-1px);
+}
+
+/* The questioned sensor's row is outlined; the others are dimmed. */
+.ann-row-dim,
+.ann-row-active {
+  position: absolute;
+  inset-inline-start: 0;
+}
+
+.ann-row-dim {
+  background: rgba(0, 0, 0, 0.5);
+  transition: opacity var(--dur-reveal) var(--ease-spring);
+}
+
+.ann-row-active {
+  box-shadow: inset 0 0 0 2px rgba(216, 221, 227, 0.55);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ann,
+  .ann-span,
+  .ann-vline,
+  .ann-marker-head {
+    transition:
+      opacity var(--dur-reveal) var(--ease-spring),
+      translate var(--dur-reveal) var(--ease-spring);
+  }
+  @starting-style {
+    .ann,
+    .ann-span,
+    .ann-vline,
+    .ann-marker-head {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-skip {
+    transform: none !important;
+    transition: opacity var(--dur-reduced) linear;
+  }
+  .stage-monitor .monitor,
+  .sensor-item {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ann {
+    background: #000;
+  }
+  .ann-row-dim {
+    background: #000;
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .stage-caption,
+  .investigation-heading,
+  .sensor-status,
+  .ann {
+    color: var(--hc-text);
+  }
+  .term-tech,
+  .sensor-name,
+  .alarm-tech,
+  .sensor-item[data-state="pending"] {
+    color: var(--hc-dim);
+  }
+  .stage[data-alarm="true"] .stage-monitor .monitor {
+    box-shadow: 0 0 0 2px var(--alarm);
+  }
+}

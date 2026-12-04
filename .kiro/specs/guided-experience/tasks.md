@@ -55,19 +55,19 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - **Property 6: Verdict naming and label/split invariance** (Validates: Requirements 4.7, 9.5)
     - **Property 8: One reasoning row per channel report** (Validates: Requirements 8.5)
 
-- [ ] 4. Guided view, Problem_Step and Expert_Mode wiring
+- [x] 4. Guided view, Problem_Step and Expert_Mode wiring
   - [x] 4.1 Add guided state, Problem_Step and Expert_Mode
     - `src/state.ts`: `"guided"` view as initial view, `GuidedState`, `guidedReturn`, the guided actions, `openExpert`/`closeExpert` restoring step, case and fault
     - `src/guided/GuidedStory.tsx` (reducer-driven step switch) and `src/guided/steps/ProblemStep.tsx`: wordmark, problem sentence with runtime Problem_Statistic, "Play the alarm" (disabled with text reason while verifying; unlocks audio in the gesture), unavailable and load-error messages
     - `src/guided/ExpertMode.tsx`: renders the existing TopBar and views unchanged; `src/App.tsx` branches on `view === "guided"`; Expert_Mode_Control (`aria-expanded`) and `Footer` on every step; hotkeys `1`-`4` open Expert_Mode at the matching scene, ignored in text inputs; `M` mute with text state
     - _Requirements: 1.1-1.6, 2.5, 15.1, 15.2, 15.4, 15.5, 15.6, 15.7, 16.6, 16.7, 19.4, 19.5, 21.1, 21.5_
-  - [~] 4.2 Write Expert_Mode reachability test
+  - [x] 4.2 Write Expert_Mode reachability test
     - **Expert Mode keeps every haunted-ward capability reachable** (design reachability walk)
     - jsdom from initial state: through the Expert_Mode_Control reach Ward (record picker, replay speeds), Possession Lab (naive comparison, full parameters), Verification Grid, Horde, and close back to the same story state
     - **Validates: Requirements 15.2, 15.3, 15.4, 15.8**
 
-- [ ] 5. Replay, alarm and investigation
-  - [~] 5.1 Build `ReplayStep`, `InvestigationStep`, `Annotations.tsx`, `LiveRegion.tsx`
+- [x] 5. Replay, alarm and investigation
+  - [x] 5.1 Build `ReplayStep`, `InvestigationStep`, `Annotations.tsx`, `LiveRegion.tsx`
     - Compose `MonitorCanvas` at 6× (30 s in 5.0 s), alarm "Heart stopped" / ASYSTOLE with tone at Onset, per-sensor results paced by `STORY_TIMELINE`, HTML annotation overlay with text plus shape, canvas text alternative, "Skip to verdict" reaching the same end state and audio
     - Live_Region: "Alarm: heart stopped" once, verdict and fault announcements
     - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.9, 7.2-7.7, 7.9, 16.2, 16.4, 16.8_

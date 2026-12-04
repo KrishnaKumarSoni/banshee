@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { audioEngine as sharedAudio, type AudioEngine } from "./audio/AudioEngine";
 import { Footer } from "./components/Footer";
 import { MuteIndicator, type IndicatorStatus } from "./components/MuteIndicator";
@@ -8,6 +8,10 @@ import type { Manifest } from "./data/manifest";
 import { appReducer, initialState, type AppAction, type AppState, type ShellView } from "./state";
 import { t, type StringKey } from "./strings";
 import { hotkeyFor } from "./ui/hotkeys";
+import { sessionCases, type CaseStore } from "./guided/caseStore";
+import { ExpertMode, ExpertModeControl } from "./guided/ExpertMode";
+import { GuidedStory } from "./guided/GuidedStory";
+import { sceneActions, sceneKeyFor, sceneNeeds, type Scene } from "./guided/sceneHotkeys";
 import { StartScreen } from "./views/StartScreen";
 import { PossessionLab } from "./views/PossessionLab";
 import { VerificationGrid } from "./views/VerificationGrid";
@@ -25,6 +29,8 @@ interface AppProps {
   initial?: AppState;
   /** Defaults to the app-wide Audio_Engine. */
   audio?: ShellAudio;
+  /** Verified Story_Cases; defaults to the session cache. Tests pass their own. */
+  cases?: CaseStore;
 }
 
 /**
@@ -42,7 +48,27 @@ export function enterWardWith(
   return unlocked.then(() => setStatus(audio.status));
 }
 
-export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
+/** Calls unlock() synchronously (inside the current gesture) and reports the status when it settles. */
+export function unlockWith(audio: ShellAudio, setStatus: (status: IndicatorStatus) => void): Promise<void> {
+  return audio.unlock().then(() => setStatus(audio.status));
+}
+
+/**
+ * "Play the alarm" handler (guided-experience Req 1.3). Replaces the "Enter the
+ * ward" gate: unlock() runs first and synchronously inside the click gesture,
+ * then the Replay_Step starts. Unavailable audio never blocks the story (Req 19.5).
+ */
+export function playStoryWith(
+  audio: ShellAudio,
+  dispatch: (action: AppAction) => void,
+  setStatus: (status: IndicatorStatus) => void,
+): Promise<void> {
+  const unlocked = unlockWith(audio, setStatus);
+  dispatch({ type: "guided/advance" });
+  return unlocked;
+}
+
+export function App({ initial = initialState, audio = sharedAudio, cases = sessionCases }: AppProps) {
   const [state, dispatch] = useReducer(appReducer, initial);
   // "pending" until unlock() settles; then whatever the engine reports.
   const [audioStatus, setAudioStatus] = useState<IndicatorStatus>(
@@ -50,6 +76,24 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
   );
 
   const toggleMute = useCallback(() => dispatch({ type: "toggleMute" }), []);
+
+  // Latest view and scene step for the async scene hotkeys.
+  const sceneRef = useRef({ view: state.view, sceneStep: state.sceneStep });
+  sceneRef.current = { view: state.view, sceneStep: state.sceneStep };
+
+  // Scene hotkeys: unlock audio inside the key gesture, then open the scene on
+  // its runtime-verified record (no record id is stored for a scene).
+  const openScene = useCallback(
+    async (scene: Scene) => {
+      void unlockWith(audio, setAudioStatus);
+      audio.stopAll();
+      const need = sceneNeeds(scene);
+      const outcome = need === null ? null : await (need === "default" ? cases.defaultCase() : cases.arrestCase());
+      const record = outcome?.status === "ready" ? outcome.verified.record : null;
+      for (const action of sceneActions(scene, sceneRef.current, record)) dispatch(action);
+    },
+    [audio, cases],
+  );
 
   // Keep the engine's master gain in step with the mute flag (Req 10.5).
   useEffect(() => {
@@ -60,6 +104,13 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
   const view = state.view;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // 1-4 open Expert_Mode at the matching scene (guided-experience Req 15.6).
+      const scene = sceneKeyFor(event);
+      if (scene !== null) {
+        event.preventDefault();
+        void openScene(scene);
+        return;
+      }
       const action = hotkeyFor(event);
       if (action === "toggleMute") {
         event.preventDefault();
@@ -72,15 +123,41 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleMute, view]);
+  }, [toggleMute, view, openScene]);
 
   const enterWard = () => enterWardWith(audio, dispatch, setAudioStatus);
+
+  if (state.view === "guided") {
+    return (
+      <GuidedStory
+        guided={state.guided}
+        dispatch={dispatch}
+        audioStatus={audioStatus}
+        muted={state.muted}
+        onToggleMute={toggleMute}
+        onPlay={() => playStoryWith(audio, dispatch, setAudioStatus)}
+        onOpenExpert={(recordId) => {
+          void unlockWith(audio, setAudioStatus);
+          audio.stopAll();
+          dispatch({ type: "openExpert", view: "ward", recordId, autoplay: false });
+        }}
+        cases={cases}
+        audio={audio}
+      />
+    );
+  }
 
   if (state.view === "start") {
     return <StartScreen onEnter={enterWard} />;
   }
 
+  const closeExpert = () => {
+    audio.stopAll();
+    dispatch({ type: "closeExpert" });
+  };
+
   return (
+    <ExpertMode>
     <div className="shell" data-view={state.view}>
       <TopBar
         view={state.view}
@@ -88,7 +165,12 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
           audio.stopAll();
           dispatch({ type: "setView", view });
         }}
-        trailing={<MuteIndicator status={audioStatus} muted={state.muted} onToggle={toggleMute} />}
+        trailing={
+          <>
+            <MuteIndicator status={audioStatus} muted={state.muted} onToggle={toggleMute} />
+            <ExpertModeControl open onToggle={closeExpert} />
+          </>
+        }
       />
       <main className="shell-main" id="main">
         {state.view === "ward" ? (
@@ -119,6 +201,7 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
       </main>
       <Footer />
     </div>
+    </ExpertMode>
   );
 }
 
