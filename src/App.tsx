@@ -16,6 +16,11 @@ import { StartScreen } from "./views/StartScreen";
 import { PossessionLab } from "./views/PossessionLab";
 import { VerificationGrid } from "./views/VerificationGrid";
 import { WardView } from "./views/WardView";
+import { HordeView } from "./views/HordeView";
+import { HORDE_BUDGETS, HORDE_ENABLED } from "./horde/hordeConfig";
+import type { StartHorde } from "./horde/hordeClientTypes";
+import type { HordeCounterexample } from "./horde/hordeTypes";
+import { labHandoffActions } from "./horde/labHandoff";
 
 /**
  * The parts of the Audio_Engine the shell uses; tests pass a stand-in.
@@ -31,6 +36,8 @@ interface AppProps {
   audio?: ShellAudio;
   /** Verified Story_Cases; defaults to the session cache. Tests pass their own. */
   cases?: CaseStore;
+  /** Horde runner (task 9.1 worker client). Absent: the Horde view shows Unleash disabled. */
+  startHorde?: StartHorde | null;
 }
 
 /**
@@ -68,7 +75,7 @@ export function playStoryWith(
   return unlocked;
 }
 
-export function App({ initial = initialState, audio = sharedAudio, cases = sessionCases }: AppProps) {
+export function App({ initial = initialState, audio = sharedAudio, cases = sessionCases, startHorde = null }: AppProps) {
   const [state, dispatch] = useReducer(appReducer, initial);
   // "pending" until unlock() settles; then whatever the engine reports.
   const [audioStatus, setAudioStatus] = useState<IndicatorStatus>(
@@ -196,6 +203,15 @@ export function App({ initial = initialState, audio = sharedAudio, cases = sessi
               dispatch({ type: "setView", view: "ward" });
             }}
           />
+        ) : HORDE_ENABLED ? (
+          <HordeRoute
+            startHorde={startHorde}
+            seed={state.horde.seed}
+            onOpenInLab={(cx) => {
+              audio.stopAll();
+              for (const action of labHandoffActions(cx)) dispatch(action);
+            }}
+          />
         ) : (
           <ViewSwitch view={state.view} />
         )}
@@ -221,6 +237,44 @@ function GridRoute({ onOpenRecord }: { onOpenRecord: (id: string) => void }) {
     };
   }, []);
   return <VerificationGrid manifest={manifest} onOpenRecord={onOpenRecord} />;
+}
+
+/** Loads the manifest for Expert_Label lookup (display only) and mounts the Horde_View. */
+function HordeRoute({
+  startHorde,
+  seed,
+  onOpenInLab,
+}: {
+  startHorde: StartHorde | null;
+  seed: number;
+  onOpenInLab: (cx: HordeCounterexample) => void;
+}) {
+  const [manifest, setManifest] = useState<Manifest | null>(null);
+  useEffect(() => {
+    let alive = true;
+    // A failed manifest only loses the label lookup; cards then show "unknown" unless the engine echoes it.
+    loadManifest().then(
+      (m) => alive && setManifest(m),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const labelOf = useCallback(
+    (id: string) => manifest?.records.find((r) => r.recordId === id)?.label,
+    [manifest],
+  );
+  return (
+    <HordeView
+      startHorde={startHorde}
+      budgets={HORDE_BUDGETS.budgets}
+      defaultBudget={HORDE_BUDGETS.defaultBudget}
+      seed={seed}
+      labelOf={labelOf}
+      onOpenInLab={onOpenInLab}
+    />
+  );
 }
 
 function ViewSwitch({ view }: { view: Exclude<ShellView, "ward" | "lab" | "grid"> }) {

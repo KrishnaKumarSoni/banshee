@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { startHorde } from "./horde/hordeClient";
 import "./theme.css";
 import "./styles.css";
 
@@ -11,6 +12,6 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App startHorde={startHorde} />
   </StrictMode>,
 );

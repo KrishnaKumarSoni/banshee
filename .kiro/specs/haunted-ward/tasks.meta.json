@@ -21,6 +21,10 @@
     "7.4 Write property test for grid numbers": {
       "status": "passed",
       "lastRunTimestamp": 1796400472377
+    },
+    "9.3 Write property test for Horde counters": {
+      "status": "passed",
+      "lastRunTimestamp": 1796402348609
     }
   },
   "executionHistory": {
@@ -419,6 +423,103 @@
         "executionId": "ca3329b2-3106-4333-bea9-53e236c097ab",
         "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
         "timestamp": 1796399139956
+      },
+      {
+        "executionId": "ca76a1f1-5bff-4281-a117-a3464ea7f281",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796401051329
+      },
+      {
+        "executionId": "ca76a1f1-5bff-4281-a117-a3464ea7f281",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796401051372
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403046225
+      }
+    ],
+    "9.2 Implement the pure Horde display model": [
+      {
+        "executionId": "ca76a1f1-5bff-4281-a117-a3464ea7f281",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796401051352
+      },
+      {
+        "executionId": "ca76a1f1-5bff-4281-a117-a3464ea7f281",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796402237150
+      }
+    ],
+    "9.3 Write property test for Horde counters": [
+      {
+        "executionId": "ca76a1f1-5bff-4281-a117-a3464ea7f281",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796402238759
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403046208
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403758009
+      }
+    ],
+    "9.4 Build the Horde_View and Swarm": [
+      {
+        "executionId": "ca76a1f1-5bff-4281-a117-a3464ea7f281",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796402239002
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403046218
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403046758
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403758503
+      }
+    ],
+    "9.1 Implement the Horde worker and client": [
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403046233
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403757996
+      }
+    ],
+    "10. Checkpoint: Horde works for scene 4b": [
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403380782
+      },
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403759172
+      }
+    ],
+    "9. Unleash the Horde (scene 4b)": [
+      {
+        "executionId": "fcabb162-c4c4-47b0-b1ad-af557dd87217",
+        "chatSessionId": "sess_dfe78e41-1db0-45b1-b6ba-865c18623b0f",
+        "timestamp": 1796403758510
       }
     ]
   }

@@ -1,0 +1,493 @@
+/* Horde_View (scene 4b). Header | stage + case file | counterexample cards.
+ * Fits 1920×1080 with no page scroll; below that the view scrolls internally.
+ * Neutral greys; --alarm only for silenced true alarms / P2 counts > 0 and
+ * counterexample cards, always paired with text. No --possessed here. */
+
+.horde {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.horde-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+  min-width: 0;
+}
+
+.horde-head-title {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.horde-title {
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.horde-intro {
+  max-width: var(--measure);
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.horde-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.horde-budgets {
+  margin-inline-start: 0;
+}
+
+.horde-hit {
+  min-height: 32px;
+}
+
+.horde-budgets .ctl-seg {
+  height: 28px;
+  min-height: 28px;
+}
+
+.horde-seed {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.horde-unleash {
+  height: 36px;
+  min-width: 180px;
+  justify-content: center;
+}
+
+.horde-stop {
+  height: 36px;
+  min-width: 88px;
+  justify-content: center;
+}
+
+/* ── Body: Swarm stage + case file ───────────────────────────────────── */
+
+.horde-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+.horde-stage {
+  display: grid;
+  min-height: 320px;
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.swarm {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.swarm[data-reduced="true"] {
+  grid-template-rows: auto;
+  align-content: center;
+}
+
+.swarm-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+
+.swarm-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The ward monitor the ghosts fly at: 340×112 (Swarm.tsx TARGET_HALF_W/H). */
+.swarm-target {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 340px;
+  height: 112px;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: rgba(11, 13, 16, 0.9);
+  pointer-events: none;
+}
+
+.swarm-target-trace {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.swarm-target-trace path {
+  fill: none;
+  stroke: var(--ecg);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px var(--ecg-glow));
+}
+
+.swarm-target-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.swarm-legend {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  inset-block-end: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.swarm-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.swarm-bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #151a20;
+  border: var(--border);
+}
+
+.swarm-bar-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swarm-bar-fill {
+    transition: transform 240ms var(--ease-spring);
+  }
+}
+
+.swarm-bar-text {
+  flex: none;
+  min-width: 24ch;
+  text-align: end;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* ── Case file: counters ─────────────────────────────────────────────── */
+
+.horde-file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  padding: var(--space-5);
+  overflow: auto;
+}
+
+.horde-silenced {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px dashed var(--panel-border);
+}
+
+.horde-silenced-name {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--dossier-tracking);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* The largest number on screen (Req 9.3). Calm/neutral at 0, alarm red above 0. */
+.horde-silenced-value {
+  font-size: 128px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--calm);
+}
+
+.horde-silenced[data-alarm="true"] .horde-silenced-value {
+  color: var(--alarm);
+  text-shadow: 0 0 24px var(--alarm-glow);
+}
+
+.horde-silenced-rule {
+  font-size: var(--fs-tech);
+  color: var(--text-dim);
+}
+
+.horde-silenced[data-alarm="true"] .horde-silenced-rule {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+.horde-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.horde-count {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.horde-count dt,
+.horde-fact dt,
+.horde-family dt {
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  color: var(--text-dim);
+}
+
+.horde-count dd {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.horde-count dd[data-alarm="true"] {
+  color: var(--alarm);
+}
+
+.horde-subhead {
+  font-size: var(--fs-xs);
+  margin-block-end: var(--space-2);
+}
+
+.horde-family-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.horde-family,
+.horde-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.horde-family dd,
+.horde-fact dd {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.horde-facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px dashed var(--panel-border);
+}
+
+.horde-status {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: auto;
+}
+
+.horde-status-line {
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.horde-final {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.horde-final[data-clean="false"] {
+  color: var(--alarm);
+}
+
+.horde-partial {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text);
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--text-dim);
+}
+
+/* ── Counterexample cards ────────────────────────────────────────────── */
+
+.horde-cx {
+  min-height: 0;
+  max-height: 34vh;
+  overflow: auto;
+}
+
+.horde-cx-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horde-cx-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--alarm);
+  border-inline-start-width: 4px;
+}
+
+.horde-cx-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.horde-cx-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--dossier-tracking);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.horde-cx-property {
+  font-size: var(--fs-tech);
+  font-weight: 700;
+  color: var(--alarm);
+  text-align: end;
+}
+
+.horde-cx-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.horde-cx-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.horde-cx-fact dt {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.horde-cx-fact dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.horde-cx-open {
+  justify-self: start;
+}
+
+.horde-cx-note {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+@media (max-width: 1440px) {
+  .horde-body {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  .horde-silenced-value {
+    font-size: 96px;
+  }
+  .horde-count dd {
+    font-size: 2rem;
+  }
+  .horde-file {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .horde-silenced[data-alarm="true"] .horde-silenced-value {
+    text-shadow: none;
+  }
+  .horde-intro,
+  .horde-count dt,
+  .horde-fact dt,
+  .horde-family dt,
+  .horde-silenced-rule {
+    color: var(--hc-dim);
+  }
+  .swarm-target-trace path {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .swarm-target {
+    background: var(--panel);
+  }
+}

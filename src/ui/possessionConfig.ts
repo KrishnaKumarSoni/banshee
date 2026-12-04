@@ -91,7 +91,9 @@ export type PossessionAction =
   | { type: "possession/strength"; value: number }
   | { type: "possession/rate"; bpm: number }
   | { type: "possession/jitter"; value: number }
-  | { type: "possession/reroll" };
+  | { type: "possession/reroll" }
+  /** Set the seed directly (Horde counterexample hand-off, Req 9.7). Normalised to uint32. */
+  | { type: "possession/seed"; seed: number };
 
 export function isPossessionAction(a: { type: string }): a is PossessionAction {
   return a.type.startsWith("possession/");
@@ -126,6 +128,10 @@ export function possessionReducer(s: LabPossession, a: PossessionAction): LabPos
     }
     case "possession/reroll":
       return { ...s, seed: rerollSeed(s.seed) };
+    case "possession/seed": {
+      const seed = normalizeSeed(a.seed, s.seed);
+      return seed === s.seed ? s : { ...s, seed };
+    }
   }
 }
 

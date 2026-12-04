@@ -202,24 +202,24 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
 - [x] 8. Checkpoint: Verification Grid works for scene 4a
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Unleash the Horde (scene 4b)
-  - [ ] 9.1 Implement the Horde worker and client
+- [x] 9. Unleash the Horde (scene 4b)
+  - [x] 9.1 Implement the Horde worker and client
     - `src/horde/hordeWorker.ts`: on `start`, fetch manifest and all 122 records relative to `baseUrl`, `decode` each, post `loading` progress, then `runHorde({ records, budget, batchSize: 200, seed, onBatch, shouldCancel })` over all 5 `ATTACK_FAMILIES`; post `progress`, `done` (with `partial`) or `error`
     - `src/horde/hordeClient.ts`: `startHorde(budget, seed, onProgress, onDone)` returning `{ stop() }`; stop sets the cancel flag and terminates the worker if no `done` arrives within 2 s
     - Per-family counts only if the engine reports them; never re-derived
     - Engine dependency: `runHorde`, `decode`, `ATTACK_FAMILIES`, `HordeProgress`, `HordeResult`
     - _Requirements: 9.1, 9.8, 9.10, 11.1_
 
-  - [ ] 9.2 Implement the pure Horde display model
+  - [x] 9.2 Implement the pure Horde display model
     - `src/horde/hordeModel.ts`: folds progress events into display counters (last event wins), final "No counterexample found in X attacks" text with X = last `attacksTried`, Swarm spawn count `ceil(delta / attacksPerGhost)` with `attacksPerGhost = max(1, budget / 2000)` and 300 live ghost cap
     - _Requirements: 9.2, 9.4, 9.6_
 
-  - [ ] 9.3 Write property test for Horde counters
+  - [x] 9.3 Write property test for Horde counters
     - **Property 8: Horde display mirrors HordeProgress**
     - `src/horde/__tests__/hordeModel.property.test.ts`
     - **Validates: Requirements 9.2, 9.4, 9.6**
 
-  - [ ] 9.4 Build the Horde_View and Swarm
+  - [x] 9.4 Build the Horde_View and Swarm
     - `src/views/HordeView.tsx`: budget picker (1k / 10k / 50k, default 10k), shown seed, Unleash and Stop, load progress, counters with true alarms silenced as the largest number, per-family and P2 counts, budget, seed and elapsed time, partial-run label
     - `src/components/Swarm.tsx`: canvas ghosts spawned only from reported progress, red flash for batches with a counterexample; static progress bar under Reduced_Motion
     - Counterexample cards with record id, Expert_Label, family, channel, start, strength, rate and jitter when present, seed, violated property, and a control that opens it in the Possession_Lab
@@ -230,7 +230,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Mocked worker: stop triggers `shouldCancel`, counterexample card fields and Lab hand-off, load progress shown
     - _Requirements: 9.7, 9.8, 9.10_
 
-- [ ] 10. Checkpoint: Horde works for scene 4b
+- [x] 10. Checkpoint: Horde works for scene 4b
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 11. Polish: audio, banshee figure, glitch, reduced motion, layout
@@ -261,7 +261,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Every text/background token pair ≥ 4.5:1; mocked `matchMedia` shows no glitch, pulse or ghost animation classes
     - _Requirements: 13.5, 13.6_
 
-- [-] 12. Checkpoint: polish complete
+- [ ] 12. Checkpoint: polish complete
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 13. Hotkeys and scene presets
