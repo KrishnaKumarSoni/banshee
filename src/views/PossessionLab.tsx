@@ -26,6 +26,7 @@ import { t } from "../strings";
 import { shouldWailLab } from "../ui/labGate";
 import { toPossessionConfig, type LabPossession } from "../ui/possessionConfig";
 import { ONSET_CURSOR_SEC } from "../ui/replay";
+import { useReducedMotion } from "../ui/useReducedMotion";
 
 /** The audio the Lab needs. playWail is optional so shell stand-ins stay valid. */
 export type LabAudio = Pick<AudioEngine, "stopAll"> & Partial<Pick<AudioEngine, "playWail">>;
@@ -129,6 +130,7 @@ export function PossessionLab({ selectedRecordId, possession, dispatch, audio, s
   const bansheePossessed = possessed?.ok ? possessed.verdict : null;
   const headline = shouldWailLab(label, naivePossessed, bansheePossessed);
   const verdictShown = clean?.ok === true || possessed?.ok === true;
+  const reducedMotion = useReducedMotion();
 
   // ── Audio (Req 7.6, 10.4, 10.6) ───────────────────────────────────
   // The wail plays once per transition into the headline state for a record
@@ -188,11 +190,16 @@ export function PossessionLab({ selectedRecordId, possession, dispatch, audio, s
       : null;
 
   return (
-    <div className="lab" data-headline={headline ? "true" : "false"}>
-      <div className="ward-edge" data-edge={headline ? "retain" : "none"} aria-hidden="true" />
+    <div className="lab" data-headline={headline ? "true" : "false"} data-motion={reducedMotion ? "reduced" : "full"}>
+      {/* Red edge and headline: pulse and reveal only with motion allowed; static colour under Reduced_Motion. */}
+      <div
+        className={reducedMotion ? "ward-edge" : "ward-edge is-pulsing"}
+        data-edge={headline ? "retain" : "none"}
+        aria-hidden="true"
+      />
 
       {headline && (
-        <div className="lab-headline" role="alert">
+        <div className={reducedMotion ? "lab-headline" : "lab-headline is-revealing"} role="alert">
           <span className="lab-headline-dot" aria-hidden="true" />
           <p className="lab-headline-text">{t("lab.headline")}</p>
           <span className="lab-headline-chips num">

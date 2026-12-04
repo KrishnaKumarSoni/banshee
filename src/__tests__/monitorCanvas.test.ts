@@ -6,8 +6,12 @@ import {
   CURSOR_COMMIT_MS,
   displayRange,
   gapsToHighlight,
+  GLITCH,
+  glitchBands,
+  initialGlitch,
   monitorLayout,
   shouldCommitCursor,
+  stepGlitch,
   timeToX,
   type PathSink,
 } from "../components/MonitorCanvas";
@@ -95,5 +99,40 @@ describe("gapsToHighlight (Req 3.7)", () => {
     expect(gapsToHighlight(gaps, 19.9)).toEqual([]);
     expect(gapsToHighlight(gaps, 20)).toEqual([{ startSec: 16, endSec: 20 }]);
     expect(gapsToHighlight(gaps, 30)).toEqual([{ startSec: 16, endSec: 30 }]);
+  });
+});
+
+describe("possession glitch timeline (Req 7.4)", () => {
+  it("bursts briefly and infrequently, with 3 bands offset by at most 3 px", () => {
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    let s = initialGlitch(0);
+    expect(stepGlitch(s, GLITCH.firstDelayMs - 1, rand)).toBeNull();
+    let onMs = 0;
+    let bursts = 0;
+    for (let now = 0; now <= 60_000; now += 16) {
+      const next = stepGlitch(s, now, rand);
+      if (next) {
+        if (next.active && !s.active) bursts++;
+        s = next;
+      }
+      if (s.active) {
+        onMs += 16;
+        expect(s.bands).toHaveLength(GLITCH.bands);
+        for (const b of s.bands) {
+          expect(Math.abs(b.dx)).toBeGreaterThan(0);
+          expect(Math.abs(b.dx)).toBeLessThanOrEqual(GLITCH.maxOffsetPx);
+          expect(b.y).toBeGreaterThanOrEqual(0);
+          expect(b.y + b.h).toBeLessThanOrEqual(1);
+          expect(b.x).toBeGreaterThanOrEqual(0);
+          expect(b.x + b.w).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+    // Roughly one burst every 1.5-4 s, glitching well under 20% of the time.
+    expect(bursts).toBeGreaterThanOrEqual(12);
+    expect(bursts).toBeLessThanOrEqual(45);
+    expect(onMs / 60_000).toBeLessThan(0.2);
+    expect(glitchBands(() => 0.999).every((b) => b.dx > 0)).toBe(true);
   });
 });

@@ -1,0 +1,160 @@
+/* BansheeFigure (Req 4.5, 4.6, 13.5; design "BansheeFigure").
+ * Colours from theme.css tokens only: --ecg hem, --wraith veil, --alarm eyes (RETAIN only).
+ * No violet: violet belongs to possessed channels.
+ * Motion: CSS transitions only (Skip/Restart retarget or remount cleanly), entry via
+ * @starting-style. Animated only when .banshee--animated (the reducedMotion prop is false)
+ * and the system does not ask for reduced motion.
+ */
+
+.banshee {
+  position: relative;
+  height: var(--banshee-h, 100%);
+  aspect-ratio: 200 / 262;
+  pointer-events: none;
+  user-select: none;
+}
+
+.banshee-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ── Parts ─────────────────────────────────────────────────────────── */
+
+.banshee-stop-top {
+  stop-color: var(--wraith);
+  stop-opacity: 0.34;
+}
+.banshee-stop-mid {
+  stop-color: var(--wraith);
+  stop-opacity: 0.16;
+}
+.banshee-stop-low {
+  stop-color: var(--wraith);
+  stop-opacity: 0;
+}
+
+.banshee-fold {
+  fill: none;
+  stroke: var(--wraith);
+  stroke-opacity: 0.16;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.banshee-hollow-stop {
+  stop-color: var(--bg);
+  stop-opacity: 0.88;
+}
+.banshee-hollow-stop--clear {
+  stop-opacity: 0;
+}
+
+.banshee-eye {
+  fill: var(--text-dim);
+  opacity: 0;
+}
+
+.banshee-mouth {
+  fill: var(--bg);
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: 50% 20%;
+  transform: scaleY(0.3);
+}
+
+.banshee-hem {
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px var(--ecg-glow));
+}
+.banshee-hem-stop {
+  stop-color: var(--ecg);
+  stop-opacity: 1;
+}
+.banshee-hem-stop--clear {
+  stop-opacity: 0;
+}
+
+/* ── Poses (final states; also the reduced-motion static poses) ───── */
+
+.banshee-veil {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* RETAIN: risen, mouth open, eyes alarm red. */
+.banshee[data-pose="rise"] .banshee-mouth {
+  transform: scaleY(1);
+}
+.banshee[data-pose="rise"] .banshee-eye {
+  fill: var(--alarm);
+  opacity: 1;
+  filter: drop-shadow(0 0 3px var(--alarm-glow));
+}
+
+/* SUPPRESS: sunk below the flatline, faded to 10 %. */
+.banshee[data-pose="sink"] .banshee-veil {
+  opacity: 0.1;
+  transform: translateY(180px);
+}
+.banshee[data-pose="sink"] .banshee-hem {
+  opacity: 0.45;
+}
+
+/* Reduced motion: the risen pose carries an alarm-red outline instead of motion. */
+.banshee--static[data-pose="rise"] .banshee-shroud {
+  stroke: var(--alarm);
+  stroke-opacity: 0.7;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Motion (opt-in) ───────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .banshee--animated .banshee-veil,
+  .banshee--animated .banshee-mouth,
+  .banshee--animated .banshee-eye,
+  .banshee--animated .banshee-hem {
+    transition:
+      opacity var(--dur-figure) var(--ease-spring),
+      transform var(--dur-figure) var(--ease-spring);
+  }
+  /* Eyes light after the veil is mostly up; the mouth opens with it. */
+  .banshee--animated[data-pose="rise"] .banshee-eye {
+    transition-delay: 450ms;
+  }
+
+  @starting-style {
+    /* Rise: up 40 % of the veil height out of the flatline. */
+    .banshee--animated[data-pose="rise"] .banshee-veil {
+      opacity: 0;
+      transform: translateY(93px);
+    }
+    .banshee--animated[data-pose="rise"] .banshee-mouth {
+      transform: scaleY(0.3);
+    }
+    .banshee--animated[data-pose="rise"] .banshee-eye {
+      opacity: 0;
+    }
+    /* Sink: starts half-glimpsed above the flatline, then recedes. */
+    .banshee--animated[data-pose="sink"] .banshee-veil {
+      opacity: 0.5;
+      transform: translateY(40px);
+    }
+    .banshee--animated .banshee-hem {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-contrast: more) {
+  .banshee-hem,
+  .banshee[data-pose="rise"] .banshee-eye {
+    filter: none;
+  }
+}

@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AudioEngine } from "../audio/AudioEngine";
 import { AlibiReport } from "../components/AlibiReport";
+import { BansheeFigure, type BansheePose } from "../components/BansheeFigure";
 import { MonitorCanvas } from "../components/MonitorCanvas";
 import { RecordPicker } from "../components/RecordPicker";
 import { analyse } from "../data/analysis";
@@ -26,9 +27,10 @@ import {
   reportVisibility,
   type ReplayState,
 } from "../ui/replay";
+import { useReducedMotion } from "../ui/useReducedMotion";
 
 /** The audio the Ward needs. Play calls are optional so shell stand-ins stay valid. */
-export type WardAudio = Pick<AudioEngine, "stopAll"> & Partial<Pick<AudioEngine, "playAlarmTone" | "playWail">>;
+export type WardAudio = Pick<AudioEngine, "stopAll"> & Partial<Pick<AudioEngine, "playAlarmTone" | "stopAlarmTone" | "playWail">>;
 
 export interface WardViewProps {
   selectedRecordId: string | null;
@@ -138,8 +140,10 @@ export function WardView({ selectedRecordId, replay, dispatch, audio, store = se
     }
     if (replay.phase === "verdict" && verdictRun.current !== replay.run) {
       verdictRun.current = replay.run;
-      // The wail plays only for a displayed RETAIN verdict (Req 10.4).
+      // The wail plays only for a displayed RETAIN verdict (Req 10.4); it also
+      // cancels the repeating alarm tone. SUPPRESS ends the alarm tone instead.
       if (result?.ok && result.verdict === "RETAIN") audio.playWail?.();
+      else if (result?.ok && result.verdict === "SUPPRESS") audio.stopAlarmTone?.();
     }
   }, [ready, raised, replay.phase, replay.run, result, audio]);
 
@@ -159,12 +163,16 @@ export function WardView({ selectedRecordId, replay, dispatch, audio, store = se
   const verdictShown = ready && replay.phase === "verdict" && result?.ok === true;
   const edge = verdictShown ? (result.verdict === "RETAIN" ? "retain" : "suppress") : "none";
   const sweeping = replay.phase === "sweeping" && replay.playing;
+  // Banshee figure (Req 4.5, 4.6): rises on RETAIN, sinks on SUPPRESS, hidden otherwise.
+  const bansheePose: BansheePose = verdictShown ? (result.verdict === "RETAIN" ? "rise" : "sink") : "hidden";
+  const reducedMotion = useReducedMotion();
   const remaining = Math.max(0, ONSET_CURSOR_SEC - replay.cursorSec);
   const progress = Math.min(1, Math.max(0, replay.cursorSec / ONSET_CURSOR_SEC));
 
   return (
-    <div className="ward" data-phase={replay.phase} data-edge={edge}>
-      <div className="ward-edge" data-edge={edge} aria-hidden="true" />
+    <div className="ward" data-phase={replay.phase} data-edge={edge} data-motion={reducedMotion ? "reduced" : "full"}>
+      {/* RETAIN: red edge. It pulses only with motion allowed; Reduced_Motion keeps the static colour (Req 4.9). */}
+      <div className={reducedMotion ? "ward-edge" : "ward-edge is-pulsing"} data-edge={edge} aria-hidden="true" />
 
       <aside className="ward-picker">
         {manifestError !== null ? (
@@ -196,7 +204,7 @@ export function WardView({ selectedRecordId, replay, dispatch, audio, store = se
           </div>
           <div className="alarm-slot">
             {ready && raised ? (
-              <div className="alarm-indicator" role="alert">
+              <div className={reducedMotion ? "alarm-indicator" : "alarm-indicator is-flashing"} role="alert">
                 <span className="alarm-indicator-dot" aria-hidden="true" />
                 {t("alarm.asystole")}
               </div>
@@ -232,6 +240,11 @@ export function WardView({ selectedRecordId, replay, dispatch, audio, store = se
               <p className="case-note">
                 {selectedRecordId ? t("ward.loadingRecord", { id: selectedRecordId }) : t("picker.loading")}
               </p>
+            </div>
+          )}
+          {shown && (
+            <div className="ward-banshee" aria-hidden="true">
+              <BansheeFigure key={`${shown.recordId}:${replay.run}`} pose={bansheePose} reducedMotion={reducedMotion} />
             </div>
           )}
           {shown && !ready && selectedRecordId && (

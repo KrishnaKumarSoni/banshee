@@ -233,8 +233,8 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
 - [ ] 10. Checkpoint: Horde works for scene 4b
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 11. Polish: audio, banshee figure, glitch, reduced motion, layout
-  - [ ] 11.1 Implement full alarm tone and Banshee_Wail synthesis
+- [x] 11. Polish: audio, banshee figure, glitch, reduced motion, layout
+  - [x] 11.1 Implement full alarm tone and Banshee_Wail synthesis
     - `src/audio/AudioEngine.ts`: high-priority alarm burst (10 pulses in a 3 + 2 pattern, 150 ms pulses, 523 Hz with harmonics 2×-4×, repeats every 2.5 s during the alarm phase)
     - Wail: 3 detuned sawtooths, glide 220 → 880 → 330 Hz with vibrato, formant bandpasses shifting "ah" → "ee", reverb from a seeded noise impulse response generated at unlock; no audio files
     - _Requirements: 10.1, 10.2, 10.3, 10.6_
@@ -243,16 +243,16 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Mocked `AudioContext`: 3 + 2 pulse schedule, `stopAll()` on view change, muted gain is 0
     - _Requirements: 10.2, 10.5, 10.6_
 
-  - [ ] 11.3 Build the BansheeFigure
+  - [x] 11.3 Build the BansheeFigure
     - `src/components/BansheeFigure.tsx`: SVG veiled wraith rising from the ECG-green flatline hem; RETAIN rises with red eyes, SUPPRESS sinks and fades; overlay in WardView
     - _Requirements: 4.5, 4.6_
 
-  - [ ] 11.4 Add glitch and Reduced_Motion handling
+  - [x] 11.4 Add glitch and Reduced_Motion handling
     - `src/ui/useReducedMotion.ts` reading `prefers-reduced-motion`
     - MonitorCanvas violet glitch (UI-only `Math.random`, outside `src/engine/`), disabled under Reduced_Motion; no edge pulse, shake or figure motion in WardView (static colour change and static poses); Swarm static bar
     - _Requirements: 4.9, 7.4, 9.5, 13.5_
 
-  - [ ] 11.5 Finish typography and layout
+  - [x] 11.5 Finish typography and layout
     - `index.html`: Google Fonts links (Cinzel for the wordmark only, JetBrains Mono for numerics, Inter for UI) with `display=swap` and system fallbacks
     - `src/styles.css`: no page scroll and no overlap at 1920×1080; report column 380 px with internal scroll at 1280×720; 2 px focus ring on every control; violet only for possessed channels, alarm red only for alarms, RETAIN and MISSED TRUE ALARM
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.6_
@@ -261,7 +261,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Every text/background token pair ≥ 4.5:1; mocked `matchMedia` shows no glitch, pulse or ghost animation classes
     - _Requirements: 13.5, 13.6_
 
-- [ ] 12. Checkpoint: polish complete
+- [-] 12. Checkpoint: polish complete
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 13. Hotkeys and scene presets

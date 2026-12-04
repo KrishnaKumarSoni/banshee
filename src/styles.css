@@ -81,7 +81,31 @@ button {
 
 .num {
   font-family: var(--font-mono);
+  font-weight: var(--fw-numeric);
   font-variant-numeric: tabular-nums;
+}
+
+/* Press feedback on shell and view buttons (design-quality: scale 0.96 over 100 ms).
+ * Record rows and strip cells are high-frequency list targets and stay still. */
+.mute-indicator,
+.vgrid-missed-item {
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.tab:active,
+.ctl:active:not(:disabled),
+.mute-indicator:active:not(:disabled),
+.vgrid-missed-item:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab:active,
+  .ctl:active:not(:disabled),
+  .mute-indicator:active:not(:disabled),
+  .vgrid-missed-item:active {
+    transform: none;
+  }
 }
 
 /* ── Shell ─────────────────────────────────────────────────────────── */
@@ -139,6 +163,16 @@ button {
   text-overflow: ellipsis;
 }
 
+/* Narrower screens: the tagline wraps inside the 56 px bar instead of being cut off. */
+@media (max-width: 1440px) {
+  .topbar-tagline {
+    max-inline-size: 20ch;
+    white-space: normal;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+}
+
 .tabs {
   display: flex;
   justify-self: center;
@@ -164,7 +198,8 @@ button {
   cursor: pointer;
   transition:
     color 120ms ease,
-    background-color 120ms ease;
+    background-color 120ms ease,
+    transform var(--dur-press) var(--ease-spring);
 }
 
 .tab:hover {
@@ -1110,6 +1145,10 @@ button {
   font-weight: 800;
   letter-spacing: 0.22em;
   box-shadow: 0 0 22px var(--alarm-glow);
+}
+
+/* The flash is opt-in: WardView adds .is-flashing only when motion is allowed. */
+.alarm-indicator.is-flashing {
   animation: alarm-flash 1s steps(1, end) infinite;
 }
 
@@ -1156,6 +1195,19 @@ button {
   display: grid;
   min-height: 0;
   min-width: 0;
+}
+
+/* Banshee figure overlay: its hem sits on the bottom edge of the trace area, just
+ * left of the onset line (the numerics column is clamp(150px, 12%, 220px) wide,
+ * see monitorLayout). Decorative, so it never takes pointer events. */
+.ward-banshee {
+  position: absolute;
+  inset-block-end: 20px;
+  inset-inline-end: calc(clamp(150px, 12%, 220px) + 40px);
+  height: 46%;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
 }
 
 .ward-monitor-empty {
@@ -1221,7 +1273,8 @@ button {
   cursor: pointer;
   transition:
     border-color 120ms ease,
-    background-color 120ms ease;
+    background-color 120ms ease,
+    transform var(--dur-press) var(--ease-spring);
 }
 
 .ctl:hover:not(:disabled) {
@@ -1362,6 +1415,10 @@ button {
   box-shadow:
     inset 0 0 0 3px var(--alarm),
     inset 0 0 140px 20px var(--alarm-glow);
+}
+
+/* The pulse is opt-in: views add .is-pulsing only when motion is allowed. */
+.ward-edge.is-pulsing[data-edge="retain"] {
   animation: edge-pulse 1.1s ease-in-out infinite;
 }
 
@@ -1378,7 +1435,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   /* Static colour change instead of flashing and pulsing (Req 4.9, 13.5). */
   .alarm-indicator,
-  .ward-edge[data-edge="retain"] {
+  .alarm-indicator.is-flashing,
+  .ward-edge.is-pulsing[data-edge="retain"] {
     animation: none;
   }
   .ctl {
@@ -1483,6 +1541,8 @@ button {
 .possess-slider > input {
   grid-area: input;
   width: 100%;
+  /* 24 px hit area (design-quality); the track itself stays thin. */
+  min-block-size: 24px;
   margin: 0;
   /* Neutral: violet is reserved for possessed channels (Req 13.2). */
   accent-color: var(--text);
@@ -1543,11 +1603,15 @@ button {
   gap: var(--space-3);
   min-height: 0;
   min-width: 0;
+  /* Short screens: the column scrolls internally rather than clipping the controls. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
+/* The picker's head and filters take ~165 px; the minimum keeps ~2.5 record rows visible. */
 .lab-side > .picker {
-  flex: 1 1 0;
-  min-height: 140px;
+  flex: 1 0 0;
+  min-height: 290px;
 }
 
 .lab-side > .possess {
@@ -1561,12 +1625,16 @@ button {
 .lab-centre {
   grid-area: centre;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(200px, 1fr) auto;
   grid-template-areas: "status" "banner" "monitor" "matrix";
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   min-height: 0;
   min-width: 0;
+  /* Short screens: the Monitor keeps a readable minimum and the column scrolls
+   * internally, so it never overlaps the verdict matrix. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lab-centre > .ward-status {
@@ -1579,6 +1647,10 @@ button {
 
 .lab-centre > .ward-monitor {
   grid-area: monitor;
+}
+
+.lab-centre .monitor {
+  min-height: 200px;
 }
 
 .lab-centre > .matrix {
@@ -1621,6 +1693,10 @@ button {
   background: var(--alarm);
   color: #000;
   box-shadow: 0 0 36px var(--alarm-glow);
+}
+
+/* The reveal is opt-in: the Lab adds .is-revealing only when motion is allowed. */
+.lab-headline.is-revealing {
   animation: case-reveal var(--dur-reveal) var(--ease-out) both;
 }
 
@@ -1752,7 +1828,8 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab-headline {
+  .lab-headline,
+  .lab-headline.is-revealing {
     animation: none;
   }
 }
@@ -1768,6 +1845,15 @@ button {
   .matrix-corner,
   .matrix-row {
     width: 110px;
+  }
+  .matrix {
+    border-spacing: var(--space-1);
+  }
+  .matrix-banner {
+    padding: var(--space-2) var(--space-3);
+  }
+  .matrix-banner .verdict-label {
+    font-size: var(--fs-sm);
   }
 }
 
@@ -2437,6 +2523,21 @@ button.strip-cell:focus-visible {
   .vgrid-table {
     font-size: var(--fs-xs);
   }
+  /* Fit all 13 columns without a horizontal scroll: tighter cells, and the
+   * "N of M true alarms missed" cells wrap onto two lines. */
+  .vgrid-td,
+  .vgrid-th {
+    padding-inline: var(--space-1);
+  }
+  .vgrid-th-condition,
+  .vgrid-th-row {
+    width: 104px;
+  }
+  .vgrid-td-missed {
+    white-space: normal;
+    min-inline-size: 13ch;
+    text-wrap: balance;
+  }
   .strip {
     grid-template-columns: 110px minmax(0, 1fr);
   }
@@ -2445,5 +2546,12 @@ button.strip-cell:focus-visible {
   }
   .strip-group {
     gap: 1px;
+  }
+  /* Narrow true-asystole groups (7 test cells): the head wraps instead of clipping. */
+  .strip-group-head {
+    white-space: normal;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
+    align-content: end;
   }
 }

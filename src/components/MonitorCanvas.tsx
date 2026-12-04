@@ -10,6 +10,9 @@
 // trace layer clipped to x ≤ cursor, beat ticks ≤ cursor, sweep head, live
 // "HR (display)" numerics. Display only: beat times come from the engine's
 // detectBeats (via analysis.ts), gaps and HR from monitorGeometry over them.
+// A possessed segment is stroked violet in the cached trace layer; while
+// Reduced_Motion is off the same loop adds a brief, infrequent violet glitch
+// overlay on that segment (see "Possession glitch" below).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FS_HZ, GAP_LIMIT_SEC, ONSET_SEC, EVIDENCE_WINDOW, REFERENCE_SEGMENT } from "../engine/index";
@@ -23,6 +26,7 @@ import {
   type GapInterval,
 } from "../ui/monitorGeometry";
 import { t } from "../strings";
+import { useReducedMotion } from "../ui/useReducedMotion";
 
 // ---------------------------------------------------------------------------
 // Props
@@ -207,6 +211,87 @@ export function buildTracePath(
       if (c.min !== c.max) sink.lineTo(x, yOf(c.min));
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Possession glitch (Req 7.4, 13.5; design "MonitorCanvas").
+//
+// Meaning: the possessed channel is lying. Short, infrequent bursts in which 3
+// horizontal bands of the possessed segment show violet ghost copies offset
+// by up to ±3 px. A visual overlay only: the real trace, its beat ticks and
+// the numerics are drawn unchanged underneath. Off under Reduced_Motion, where
+// the segment stays statically violet. UI-only randomness (Math.random) is
+// allowed here, outside src/engine/.
+
+export interface GlitchBand {
+  /** Top of the band as a fraction (0-1) of the row height. */
+  y: number;
+  /** Band height as a fraction of the row height. */
+  h: number;
+  /** Horizontal extent within the visible possessed segment: start and width as fractions (0-1). */
+  x: number;
+  w: number;
+  /** Horizontal offset in CSS px, 1.5 ≤ |dx| ≤ 3. */
+  dx: number;
+}
+
+export interface GlitchState {
+  active: boolean;
+  /** Next burst start (ms, performance clock) while inactive. */
+  nextAt: number;
+  /** Burst end while active. */
+  endAt: number;
+  /** Next band reshuffle while active. */
+  shuffleAt: number;
+  bands: GlitchBand[];
+}
+
+export const GLITCH = {
+  bands: 3,
+  maxOffsetPx: 3,
+  /** Burst length 110-230 ms, reshuffled every 50 ms, then 1.4-3.6 s quiet. */
+  burstMinMs: 110,
+  burstSpanMs: 120,
+  shuffleMs: 50,
+  quietMinMs: 1400,
+  quietSpanMs: 2200,
+  firstDelayMs: 500,
+} as const;
+
+export function initialGlitch(nowMs: number): GlitchState {
+  return { active: false, nextAt: nowMs + GLITCH.firstDelayMs, endAt: 0, shuffleAt: 0, bands: [] };
+}
+
+export function glitchBands(rand: () => number): GlitchBand[] {
+  const out: GlitchBand[] = [];
+  for (let i = 0; i < GLITCH.bands; i++) {
+    const h = 0.03 + rand() * 0.07;
+    const y = 0.22 + rand() * (0.72 - h);
+    const w = 0.15 + rand() * 0.4;
+    const x = rand() * (1 - w);
+    const mag = GLITCH.maxOffsetPx / 2 + rand() * (GLITCH.maxOffsetPx / 2);
+    out.push({ y, h, x, w, dx: rand() < 0.5 ? -mag : mag });
+  }
+  return out;
+}
+
+/** Advance the glitch timeline. Returns the new state, or null when nothing visible changed. */
+export function stepGlitch(s: GlitchState, nowMs: number, rand: () => number): GlitchState | null {
+  if (!s.active) {
+    if (nowMs < s.nextAt) return null;
+    return {
+      active: true,
+      nextAt: 0,
+      endAt: nowMs + GLITCH.burstMinMs + rand() * GLITCH.burstSpanMs,
+      shuffleAt: nowMs + GLITCH.shuffleMs,
+      bands: glitchBands(rand),
+    };
+  }
+  if (nowMs >= s.endAt) {
+    return { active: false, nextAt: nowMs + GLITCH.quietMinMs + rand() * GLITCH.quietSpanMs, endAt: 0, shuffleAt: 0, bands: [] };
+  }
+  if (nowMs >= s.shuffleAt) return { ...s, shuffleAt: nowMs + GLITCH.shuffleMs, bands: glitchBands(rand) };
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -548,6 +633,7 @@ function drawFrame(
   gaps: readonly (readonly GapInterval[])[],
   cursor: number,
   reducedMotion: boolean,
+  glitch: readonly GlitchBand[] | null = null,
 ): void {
   const { layout, dpr, palette } = L;
   const { rows } = layout;
@@ -587,6 +673,41 @@ function drawFrame(
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
+    }
+  }
+
+  // Possession glitch: violet ghost copies of 3 bands of the possessed segment,
+  // offset sideways, added on top. The real trace underneath is untouched.
+  if (!reducedMotion && glitch && glitch.length > 0 && L.possessed) {
+    const pIdx = possessedIndex(record, L.possessed);
+    const r = pIdx >= 0 ? rows[pIdx] : undefined;
+    const x0 = timeToX(L.possessed.startSec, layout);
+    const x1 = Math.min(cx, layout.traceRight + 2);
+    if (r && x1 > x0) {
+      const segX = x0 * dpr;
+      const segW = (x1 - x0) * dpr;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const b of glitch) {
+        const sx = Math.round(segX + b.x * segW);
+        const sw = Math.max(1, Math.round(b.w * segW));
+        const sy = Math.round((r.top + b.y * r.height) * dpr);
+        const sh = Math.max(1, Math.round(b.h * r.height * dpr));
+        const dx = Math.round(b.dx * dpr);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, sw, sh);
+        ctx.clip();
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(L.traces, sx, sy, sw, sh, sx + dx, sy, sw, sh);
+        ctx.globalAlpha = 0.22;
+        ctx.drawImage(L.traces, sx, sy, sw, sh, sx - Math.round(dx * 0.6), sy, sw, sh);
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = palette.possessed;
+        ctx.fillRect(sx, sy, sw, Math.max(1, Math.round(dpr)));
+        ctx.restore();
+      }
+      ctx.restore();
     }
   }
 
@@ -671,20 +792,6 @@ function drawFrame(
 // ---------------------------------------------------------------------------
 // Component
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  );
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = (): void => setReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return reduced;
-}
-
 interface Size {
   w: number;
   h: number;
@@ -703,7 +810,11 @@ export function MonitorCanvas(props: MonitorCanvasProps): JSX.Element {
   const lastCommitRef = useRef(-Infinity);
   const [size, setSize] = useState<Size | null>(null);
   const [fontsTick, setFontsTick] = useState(0);
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = useReducedMotion();
+  // The glitch runs only on a possessed channel this record has, and never under Reduced_Motion.
+  const glitchOn =
+    !reducedMotion && possessedChannel !== null && record.channels.some((ch) => ch.name === possessedChannel);
+  const glitchRef = useRef<GlitchState>(initialGlitch(0));
 
   // Latest values for the rAF loop without restarting it.
   const live = useRef({ record, beats, speed, onCursor, onOnset, reducedMotion });
@@ -720,7 +831,8 @@ export function MonitorCanvas(props: MonitorCanvasProps): JSX.Element {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const v = live.current;
-    drawFrame(ctx, L, v.record, v.beats, gapsRef.current, cursorRef.current, v.reducedMotion);
+    const g = glitchRef.current;
+    drawFrame(ctx, L, v.record, v.beats, gapsRef.current, cursorRef.current, v.reducedMotion, g.active ? g.bands : null);
   };
   const paintRef = useRef(paint);
   paintRef.current = paint;
@@ -799,38 +911,57 @@ export function MonitorCanvas(props: MonitorCanvasProps): JSX.Element {
     paintRef.current();
   }, [beats, reducedMotion]);
 
-  // The single rAF loop: runs only while playing and not pinned.
+  // The single rAF loop. It advances the Sweep while playing and not pinned,
+  // and drives the possession glitch while one is shown (repainting only when
+  // a burst starts, reshuffles or ends). Off when neither applies.
+  const sweeping = playing && cursorOverride === null;
   useEffect(() => {
-    if (!playing || cursorOverride !== null) return;
+    if (!sweeping && !glitchOn) return;
     let raf = 0;
     let last: number | null = null;
+    let sweepLive = sweeping;
+    glitchRef.current = initialGlitch(performance.now());
     const step = (ts: number): void => {
-      const dt = last === null ? 0 : ts - last;
-      last = ts;
-      cursorRef.current = advanceCursor(cursorRef.current, dt, live.current.speed);
-      paintRef.current();
-      const done = cursorRef.current >= ONSET_SEC;
-      commitRef.current(done);
-      if (done) {
-        if (!onsetFiredRef.current) {
-          onsetFiredRef.current = true;
-          live.current.onOnset?.();
-        }
-        return;
+      let dirty = false;
+      if (sweepLive) {
+        const dt = last === null ? 0 : ts - last;
+        last = ts;
+        cursorRef.current = advanceCursor(cursorRef.current, dt, live.current.speed);
+        dirty = true;
       }
-      raf = requestAnimationFrame(step);
+      if (glitchOn) {
+        const next = stepGlitch(glitchRef.current, ts, Math.random);
+        if (next) {
+          glitchRef.current = next;
+          dirty = true;
+        }
+      }
+      if (dirty) paintRef.current();
+      if (sweepLive) {
+        const done = cursorRef.current >= ONSET_SEC;
+        commitRef.current(done);
+        if (done) {
+          sweepLive = false;
+          if (!onsetFiredRef.current) {
+            onsetFiredRef.current = true;
+            live.current.onOnset?.();
+          }
+        }
+      }
+      if (sweepLive || glitchOn) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
-      commitRef.current(true);
+      glitchRef.current = initialGlitch(0);
+      if (sweeping) commitRef.current(true);
     };
-  }, [playing, cursorOverride, resetKey, record]);
+  }, [sweeping, glitchOn, resetKey, record]);
 
   const ariaLabel = record.channels.map((ch) => `${ch.name} ${t(`role.${ch.role}`)}`).join(", ");
 
   return (
-    <div className="monitor" ref={wrapRef}>
+    <div className={glitchOn ? "monitor monitor--glitch" : "monitor"} data-glitch={glitchOn ? "on" : "off"} ref={wrapRef}>
       <canvas ref={canvasRef} className="monitor-canvas" role="img" aria-label={ariaLabel} />
     </div>
   );
