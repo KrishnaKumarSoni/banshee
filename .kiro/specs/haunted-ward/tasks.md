@@ -161,7 +161,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Engine possession called with the shown seed, 2×2 matrix values come from engine calls, possessed card shows the failed check phrase
     - _Requirements: 7.2, 7.3, 7.5_
 
-- [ ] 6. Checkpoint: Possession Lab works for scene 3
+- [x] 6. Checkpoint: Possession Lab works for scene 3
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Verification Grid (scene 4a)

@@ -131,10 +131,11 @@ export function PossessionLab({ selectedRecordId, possession, dispatch, audio, s
   const verdictShown = clean?.ok === true || possessed?.ok === true;
 
   // ── Audio (Req 7.6, 10.4, 10.6) ───────────────────────────────────
-  // The wail plays once per transition into the headline state for a record,
-  // not on every rerender or slider step that keeps the state. Leaving the
-  // state silences it; leaving the view silences it.
-  const headlineKey = headline && shown ? shown.recordId : null;
+  // The wail plays once per transition into the headline state for a record
+  // and possession family (so scene 3's noise step and ghost-pulse step each
+  // wail), not on every rerender or slider step that keeps the state. Leaving
+  // the state silences it; leaving the view silences it.
+  const headlineKey = headline && shown && validConfig ? `${shown.recordId}|${validConfig.family}` : null;
   const wailedFor = useRef<string | null>(null);
   useEffect(() => {
     if (headlineKey === null) {

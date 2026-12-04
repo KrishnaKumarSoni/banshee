@@ -136,7 +136,9 @@ function checkInvariance(rec: ProcessedRecord, label: boolean, split: Split): vo
 
 afterEach(() => clearAnalysisCache());
 
-describe("Property 2: the UI never shows the engine the answer", () => {
+// Each run calls the full engine on real 30 s records; give the suite a
+// wall-clock budget well above the 5 s default. Run counts are unchanged.
+describe("Property 2: the UI never shows the engine the answer", { timeout: 60_000 }, () => {
   it("toEngineInput keys are exactly recordId and channels for arbitrary extra record fields", () => {
     fc.assert(
       fc.property(

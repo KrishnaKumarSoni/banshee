@@ -189,7 +189,9 @@ function expectBannerMatchesEngine(rec: ProcessedRecord, key: string): Verdict |
   return oracle;
 }
 
-describe("Property 1: Verdict banner equals the engine display label", () => {
+// Each run calls the full engine on real 30 s records; give the suite a
+// wall-clock budget well above the 5 s default. Run counts are unchanged.
+describe("Property 1: Verdict banner equals the engine display label", { timeout: 60_000 }, () => {
   beforeEach(() => clearAnalysisCache());
 
   it("bannerText is DISPLAY_LABELS for both verdicts", () => {

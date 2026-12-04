@@ -149,6 +149,16 @@ describe("PossessionLab", () => {
     expect(container.querySelector(".lab-headline")).not.toBeNull();
     expect(audio.playWail).toHaveBeenCalledTimes(1);
 
+    // A new possession family is a new reveal (scene 3 step 2): it wails again
+    // exactly when the headline state holds for it.
+    const noiseCfg = toPossessionConfig({ ...ghost, ghost: { ...ghost.ghost, rateBpm: 80 }, family: "noise" })!;
+    const noisePoss = analysePossessed(record, noiseCfg);
+    const noiseHeadline = noisePoss.ok && shouldWailLab(true, noisePoss.naive.verdict, noisePoss.verdict);
+    await act(async () => dispatchRef({ type: "possession/family", family: "noise" }));
+    await flush();
+    expect(container.querySelector(".lab-headline") !== null).toBe(noiseHeadline);
+    expect(audio.playWail).toHaveBeenCalledTimes(noiseHeadline ? 2 : 1);
+
     // Leaving the view silences it.
     const stops = audio.stopAll.mock.calls.length;
     act(() => root.unmount());
