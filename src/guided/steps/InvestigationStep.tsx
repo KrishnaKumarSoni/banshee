@@ -104,7 +104,7 @@ export function InvestigationStep({
 }
 
 /** Shape per Sensor_Status, so status never rests on colour: check, flat line, cross; ring while pending. */
-function StatusIcon({ kind }: { kind: SensorStatusKind | null }) {
+export function StatusIcon({ kind }: { kind: SensorStatusKind | null }) {
   return (
     <svg className="sensor-icon" data-kind={kind ?? "pending"} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
       <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray={kind === null ? "3 3" : undefined} />

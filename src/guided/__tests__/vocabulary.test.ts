@@ -81,12 +81,12 @@ describe("guided strings (Req 5.5, 9.7, 13.2)", () => {
 
   it("keep the problem sentence within 30 words and the fixed copy exact", () => {
     expect(words(t("guided.problem.sentence", { falseCount: 100, total: 122 }))).toBeLessThanOrEqual(30);
-    expect(t("guided.play")).toBe("Play the alarm");
+    expect(t("guided.play")).toBe("Check this alarm");
     expect(t("guided.alarm.announce")).toBe("Alarm: heart stopped");
     expect(t("guided.safety")).toBe(
       "Banshee only lets an alarm wait when it has trustworthy proof the heart is beating. Break or fake that proof and the alarm comes straight back.",
     );
-    expect(t(GUIDED_CHECK_KEYS[1])).toBe("signal lost: flat or disconnected");
+    expect(t(GUIDED_CHECK_KEYS[1])).toBe("signal lost (flat or disconnected)");
     expect(t(GUIDED_CHECK_KEYS[5])).toBe("too regular to be a real heart");
   });
 

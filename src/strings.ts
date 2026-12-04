@@ -64,10 +64,10 @@ const DEFS = {
 
   // ── Hotkey legend ─────────────────────────────────────────────────────
   "hotkeys.title": ui("Hotkeys"),
-  "hotkeys.scene1": ui("Scene 1: alibi confirmed"),
-  "hotkeys.scene2": ui("Scene 2: true asystole"),
-  "hotkeys.scene3": ui("Scene 3: possession (press again for ghost pulse)"),
-  "hotkeys.scene4": ui("Scene 4: verification grid (press again for the Horde)"),
+  "hotkeys.scene1": ui("1: Alibi confirmed on a real recording"),
+  "hotkeys.scene2": ui("2: Every sensor silent on a true asystole"),
+  "hotkeys.scene3": ui("3: Fault on a true alarm (press again for ghost pulse)"),
+  "hotkeys.scene4": ui("4: Results grid (press again for the Horde stress test)"),
   "hotkeys.space": ui("Play or pause the replay"),
   "hotkeys.mute": ui("Mute or unmute"),
   "hotkeys.legend": ui("Show or hide this legend"),
@@ -274,8 +274,8 @@ const DEFS = {
   "error.title": ui("Something went wrong"),
   "error.manifest": ui("Could not load the record manifest ({url}): {reason}"),
   "error.record": ui("Could not load record {id}: {reason}"),
-  "error.presetMissing": ui("Scene preset {preset} names record {id}, which is not in the manifest."),
-  "error.presetMismatch": ui("Scene preset {preset}: the engine verdict is {verdict}. Showing the engine verdict."),
+  "error.presetMissing": ui("Hotkey preset {preset} names record {id}, which is not in the manifest."),
+  "error.presetMismatch": ui("Hotkey preset {preset}: the engine verdict is {verdict}. Showing the engine verdict."),
   "error.benchmark": ui("Could not read benchmark results: {reason}"),
   "error.retry": ui("Retry"),
   "error.dismiss": ui("Dismiss"),
@@ -325,13 +325,19 @@ const DEFS = {
 
   // ── Problem_Step (Req 1.2, 1.6, 2.5, 21.5) ────────────────────────────
   "guided.problem.sentence": problemStatistic(
-    "Hospital monitors often sound a \u201cheart stopped\u201d alarm while the heart is still beating. Experts judged {falseCount} of {total} such alarms here false alarms.",
+    "Hospital monitors often sound a \u201cheart stopped\u201d alarm while the heart is still beating. In this dataset, experts judged {falseCount} of {total} such alarms false alarms.",
   ),
-  "guided.play": ui("Play the alarm"),
-  "guided.loading": ui("Loading the demonstration recording\u2026"),
-  "guided.verifying": ui("Checking the demonstration recording with Banshee\u2026"),
-  "guided.playDisabledReason": ui("Play is ready once the recording has been checked."),
-  "guided.unavailable.default": ui("No verified demonstration recording is available. Expert Mode still works."),
+  "guided.play": ui("Check this alarm"),
+  "guided.loading": ui("Loading the ICU recording\u2026"),
+  "guided.verifying": ui("Loading the alarm and its sensors\u2026"),
+  "guided.playDisabledReason": ui("The check can start once the recording has loaded."),
+  "guided.unavailable.default": ui("No recording passed the start-up check. Expert Mode still works."),
+  // Provenance of the Selected_Record (Amendment A2.1). Same markup for every record (A2.5).
+  "guided.provenance.title": ui("Alarm to check"),
+  "guided.provenance.record": ui("Recording {id}"),
+  "guided.provenance.source": ui("Real ICU recording, PhysioNet/Computing in Cardiology Challenge 2015"),
+  "guided.provenance.sensors": ui("Sensors"),
+  "guided.provenance.pending": ui("Loading recording\u2026"),
   "guided.unavailable.arrest": ui("No verified cardiac-arrest recording is available."),
   "guided.error.manifest": ui("Could not load the list of recordings: {reason}. Expert Mode still works."),
   "guided.error.record": ui("Could not load a recording: {reason}. Expert Mode still works."),
@@ -341,7 +347,7 @@ const DEFS = {
   "guided.alarm.plain": ui("Heart stopped"),
   "guided.alarm.tech": ui("ASYSTOLE"),
   "guided.alarm.announce": ui("Alarm: heart stopped"),
-  "guided.replay.caption": ui("The last 30 seconds before the monitor alarm"),
+  "guided.replay.caption": ui("Replaying the real 30 seconds before the alarm, at {speed}\u00d7 speed"),
 
   // ── Investigation_Step (Req 3.5, 20.1) ────────────────────────────────
   "guided.investigation.heading": ui("Banshee checks the other sensors for trustworthy proof of a heartbeat."),
@@ -369,6 +375,20 @@ const DEFS = {
   "guided.reasoning.hrValue": ui("{bpm} beats a minute"),
   "guided.reasoning.gapValue": ui("{sec} s"),
   "guided.reasoning.noValue": ui("\u2014"),
+  "guided.reasoning.sensor": ui("Sensor"),
+  "guided.reasoning.list": ui("What each sensor showed"),
+  // Term_Definitions for the Decision_Rule ids, shown as secondary Technical_Terms (Req 5.3, 5.6)
+  "guided.rule.alibi-confirmed.def": ui(
+    "A trusted sensor shows heartbeats through the last {window} seconds, with no gap of {gap} seconds or more, and no sensor sees silence.",
+  ),
+  "guided.rule.no-trustworthy-alibi.def": ui(
+    "No sensor passed every trust check with heartbeats covering the last {window} seconds, so the alarm stays on.",
+  ),
+  "guided.rule.silent-witness-veto.def": ui(
+    "A connected, clean sensor saw no heartbeat for {gap} seconds or more. No other sensor can overrule it.",
+  ),
+  "guided.rule.no-evidence.def": ui("Every sensor was flat, frozen or too noisy, so nothing could prove a heartbeat."),
+  "guided.verdict.title": ui("Banshee's verdict"),
 
   // ── Summary Annotations, keyed by Sensor_Status and failedCheck (Req 7.2) ─
   "guided.annotation.trusted": ui("Steady pulse, {bpm} beats a minute, up to the alarm"),
@@ -385,8 +405,9 @@ const DEFS = {
   "guided.canvas.channelAlt": ui("{sensor}: {annotation}."),
 
   // ── Plain failed-check phrases, keyed by failedCheck 1-6 (Req 5.5) ────
-  "guided.check.1": ui("signal lost: flat or disconnected"),
-  "guided.check.2": ui("stuck: clipped or frozen"),
+  // Parentheses, not colons: the phrases follow "Can't be trusted:" and "rejected the X:".
+  "guided.check.1": ui("signal lost (flat or disconnected)"),
+  "guided.check.2": ui("stuck (clipped or frozen)"),
   "guided.check.3": ui("drowned in noise"),
   "guided.check.4": ui("heart rate a person could not have"),
   "guided.check.5": ui("too regular to be a real heart"),
@@ -428,11 +449,11 @@ const DEFS = {
 
   // ── Story controls (Req 3.9, 3.10, 14, 15, 19) ────────────────────────
   "guided.skip": ui("Skip to verdict"),
-  "guided.replay": ui("Replay"),
+  "guided.replay": ui("Check again"),
   "guided.arrest.watch": ui("Now watch a real cardiac arrest"),
   "guided.arrest.back": ui("Back to the first recording"),
   "guided.expertMode": ui("Expert Mode"),
-  "guided.expertMode.close": ui("Back to the story"),
+  "guided.expertMode.close": ui("Back to the simple view"),
   "guided.mute": ui("Mute"),
   "guided.unmute": ui("Unmute"),
   "guided.soundUnavailable": ui("Sound unavailable"),

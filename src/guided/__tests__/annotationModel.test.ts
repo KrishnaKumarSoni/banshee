@@ -98,7 +98,7 @@ describe("annotationsFor (Req 7.2-7.7)", () => {
 
   it("shows summary, signal-lost marker and Onset for a questioned lead-off channel", () => {
     const a = annotationsFor({ step: "investigation", channel: "II" }, [ecg, pleth], ex([ecg.report, pleth.report]));
-    expect(a.map((x) => x.text)).toEqual(["Can't be trusted: signal lost: flat or disconnected", "Signal lost here", "Alarm fired here"]);
+    expect(a.map((x) => x.text)).toEqual(["Can't be trusted: signal lost (flat or disconnected)", "Signal lost here", "Alarm fired here"]);
     expect(a[1]!.startSec).toBe(2500 / FS_HZ);
   });
 

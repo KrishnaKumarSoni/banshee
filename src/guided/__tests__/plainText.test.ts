@@ -104,7 +104,7 @@ describe("sensor status, failed checks and summary annotations (Req 5.5, 7.2)", 
   });
 
   it("maps checks 1-6 to plain phrases and anything else to null", () => {
-    expect(failedCheckPhrase(1)).toBe("signal lost: flat or disconnected");
+    expect(failedCheckPhrase(1)).toBe("signal lost (flat or disconnected)");
     expect(failedCheckPhrase(5)).toBe("too regular to be a real heart");
     expect(failedCheckPhrase(null)).toBeNull();
     expect(failedCheckPhrase(7)).toBeNull();
@@ -152,7 +152,7 @@ describe("faultExplanation (Req 11.2-11.7, 11.9)", () => {
     expect(f.changed).toBe(false);
     expect(f.proofChannel).toBe("PLETH");
     expect(f.text).toContain("The verdict stayed the same: Alarm can wait.");
-    expect(f.text).toContain("Banshee rejected the heart's electrical signal: signal lost: flat or disconnected.");
+    expect(f.text).toContain("Banshee rejected the heart's electrical signal: signal lost (flat or disconnected).");
     expect(f.text).toContain("Banshee was not relying on that sensor.");
     expect(f.text).toContain("The fingertip pulse still gives trustworthy proof of heartbeat.");
   });

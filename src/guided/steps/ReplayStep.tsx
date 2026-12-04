@@ -33,7 +33,7 @@ export function ReplayStep({ phase, onDone }: ReplayStepProps) {
   if (!alarm) {
     return (
       <h1 id="stage-title" className="stage-caption">
-        {t("guided.replay.caption")}
+        {t("guided.replay.caption", { speed: STORY_TIMELINE.replaySpeed })}
       </h1>
     );
   }

@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "5.4 Write property test: no staging words": {
+      "status": "passed",
+      "lastRunTimestamp": 1796399280077
+    }
+  },
   "executionHistory": {
     "1.1 Create vocabulary, guided strings and the Story_Timeline": [
       {
@@ -198,6 +203,11 @@
         "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
         "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
         "timestamp": 1796394324338
+      },
+      {
+        "executionId": "68eb9038-1c69-4ea5-8047-d17eda3c790c",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796396763584
       }
     ],
     "6.2 Write property test: expert label never visible before the verdict": [
@@ -261,6 +271,35 @@
         "executionId": "7367d942-d719-4b01-9e42-059b3e3d1de4",
         "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
         "timestamp": 1796393997544
+      },
+      {
+        "executionId": "68eb9038-1c69-4ea5-8047-d17eda3c790c",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796399305205
+      }
+    ],
+    "5.3 Amendment A rework of built screens": [
+      {
+        "executionId": "68eb9038-1c69-4ea5-8047-d17eda3c790c",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796396763595
+      },
+      {
+        "executionId": "68eb9038-1c69-4ea5-8047-d17eda3c790c",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796398169696
+      }
+    ],
+    "5.4 Write property test: no staging words": [
+      {
+        "executionId": "68eb9038-1c69-4ea5-8047-d17eda3c790c",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796398474158
+      },
+      {
+        "executionId": "68eb9038-1c69-4ea5-8047-d17eda3c790c",
+        "chatSessionId": "sess_9f599777-e6c7-4d99-b93e-2c5c2c5765dc",
+        "timestamp": 1796399305197
       }
     ]
   }

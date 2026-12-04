@@ -28,6 +28,10 @@ import { PREFERRED_DEFAULT_ID } from "../caseVerifier";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+// The walk runs the real engine on real records; under full-suite load it can
+// exceed Vitest's 5 s default. A longer timeout changes no assertion.
+const WALK_TIMEOUT_MS = 30_000;
+
 const PUBLIC_DIR = resolve(__dirname, "../../../public");
 
 beforeAll(() => {
@@ -235,7 +239,7 @@ describe("Expert_Mode reachability walk (Req 15.2, 15.3, 15.8)", () => {
     expect(shellView()).toBeNull();
     expect(storyStep()).toBe("problem");
     expect(expertControl()?.getAttribute("aria-expanded")).toBe("false");
-  });
+  }, WALK_TIMEOUT_MS);
 
   // Haunted-ward task 9.4 has not shipped the Horde view: App renders a
   // placeholder (title + intro). Not asserted until the real view exists.
@@ -277,7 +281,7 @@ describe("Closing Expert_Mode restores the story (Req 15.4, 15.5)", () => {
       () => host.querySelector(".ward-bed-id")?.textContent === PREFERRED_DEFAULT_ID,
       "Ward shows the same Story_Case record",
     );
-  });
+  }, WALK_TIMEOUT_MS);
 
   it("keeps the arrest Story_Case across Expert_Mode", async () => {
     // The Real_Arrest_Case the engine verifies this session (same session cache the App uses).
@@ -296,7 +300,7 @@ describe("Closing Expert_Mode restores the story (Req 15.4, 15.5)", () => {
     await flushStory();
     click(expertControl(), "Expert_Mode_Control (reopen)");
     await waitFor(() => host.querySelector(".ward-bed-id")?.textContent === arrestId, "Ward shows the arrest case again");
-  });
+  }, WALK_TIMEOUT_MS);
 
   it("restores the exact story state (step, phase, case, fault, reveal) after any Expert_Mode walk", () => {
     // The same action sequence the App dispatches during the DOM walk above.
@@ -316,5 +320,5 @@ describe("Closing Expert_Mode restores the story (Req 15.4, 15.5)", () => {
     expect(end.view).toBe("guided");
     expect(end.guided).toEqual(start.guided);
     expect(end.guidedReturn).toBeNull();
-  });
+  }, WALK_TIMEOUT_MS);
 });

@@ -66,7 +66,7 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - jsdom from initial state: through the Expert_Mode_Control reach Ward (record picker, replay speeds), Possession Lab (naive comparison, full parameters), Verification Grid, Horde, and close back to the same story state
     - **Validates: Requirements 15.2, 15.3, 15.4, 15.8**
 
-- [ ] 5. Replay, alarm and investigation
+- [x] 5. Replay, alarm and investigation
   - [x] 5.1 Build `ReplayStep`, `InvestigationStep`, `Annotations.tsx`, `LiveRegion.tsx`
     - Compose `MonitorCanvas` at 6× (30 s in 5.0 s), alarm "Heart stopped" / ASYSTOLE with tone at Onset, per-sensor results paced by `STORY_TIMELINE`, HTML annotation overlay with text plus shape, canvas text alternative, "Skip to verdict" reaching the same end state and audio
     - Live_Region: "Alarm: heart stopped" once, verdict and fault announcements
@@ -74,7 +74,7 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
   - [ ]* 5.2 Write unit tests for phase order, Skip and the Live_Region
     - Fake timers; alarm announced once; Skip end state equals unskipped
     - _Requirements: 3.1, 3.9, 16.3, 16.4_
-  - [ ] 5.3 Amendment A rework of built screens
+  - [x] 5.3 Amendment A rework of built screens
     - Reword guided copy in `src/strings.ts` to drop Staging_Words ("story", "guided", "demo", "scene", "walkthrough", "let's", "imagine", "step N of M"); internal identifiers stay out of visible text, accessible names and titles
     - Reword `hotkeys.scene1`-`hotkeys.scene4` by content (e.g. "1 Pulse on another sensor", "2 Every sensor silent", "3 Fault on a true alarm", "4 Results and stress test")
     - Landing primary control "Play the alarm" becomes "Check this alarm" (still unlocks Web Audio in the same gesture and starts the replay); "Skip to verdict" kept
@@ -82,13 +82,13 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - Replay label "Replaying the real 30 seconds before the alarm, at 6× speed" while the replay runs
     - Scrub rendered copy in `ProblemStep`, `ReplayStep`, `InvestigationStep`, `Annotations`, `LiveRegion` and `ExpertMode` for Staging_Words
     - _Requirements: A1, A2.1, A2.5, A4, A6_
-  - [ ] 5.4 Write property test: no staging words
+  - [x] 5.4 Write property test: no staging words
     - **Property 9: No staging words** (required)
     - `src/guided/__tests__/stagingWords.property.test.ts`, fast-check ≥100 runs: every UI_String in `src/strings.ts` (every tag) and the rendered DOM text, accessible names and titles of the default view contain no Staging_Words (case-insensitive whole words) and no "step N of M"
     - **Validates: Requirements A1.1, A1.3, A1.4**
 
 - [ ] 6. Verdict, reasoning, terms and Expert_Reveal
-  - [-] 6.1 Build `VerdictStep`, `ReasoningStep`, `TermChip.tsx`, `Toggletip.tsx`, `ExpertReveal`
+  - [x] 6.1 Build `VerdictStep`, `ReasoningStep`, `TermChip.tsx`, `Toggletip.tsx`, `ExpertReveal`
     - Verdict_Headline as largest text, Reason_Line, Display_Label secondary, icon plus colour, wail only on RETAIN; reasoning rows in Explanation order with alibi row marked; toggletips by click/tap/Enter/Space, Escape and outside click close and return focus, `aria-describedby`, kept in viewport; "What did the experts say?" as a separate panel; "Replay" control (superseded copy: see 6.4)
     - _Requirements: 3.6, 3.10, 4.1-4.9, 5.2, 5.6, 5.7, 6.1-6.6, 8.1-8.4, 12.1-12.5, 16.3_
   - [~] 6.2 Write property test: expert label never visible before the verdict

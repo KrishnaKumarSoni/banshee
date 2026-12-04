@@ -3,7 +3,7 @@
 // live in AppState.guided and change only through guided/* actions. Each step
 // is a component chosen by the switch below; tasks 5-7 fill in the later steps.
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { audioEngine, type AudioEngine } from "../audio/AudioEngine";
 import { Footer } from "../components/Footer";
 import { MuteIndicator, type IndicatorStatus } from "../components/MuteIndicator";
@@ -22,6 +22,7 @@ import { InvestigationStep } from "./steps/InvestigationStep";
 import { MonitorStage } from "./steps/MonitorStage";
 import { ProblemStep } from "./steps/ProblemStep";
 import { REPLAY_PHASE, ReplayStep } from "./steps/ReplayStep";
+import { VerdictScreen } from "./steps/VerdictScreen";
 import { sensorName } from "./vocabulary";
 import "./guided.css";
 
@@ -125,12 +126,30 @@ export function GuidedStory({
   }, [audio, dispatch]);
 
   // Verdict_Headline and Reason_Line, announced once per arrival at the verdict (Req 16.3).
+  // Keyed only by the arrival: a new audio or announcer identity must never replay the wail.
   const explanation = story?.analysis.explanation ?? null;
   const verdict = story?.analysis.verdict ?? null;
+  const arrivalSinks = useRef({ audio, announce });
+  arrivalSinks.current = { audio, announce };
   useEffect(() => {
     if (step !== "verdict" || explanation === null || verdict === null) return;
-    announce(t("guided.verdict.announce", { headline: verdictHeadline(verdict), reason: reasonLine(explanation).text }));
-  }, [step, explanation, verdict, announce]);
+    const sinks = arrivalSinks.current;
+    sinks.announce(t("guided.verdict.announce", { headline: verdictHeadline(verdict), reason: reasonLine(explanation).text }));
+    // The Banshee_Wail sounds only on RETAIN (Req 4.9, 19.2).
+    if (verdict === "RETAIN") sinks.audio.playWail?.();
+  }, [step, explanation, verdict]);
+
+  // "Check again" restarts the same recording from the replay, in silence (Req 3.10, A4.4, 19.3).
+  const onReplay = useCallback(() => {
+    audio.stopAll();
+    dispatch({ type: "guided/replay" });
+  }, [audio, dispatch]);
+
+  // The Expert_Label is looked up only while the Expert_Reveal is open (Req 12.1).
+  const expertLabel =
+    guided.expertReveal && isPostVerdict(step) && outcome?.status === "ready" && caseRecordId !== null
+      ? (outcome.manifest.records.find((r) => r.recordId === caseRecordId)?.label ?? null)
+      : null;
 
   return (
     <div className="guided" data-step={guided.step}>
@@ -153,6 +172,7 @@ export function GuidedStory({
               statistic={statistic}
               caseStatus={guided.caseStatus}
               caseMessage={guided.caseMessage}
+              record={outcome?.status === "ready" ? outcome.verified.record : null}
               onPlay={onPlay}
             />
           ),
@@ -160,6 +180,8 @@ export function GuidedStory({
             ? {
                 replay: () => renderStage(story, evidence),
                 investigation: () => renderStage(story, evidence),
+                verdict: () => renderVerdict(story, evidence),
+                reasoning: () => renderVerdict(story, evidence),
               }
             : {}),
         })}
@@ -168,6 +190,27 @@ export function GuidedStory({
       <Footer />
     </div>
   );
+
+  /** Verdict_Step and Reasoning_Step share one screen, so the headline keeps its place and focus. */
+  function renderVerdict(s: { record: ProcessedRecord; analysis: Analysis }, ev: readonly ChannelEvidence[]): ReactNode {
+    const ex = s.analysis.explanation;
+    return (
+      <VerdictScreen
+        step={step === "reasoning" ? "reasoning" : "verdict"}
+        record={s.record}
+        beats={s.analysis.beats}
+        verdict={s.analysis.verdict}
+        explanation={ex}
+        annotations={annotationsFor({ step: "verdict" }, ev, ex)}
+        altText={canvasAlt(ev, ex, ev.length - 1)}
+        expertLabel={expertLabel}
+        expertOpen={guided.expertReveal}
+        onToggleExpert={() => dispatch({ type: "guided/toggleExpertReveal" })}
+        onReplay={onReplay}
+        onAdvance={() => dispatch({ type: "guided/advance" })}
+      />
+    );
+  }
 
   /** Replay and investigation share one stage element, so the monitor stays mounted between them. */
   function renderStage(s: { record: ProcessedRecord; analysis: Analysis }, ev: readonly ChannelEvidence[]): ReactNode {
@@ -228,7 +271,7 @@ type StepRenderers = Partial<Record<GuidedStep, () => ReactNode>>;
 /** Heading shown by a step that is not built yet (tasks 5-7 replace these). */
 const PLACEHOLDER_KEY: Record<GuidedStep, StringKey> = {
   problem: "guided.play",
-  replay: "guided.replay.caption",
+  replay: "guided.provenance.pending",
   investigation: "guided.investigation.heading",
   verdict: "guided.reasoning.title",
   reasoning: "guided.reasoning.title",

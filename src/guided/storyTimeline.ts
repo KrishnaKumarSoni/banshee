@@ -13,6 +13,8 @@ export interface StoryTimeline {
   readonly perSensorSec: number;
   /** At most this many sensor slots count towards the investigation length. */
   readonly maxSensors: number;
+  /** Verdict_Headline shown alone before the Reasoning_Step rows appear (after the 16 s budget). */
+  readonly verdictHoldSec: number;
 }
 
 export const STORY_TIMELINE: StoryTimeline = Object.freeze({
@@ -21,6 +23,7 @@ export const STORY_TIMELINE: StoryTimeline = Object.freeze({
   alarmSec: 1.0,
   perSensorSec: 1.3,
   maxSensors: 4,
+  verdictHoldSec: 1.2,
 });
 
 export interface PhaseStarts {

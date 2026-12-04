@@ -6,7 +6,7 @@
 //
 // Decides nothing: verdicts, rules and reports are the engine's.
 
-import { DISPLAY_LABELS, GAP_LIMIT_SEC, type ChannelReport, type DecisionRuleId, type Explanation, type Verdict } from "../engine/index";
+import { DISPLAY_LABELS, EVIDENCE_WINDOW, GAP_LIMIT_SEC, type ChannelReport, type DecisionRuleId, type Explanation, type Verdict } from "../engine/index";
 import type { Manifest } from "../data/manifest";
 import { GUIDED_CHECK_KEYS, t, type StringKey } from "../strings";
 import { selectAlibi } from "./alibiChannel";
@@ -81,6 +81,27 @@ export function reasonLine(explanation: Explanation): ReasonLine {
 export function ruleSentence(explanation: Explanation): ReasonLine {
   const reason = reasonLine(explanation);
   return { ...reason, text: t("guided.reasoning.rule", { reason: reason.text }) };
+}
+
+const RULE_DEF_KEYS: Readonly<Record<DecisionRuleId, StringKey>> = {
+  "alibi-confirmed": "guided.rule.alibi-confirmed.def",
+  "no-trustworthy-alibi": "guided.rule.no-trustworthy-alibi.def",
+  "silent-witness-veto": "guided.rule.silent-witness-veto.def",
+  "no-evidence": "guided.rule.no-evidence.def",
+};
+
+/**
+ * Term_Definition for the Decision_Rule id shown as a Technical_Term (Req 5.3,
+ * 5.6), filled from the engine constants. An unknown id gets the engine's own
+ * rule text, never an invented definition.
+ */
+export function ruleDefinition(explanation: Explanation): string {
+  const { id, text } = explanation.rule;
+  if (!isKnownRule(id)) return text;
+  return t(RULE_DEF_KEYS[id], {
+    window: formatSec(EVIDENCE_WINDOW.endSec - EVIDENCE_WINDOW.startSec),
+    gap: formatSec(GAP_LIMIT_SEC),
+  });
 }
 
 // ── Sensor_Status and failed checks ──────────────────────────────────────

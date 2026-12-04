@@ -54,7 +54,7 @@ export function unlockWith(audio: ShellAudio, setStatus: (status: IndicatorStatu
 }
 
 /**
- * "Play the alarm" handler (guided-experience Req 1.3). Replaces the "Enter the
+ * "Check this alarm" handler (guided-experience Req 1.3, A4.2). Replaces the "Enter the
  * ward" gate: unlock() runs first and synchronously inside the click gesture,
  * then the Replay_Step starts. Unavailable audio never blocks the story (Req 19.5).
  */

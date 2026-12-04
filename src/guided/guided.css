@@ -2,6 +2,7 @@
  * rules follow .kiro/steering/design-quality.md. */
 
 .guided {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
@@ -78,7 +79,7 @@
 }
 
 /* Inside the Expert_Mode TopBar the control must not crowd the tabs. Below
- * 1440 px only "Back to the story" is drawn; "Expert Mode" stays in the
+ * 1440 px only "Back to the simple view" is drawn; "Expert Mode" stays in the
  * accessible name (visually hidden), so the name still contains the visible text. */
 @media (max-width: 1440px) {
   .expert-toggle[data-open="true"] .expert-toggle-label {
@@ -267,6 +268,115 @@
 .problem-status[data-kind="error"] {
   color: var(--text);
   font-size: var(--fs-body);
+}
+
+/* ── Provenance of the Selected_Record (Amendment A2.1, A2.5) ──────── */
+/* A flex row: the record facts lead; task 7.1 appends "Choose a recording" at its end. */
+
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: min(100%, 860px);
+  min-height: 112px;
+  padding-block: var(--space-4);
+  padding-inline: var(--space-5);
+  border: 1px solid #2a3139;
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: start;
+}
+
+.provenance[data-pending="true"] {
+  border-style: dashed;
+}
+
+.provenance-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.provenance-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.provenance-record {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.provenance-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.provenance-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding-block: 2px;
+  padding-inline: var(--space-3);
+  border: 1px solid #3a434e;
+  border-radius: 999px;
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  color: var(--text);
+}
+
+/* The swatch is the trace colour of that sensor on the monitor; the chip text carries the meaning. */
+.provenance-chip-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+.provenance-chip[data-role="ECG"] .provenance-chip-swatch { background: var(--ecg); }
+.provenance-chip[data-role="ABP"] .provenance-chip-swatch { background: var(--abp); }
+.provenance-chip[data-role="PLETH"] .provenance-chip-swatch { background: var(--pleth); }
+
+.provenance-source,
+.provenance-pending {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  color: var(--text-dim);
+}
+
+@media (prefers-contrast: more) {
+  .provenance-title,
+  .provenance-source,
+  .provenance-pending {
+    color: var(--hc-dim);
+  }
+  .provenance-record,
+  .provenance-chip {
+    color: var(--hc-text);
+  }
 }
 
 /* ── Accessibility paths ───────────────────────────────────────────── */
@@ -739,5 +849,581 @@
   }
   .stage[data-alarm="true"] .stage-monitor .monitor {
     box-shadow: 0 0 0 2px var(--alarm);
+  }
+}
+
+/* ── Verdict screen: Verdict_Step + Reasoning_Step (Req 4, 8, 12) ──── */
+
+.verdict-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "verdict aside"
+    "monitor reasoning";
+  gap: var(--space-5) var(--space-6);
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  min-height: 0;
+}
+
+.verdict-screen-verdict {
+  grid-area: verdict;
+  min-width: 0;
+}
+
+.verdict-screen-aside {
+  grid-area: aside;
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.verdict-screen-monitor {
+  grid-area: monitor;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  margin: 0;
+  /* Room for the "Alarm fired here" tag (44 px above the monitor), clear of the Display_Label. */
+  padding-block-start: max(0px, calc(48px - var(--space-5)));
+}
+
+.verdict-screen-monitor .monitor {
+  min-height: 200px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--panel-border);
+}
+
+.verdict-screen[data-verdict="RETAIN"] .verdict-screen-monitor .monitor {
+  box-shadow: 0 0 0 2px var(--alarm);
+}
+
+.verdict-screen-reasoning {
+  grid-area: reasoning;
+  min-width: 0;
+  min-height: 0;
+  /* On short viewports the rows scroll here, so the verdict stays in place and nothing clips. */
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+}
+
+/* The verdict screen fills the main area instead of growing past it. */
+.guided[data-step="verdict"] .guided-main,
+.guided[data-step="reasoning"] .guided-main {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: stretch;
+}
+
+.verdict-screen {
+  height: 100%;
+}
+
+.expert-reveal-finding .term-chip {
+  margin-inline-start: var(--space-2);
+}
+
+/* Verdict block */
+
+.verdict {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.verdict-kicker {
+  margin: 0;
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  font-weight: var(--fw-tech);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.verdict-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.verdict-icon {
+  flex: none;
+  width: calc(var(--fs-verdict) * 0.85);
+  height: calc(var(--fs-verdict) * 0.85);
+}
+
+.verdict-headline {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-verdict);
+  line-height: var(--lh-verdict);
+  font-weight: var(--fw-verdict);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Focus lands here on arrival (Req 16.2); show it, it is the step's heading. */
+.verdict-headline:focus {
+  outline: none;
+}
+.verdict-headline:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.verdict[data-verdict="RETAIN"] .verdict-headline,
+.verdict-icon[data-verdict="RETAIN"] {
+  color: var(--alarm);
+}
+
+.verdict[data-verdict="SUPPRESS"] .verdict-headline,
+.verdict-icon[data-verdict="SUPPRESS"] {
+  color: var(--calm);
+}
+
+.verdict-reason {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--fs-reason);
+  line-height: var(--lh-reason);
+  font-weight: var(--fw-reason);
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.verdict-label {
+  margin: 0;
+}
+
+.verdict-label .term-tech-chip {
+  margin-inline-start: 0;
+}
+
+/* Arrival stagger: headline, reason, label ~100 ms apart (design-quality "Enter stagger"). */
+@media (prefers-reduced-motion: no-preference) {
+  .verdict-head,
+  .verdict-reason,
+  .verdict-label,
+  .reasoning-row,
+  .reasoning-rule,
+  .expert-reveal {
+    transition:
+      opacity var(--dur-reveal) var(--ease-spring),
+      transform var(--dur-reveal) var(--ease-spring);
+  }
+  .verdict-reason {
+    transition-delay: 100ms;
+  }
+  .verdict-label {
+    transition-delay: 200ms;
+  }
+  .reasoning-row:nth-child(2) {
+    transition-delay: 100ms;
+  }
+  .reasoning-row:nth-child(3) {
+    transition-delay: 200ms;
+  }
+  .reasoning-row:nth-child(n + 4),
+  .reasoning-rule {
+    transition-delay: 300ms;
+  }
+  @starting-style {
+    .verdict-head,
+    .verdict-reason,
+    .verdict-label,
+    .reasoning-row,
+    .reasoning-rule,
+    .expert-reveal {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+/* Actions: Replay and "What did the experts say?" */
+
+.verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.btn-secondary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4) var(--space-5);
+  border: 1px solid #3a434e;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    border-color 120ms ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--text-dim);
+}
+
+.btn-secondary:active {
+  transform: scale(var(--press-scale));
+}
+
+.btn-secondary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.btn-secondary[aria-expanded="true"] {
+  border-color: var(--text);
+}
+
+/* Expert_Reveal: a case-file card, apart from Banshee's verdict (Req 12.5). */
+
+.expert-reveal {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 52ch);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-5);
+  border: 1px dashed var(--text-dim);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.expert-reveal-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.expert-reveal-finding {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.expert-reveal-agreement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Reasoning_Step */
+
+.reasoning {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.reasoning-title {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.reasoning-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reasoning-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-3) var(--space-4);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.reasoning-row[data-proof] {
+  border-color: var(--text);
+  border-width: 2px;
+}
+
+.reasoning-row .sensor-icon {
+  margin-block-start: 2px;
+}
+
+.reasoning-row[data-status="untrusted"] .sensor-icon {
+  color: var(--text-dim);
+}
+
+.reasoning-row-body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reasoning-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.reasoning-sensor .term-plain {
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.reasoning-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: 2px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.reasoning-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.reasoning-problem {
+  color: var(--text-dim);
+}
+
+.reasoning-problem::before {
+  content: "\2014\00a0";
+}
+
+.reasoning-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+}
+
+.reasoning-nums div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.reasoning-nums dt {
+  color: var(--text-dim);
+}
+
+.reasoning-nums dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-numeric);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.reasoning-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+/* ── TermChip and Toggletip (Req 5, 6) ─────────────────────────────── */
+
+.term-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.term-chip .term-tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: 0;
+}
+
+.toggletip-btn {
+  position: relative;
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+/* 40×40 hit area around the 24 px icon button. */
+.toggletip-btn::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.toggletip-btn:hover,
+.toggletip-btn[data-open="true"] {
+  color: var(--text);
+}
+
+.toggletip-btn:active {
+  transform: scale(var(--press-scale));
+}
+
+.toggletip-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.toggletip-bubble {
+  position: fixed;
+  z-index: 50;
+  inset-inline-start: 0;
+  top: 0;
+  display: grid;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: min(36ch, calc(100vw - 16px));
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--text-dim);
+  border-radius: 10px;
+  background: #11151a;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-tech);
+  line-height: var(--lh-tech);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: start;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  text-wrap: pretty;
+}
+
+/* Hidden until measured and placed, so it never flashes at the corner. */
+.toggletip-bubble[data-placed="false"] {
+  visibility: hidden;
+}
+
+.toggletip-term {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.toggletip-def {
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggletip-bubble {
+    transition: opacity 150ms var(--ease-spring);
+  }
+  @starting-style {
+    .toggletip-bubble {
+      opacity: 0;
+    }
+  }
+}
+
+/* ── Accessibility paths for the verdict screen ────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-secondary,
+  .toggletip-btn {
+    transform: none !important;
+    transition: opacity var(--dur-reduced) linear;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .toggletip-bubble,
+  .expert-reveal,
+  .reasoning-row {
+    background: var(--panel);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .verdict-reason,
+  .reasoning-title,
+  .reasoning-status,
+  .reasoning-rule,
+  .reasoning-nums dd,
+  .expert-reveal-finding,
+  .expert-reveal-agreement,
+  .toggletip-bubble {
+    color: var(--hc-text);
+  }
+  .verdict[data-verdict="SUPPRESS"] .verdict-headline,
+  .verdict-icon[data-verdict="SUPPRESS"] {
+    color: var(--hc-text);
+  }
+  .verdict-kicker,
+  .reasoning-problem,
+  .reasoning-nums dt,
+  .expert-reveal-title,
+  .toggletip-btn {
+    color: var(--hc-dim);
+  }
+  .toggletip-bubble {
+    box-shadow: none;
+    border-color: var(--hc-dim);
   }
 }

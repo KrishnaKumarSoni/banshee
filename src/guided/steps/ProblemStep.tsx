@@ -1,11 +1,14 @@
-// Problem_Step: the first screen of the Guided_Story (guided-experience Req 1.1,
-// 1.2, 1.6, 2.5, 21.5). Wordmark, one problem sentence with the runtime
-// Problem_Statistic, and exactly one primary control, "Play the alarm".
+// Problem_Step: the landing view (guided-experience Req 1.1, 1.2, 1.6, 2.5,
+// 21.5; Amendment A2.1, A2.5, A4.1). Wordmark, one problem sentence with the
+// runtime Problem_Statistic, the provenance of the Selected_Record, and exactly
+// one primary control, "Check this alarm".
 
 import { useEffect, useRef } from "react";
+import type { ProcessedRecord } from "../../engine/index";
 import type { GuidedCaseStatus } from "../../state";
 import { t } from "../../strings";
 import type { ProblemStatistic } from "../plainText";
+import { sensorName } from "../vocabulary";
 
 export interface ProblemStepProps {
   /** Null while manifest.json is loading. */
@@ -13,7 +16,9 @@ export interface ProblemStepProps {
   caseStatus: GuidedCaseStatus;
   /** Plain error text when caseStatus is "error". */
   caseMessage: string | null;
-  /** Must call audio unlock() synchronously, inside the click gesture (Req 1.3). */
+  /** The Selected_Record once loaded; null while loading or unavailable. */
+  record: Pick<ProcessedRecord, "recordId" | "channels"> | null;
+  /** Must call audio unlock() synchronously, inside the click gesture (Req 1.3, A4.2). */
   onPlay: () => void;
 }
 
@@ -33,7 +38,7 @@ const TRACE = (() => {
 
 const STATUS_ID = "problem-status";
 
-export function ProblemStep({ statistic, caseStatus, caseMessage, onPlay }: ProblemStepProps) {
+export function ProblemStep({ statistic, caseStatus, caseMessage, record, onPlay }: ProblemStepProps) {
   const playRef = useRef<HTMLButtonElement>(null);
   const ready = caseStatus === "ready";
 
@@ -70,6 +75,8 @@ export function ProblemStep({ statistic, caseStatus, caseMessage, onPlay }: Prob
         {statistic?.text ?? "\u00a0"}
       </p>
 
+      <Provenance record={record} pending={caseStatus === "verifying"} />
+
       <div className="problem-actions">
         <button
           ref={playRef}
@@ -94,6 +101,41 @@ export function ProblemStep({ statistic, caseStatus, caseMessage, onPlay }: Prob
             </>
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Provenance of the Selected_Record (A2.1): record id, sensors by Plain_Term,
+ * and the dataset source. The same markup for every record, the default
+ * included (A2.5). Reads only `recordId` and `channels`: never label or split.
+ * The row leaves room at its end for the "Choose a recording" control (task 7.1).
+ */
+function Provenance({ record, pending }: { record: ProblemStepProps["record"]; pending: boolean }) {
+  if (record === null) {
+    return pending ? (
+      <div className="provenance" data-pending="true" aria-hidden="true">
+        <p className="provenance-pending">{t("guided.provenance.pending")}</p>
+      </div>
+    ) : null;
+  }
+  return (
+    <section className="provenance" aria-labelledby="provenance-title">
+      <div className="provenance-body">
+        <h2 id="provenance-title" className="provenance-title">
+          {t("guided.provenance.title")}
+        </h2>
+        <p className="provenance-record">{t("guided.provenance.record", { id: record.recordId })}</p>
+        <ul className="provenance-chips" aria-label={t("guided.provenance.sensors")}>
+          {record.channels.map((c) => (
+            <li key={c.name} className="provenance-chip" data-role={c.role}>
+              <span className="provenance-chip-swatch" aria-hidden="true" />
+              {sensorName(c, record.channels).plain}
+            </li>
+          ))}
+        </ul>
+        <p className="provenance-source">{t("guided.provenance.source")}</p>
       </div>
     </section>
   );
