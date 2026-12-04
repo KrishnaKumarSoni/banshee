@@ -88,7 +88,8 @@ export function App({ initial = initialState, audio = sharedAudio, cases = sessi
       void unlockWith(audio, setAudioStatus);
       audio.stopAll();
       const need = sceneNeeds(scene);
-      const outcome = need === null ? null : await (need === "default" ? cases.defaultCase() : cases.arrestCase());
+      const outcome =
+        need === null ? null : await (need === "default" ? cases.defaultCase() : cases.firstAsystoleCase());
       const record = outcome?.status === "ready" ? outcome.verified.record : null;
       for (const action of sceneActions(scene, sceneRef.current, record)) dispatch(action);
     },

@@ -255,9 +255,13 @@ const DEFS = {
   "horde.perFamily": metric("Attacks per family"),
   "horde.clean": metric("No counterexample found in {attacks} attacks"),
   "horde.partial": ui("Partial run: stopped after {attacks} attacks"),
+  "horde.found": ui(
+    "{count} counterexamples found in {attacks} attacks: {silenced} true alarms silenced, {p2} alibis created by corruption",
+  ),
   "horde.error": ui("The Horde run failed: {message}"),
   "horde.counterexamples": ui("COUNTEREXAMPLES"),
   "horde.cx.record": ui("Record"),
+  "horde.cx.label": ui("Expert label"),
   "horde.cx.family": ui("Attack family"),
   "horde.cx.channel": ui("Channel"),
   "horde.cx.start": ui("Start"),
@@ -269,6 +273,21 @@ const DEFS = {
   "horde.cx.p1": ui("P1: a true alarm was suppressed"),
   "horde.cx.p2": ui("P2: corruption created an alibi"),
   "horde.cx.open": ui("Open in Possession Lab"),
+  "horde.cx.title": ui("Counterexample {n}"),
+  "horde.cx.labelUnknown": ui("unknown"),
+  "horde.cx.labOnly": ui("Pulse-shaped noise is Horde-only. The Lab offers the four grid possessions."),
+  "horde.budgetGroup": ui("Attack budget"),
+  "horde.idle": ui("Pick a budget, then unleash the Horde."),
+  "horde.running": ui("The Horde is attacking every alarm."),
+  "horde.stopping": ui("Stopping: waiting for the last reported counts."),
+  "horde.noValue": ui("—"),
+  "horde.silencedRule": ui("Must stay at 0"),
+  "horde.progressLabel": ui("Horde progress"),
+  "horde.progressValue": ui("{attacks} of {budget} attacks"),
+  "horde.swarm.target": ui("Every alarm in the ward"),
+  "horde.swarm.label": ui("Ghosts flung at the ward monitor, one ghost for about {n} attacks"),
+  "horde.swarm.legend": ui("1 ghost ≈ {n} attacks"),
+  "horde.unavailable": ui("The Horde runner is not available in this build."),
 
   // ── Errors ────────────────────────────────────────────────────────────
   "error.title": ui("Something went wrong"),
@@ -338,7 +357,12 @@ const DEFS = {
   "guided.provenance.source": ui("Real ICU recording, PhysioNet/Computing in Cardiology Challenge 2015"),
   "guided.provenance.sensors": ui("Sensors"),
   "guided.provenance.pending": ui("Loading recording\u2026"),
-  "guided.unavailable.arrest": ui("No verified cardiac-arrest recording is available."),
+  // Recording_Picker (Amendment A2.2, A2.3). Options show the record id and its sensors, never label or split.
+  "guided.picker.label": ui("Choose a recording"),
+  "guided.picker.option": ui("{id} \u00b7 {sensors}"),
+  "guided.picker.group": ui("{plain} ({channels})"),
+  "guided.picker.loading": ui("Loading the list of recordings\u2026"),
+  "guided.picker.random": ui("Random recording"),
   "guided.error.manifest": ui("Could not load the list of recordings: {reason}. Expert Mode still works."),
   "guided.error.record": ui("Could not load a recording: {reason}. Expert Mode still works."),
   "guided.error.engine": ui("Banshee could not analyse this recording: {reason}. No verdict is shown."),
@@ -389,6 +413,9 @@ const DEFS = {
   ),
   "guided.rule.no-evidence.def": ui("Every sensor was flat, frozen or too noisy, so nothing could prove a heartbeat."),
   "guided.verdict.title": ui("Banshee's verdict"),
+  // Live proof of analysis (Req A5): {ms} and {samples} come from runtime measurement and record data only.
+  "guided.timing.line": ui("Analysed in your browser in {ms} ms \u00b7 {samples} samples"),
+  "guided.timing.lessThanOne": ui("<1"),
 
   // ── Summary Annotations, keyed by Sensor_Status and failedCheck (Req 7.2) ─
   "guided.annotation.trusted": ui("Steady pulse, {bpm} beats a minute, up to the alarm"),
@@ -450,8 +477,6 @@ const DEFS = {
   // ── Story controls (Req 3.9, 3.10, 14, 15, 19) ────────────────────────
   "guided.skip": ui("Skip to verdict"),
   "guided.replay": ui("Check again"),
-  "guided.arrest.watch": ui("Now watch a real cardiac arrest"),
-  "guided.arrest.back": ui("Back to the first recording"),
   "guided.expertMode": ui("Expert Mode"),
   "guided.expertMode.close": ui("Back to the simple view"),
   "guided.mute": ui("Mute"),

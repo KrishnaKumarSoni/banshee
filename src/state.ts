@@ -39,7 +39,12 @@ export interface GuidedState {
   step: GuidedStep;
   /** Index into the Story_Timeline phases of the current step; drives reveals. */
   phase: number;
-  storyCase: "default" | "arrest";
+  /**
+   * Selected_Record id (Amendment A2). null until the runtime-verified
+   * Default_Case resolves; `guided/case` then fills it, so the default is
+   * afterwards an ordinary selection with nothing marking it special.
+   */
+  caseId: string | null;
   /** null = clean. Built from GRID_CONDITION by the Challenge_Step. */
   fault: PossessionConfig | null;
   expertReveal: boolean;
@@ -51,7 +56,7 @@ export interface GuidedState {
 export const initialGuided: GuidedState = {
   step: "problem",
   phase: 0,
-  storyCase: "default",
+  caseId: null,
   fault: null,
   expertReveal: false,
   caseStatus: "verifying",
@@ -62,7 +67,8 @@ export const initialGuided: GuidedState = {
 export const isPostVerdict = (step: GuidedStep): boolean => step === "verdict" || step === "reasoning";
 
 export type GuidedAction =
-  | { type: "guided/case"; status: GuidedCaseStatus; message?: string | null }
+  /** Case load settled. `recordId` fills `caseId` only while it is still null (the initial default). */
+  | { type: "guided/case"; status: GuidedCaseStatus; message?: string | null; recordId?: string | null }
   /** Next linear step. From the Problem_Step only when the case is ready. */
   | { type: "guided/advance" }
   | { type: "guided/phase"; phase: number }
@@ -72,7 +78,8 @@ export type GuidedAction =
   | { type: "guided/applyFault"; fault: PossessionConfig }
   | { type: "guided/resetFault" }
   | { type: "guided/toggleExpertReveal" }
-  | { type: "guided/switchCase"; storyCase: GuidedState["storyCase"] };
+  /** Choose a recording (Amendment A2.2, A2.3): back to the landing for that record, clean, reveal closed. */
+  | { type: "guided/selectRecord"; id: string };
 
 export function isGuidedAction(a: { type: string }): a is GuidedAction {
   return a.type.startsWith("guided/");
@@ -81,7 +88,7 @@ export function isGuidedAction(a: { type: string }): a is GuidedAction {
 export function guidedReducer(s: GuidedState, a: GuidedAction): GuidedState {
   switch (a.type) {
     case "guided/case":
-      return { ...s, caseStatus: a.status, caseMessage: a.message ?? null };
+      return { ...s, caseStatus: a.status, caseMessage: a.message ?? null, caseId: s.caseId ?? a.recordId ?? null };
     case "guided/advance": {
       if (s.step === "problem" && s.caseStatus !== "ready") return s;
       const next = GUIDED_STEPS[GUIDED_STEPS.indexOf(s.step) + 1];
@@ -99,8 +106,18 @@ export function guidedReducer(s: GuidedState, a: GuidedAction): GuidedState {
       return s.fault === null ? s : { ...s, fault: null };
     case "guided/toggleExpertReveal":
       return isPostVerdict(s.step) ? { ...s, expertReveal: !s.expertReveal } : s;
-    case "guided/switchCase":
-      return { ...s, storyCase: a.storyCase, step: "replay", phase: 0, fault: null, expertReveal: false };
+    case "guided/selectRecord":
+      return {
+        ...s,
+        caseId: a.id,
+        step: "problem",
+        phase: 0,
+        fault: null,
+        expertReveal: false,
+        // Re-selecting the loaded record keeps it ready: no new load will settle it.
+        caseStatus: a.id === s.caseId ? s.caseStatus : "verifying",
+        caseMessage: a.id === s.caseId ? s.caseMessage : null,
+      };
   }
 }
 

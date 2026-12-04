@@ -3,7 +3,7 @@
 // runtime Problem_Statistic, the provenance of the Selected_Record, and exactly
 // one primary control, "Check this alarm".
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { ProcessedRecord } from "../../engine/index";
 import type { GuidedCaseStatus } from "../../state";
 import { t } from "../../strings";
@@ -20,6 +20,8 @@ export interface ProblemStepProps {
   record: Pick<ProcessedRecord, "recordId" | "channels"> | null;
   /** Must call audio unlock() synchronously, inside the click gesture (Req 1.3, A4.2). */
   onPlay: () => void;
+  /** "Choose a recording" and "Random recording", at the end of the provenance row (A2.2, A2.3). */
+  picker?: ReactNode;
 }
 
 // Decorative trace: a few heartbeats, then the line goes flat. Static geometry.
@@ -38,13 +40,15 @@ const TRACE = (() => {
 
 const STATUS_ID = "problem-status";
 
-export function ProblemStep({ statistic, caseStatus, caseMessage, record, onPlay }: ProblemStepProps) {
+export function ProblemStep({ statistic, caseStatus, caseMessage, record, onPlay, picker }: ProblemStepProps) {
   const playRef = useRef<HTMLButtonElement>(null);
   const ready = caseStatus === "ready";
 
-  // The step needs an action: move focus to Play once it is usable (Req 16.2).
+  // The step needs an action: move focus to Play once it is usable (Req 16.2),
+  // unless the viewer is already using a control (e.g. the Recording_Picker).
   useEffect(() => {
-    if (ready) playRef.current?.focus();
+    const active = document.activeElement;
+    if (ready && (active === null || active === document.body)) playRef.current?.focus();
   }, [ready]);
 
   const status =
@@ -75,7 +79,7 @@ export function ProblemStep({ statistic, caseStatus, caseMessage, record, onPlay
         {statistic?.text ?? "\u00a0"}
       </p>
 
-      <Provenance record={record} pending={caseStatus === "verifying"} />
+      <Provenance record={record} pending={caseStatus === "verifying"} picker={picker ?? null} />
 
       <div className="problem-actions">
         <button
@@ -112,31 +116,45 @@ export function ProblemStep({ statistic, caseStatus, caseMessage, record, onPlay
  * included (A2.5). Reads only `recordId` and `channels`: never label or split.
  * The row leaves room at its end for the "Choose a recording" control (task 7.1).
  */
-function Provenance({ record, pending }: { record: ProblemStepProps["record"]; pending: boolean }) {
-  if (record === null) {
-    return pending ? (
-      <div className="provenance" data-pending="true" aria-hidden="true">
-        <p className="provenance-pending">{t("guided.provenance.pending")}</p>
-      </div>
-    ) : null;
-  }
+function Provenance({
+  record,
+  pending,
+  picker,
+}: {
+  record: ProblemStepProps["record"];
+  pending: boolean;
+  picker: ReactNode;
+}) {
+  if (record === null && !pending && picker === null) return null;
+  // One element in every state, so the picker keeps focus while a newly chosen record loads.
   return (
-    <section className="provenance" aria-labelledby="provenance-title">
-      <div className="provenance-body">
-        <h2 id="provenance-title" className="provenance-title">
-          {t("guided.provenance.title")}
-        </h2>
-        <p className="provenance-record">{t("guided.provenance.record", { id: record.recordId })}</p>
-        <ul className="provenance-chips" aria-label={t("guided.provenance.sensors")}>
-          {record.channels.map((c) => (
-            <li key={c.name} className="provenance-chip" data-role={c.role}>
-              <span className="provenance-chip-swatch" aria-hidden="true" />
-              {sensorName(c, record.channels).plain}
-            </li>
-          ))}
-        </ul>
-        <p className="provenance-source">{t("guided.provenance.source")}</p>
-      </div>
+    <section
+      className="provenance"
+      data-pending={record === null ? "true" : undefined}
+      aria-labelledby={record === null ? undefined : "provenance-title"}
+    >
+      {record === null ? (
+        <p className="provenance-pending" aria-hidden="true">
+          {pending ? t("guided.provenance.pending") : "\u00a0"}
+        </p>
+      ) : (
+        <div className="provenance-body">
+          <h2 id="provenance-title" className="provenance-title">
+            {t("guided.provenance.title")}
+          </h2>
+          <p className="provenance-record">{t("guided.provenance.record", { id: record.recordId })}</p>
+          <ul className="provenance-chips" aria-label={t("guided.provenance.sensors")}>
+            {record.channels.map((c) => (
+              <li key={c.name} className="provenance-chip" data-role={c.role}>
+                <span className="provenance-chip-swatch" aria-hidden="true" />
+                {sensorName(c, record.channels).plain}
+              </li>
+            ))}
+          </ul>
+          <p className="provenance-source">{t("guided.provenance.source")}</p>
+        </div>
+      )}
+      {picker}
     </section>
   );
 }

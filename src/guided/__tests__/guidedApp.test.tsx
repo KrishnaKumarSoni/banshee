@@ -54,7 +54,8 @@ function fakeCases(outcome: Promise<CaseOutcome>): CaseStore {
   return {
     manifest: () => Promise.resolve(manifest),
     defaultCase: () => outcome,
-    arrestCase: () => Promise.resolve({ status: "unavailable", manifest }),
+    recordCase: () => outcome,
+    firstAsystoleCase: () => Promise.resolve({ status: "unavailable", manifest }),
   };
 }
 
@@ -112,8 +113,11 @@ describe("Problem_Step (Req 1.1, 1.2, 1.6)", () => {
     expect(host.querySelector(".footer")?.textContent).toContain(t("disclaimer.short"));
     const expert = button(t("guided.expertMode"))!;
     expect(expert.getAttribute("aria-expanded")).toBe("false");
-    // Exactly one primary control on the Problem_Step.
-    expect(host.querySelectorAll(".problem button")).toHaveLength(1);
+    // Exactly one primary control on the Problem_Step. The only other button is the
+    // Recording_Picker's secondary "Random recording" (Amendment A2.3).
+    expect(host.querySelectorAll(".problem .btn-play")).toHaveLength(1);
+    const others = [...host.querySelectorAll(".problem button:not(.btn-play)")].map((b) => b.textContent?.trim());
+    expect(others).toEqual([t("guided.picker.random")]);
     expect(text).toContain(t("mute.on"));
   });
 

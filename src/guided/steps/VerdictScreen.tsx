@@ -11,14 +11,16 @@
 // then the story advances to the Reasoning_Step.
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { MonitorCanvas } from "../../components/MonitorCanvas";
+import { MonitorCanvas, type PossessedSegment } from "../../components/MonitorCanvas";
 import { ONSET_SEC, type ProcessedRecord, type Verdict, type Explanation } from "../../engine/index";
 import { t } from "../../strings";
 import { Annotations } from "../Annotations";
 import type { Annotation } from "../annotationModel";
 import { STORY_TIMELINE } from "../storyTimeline";
 import { ExpertRevealButton, ExpertRevealPanel } from "./ExpertReveal";
+import type { LiveTiming } from "../liveTiming";
 import { ReasoningStep } from "./ReasoningStep";
+import { TimingLine } from "./TimingLine";
 import { VerdictStep } from "./VerdictStep";
 
 export interface VerdictScreenProps {
@@ -39,6 +41,14 @@ export interface VerdictScreenProps {
   onAdvance: () => void;
   /** Challenge_Step controls (task 7). */
   challenge?: ReactNode;
+  /** Live proof of analysis (Req A5); null when no measurement exists. */
+  timing?: LiveTiming | null;
+  /** Faulted channel and fault start: MonitorCanvas strokes it violet to Onset (Req 10.6). */
+  possessed?: PossessedSegment | null;
+  /** The Recording_Picker, so another recording can be chosen from here (A2.2). */
+  picker?: ReactNode;
+  /** The clean Verdict, for the Expert_Reveal agreement while a fault is shown (Req 12.4). Defaults to `verdict`. */
+  cleanVerdict?: Verdict;
 }
 
 export function VerdictScreen({
@@ -55,6 +65,10 @@ export function VerdictScreen({
   onReplay,
   onAdvance,
   challenge,
+  timing = null,
+  possessed = null,
+  picker = null,
+  cleanVerdict,
 }: VerdictScreenProps) {
   const advance = useRef(onAdvance);
   advance.current = onAdvance;
@@ -71,6 +85,7 @@ export function VerdictScreen({
     <div className="verdict-screen" data-step={step} data-verdict={verdict}>
       <div className="verdict-screen-verdict">
         <VerdictStep verdict={verdict} explanation={explanation} focusOnMount={arrived.current} />
+        {timing ? <TimingLine timing={timing} /> : null}
       </div>
       <div className="verdict-screen-aside">
         <div className="verdict-actions">
@@ -83,11 +98,21 @@ export function VerdictScreen({
           </button>
           <ExpertRevealButton open={expertOpen} onToggle={onToggleExpert} />
         </div>
-        {expertOpen && expertLabel !== null ? <ExpertRevealPanel label={expertLabel} cleanVerdict={verdict} /> : null}
+        {expertOpen && expertLabel !== null ? (
+          <ExpertRevealPanel label={expertLabel} cleanVerdict={cleanVerdict ?? verdict} />
+        ) : null}
+        {picker}
       </div>
       <figure className="verdict-screen-monitor">
         <div className="stage-monitor">
-          <MonitorCanvas record={record} beats={beats} playing={false} speed={1} cursorOverride={ONSET_SEC} />
+          <MonitorCanvas
+            record={record}
+            beats={beats}
+            playing={false}
+            speed={1}
+            cursorOverride={ONSET_SEC}
+            possessed={possessed}
+          />
           <Annotations channels={record.channels} annotations={annotations} activeChannel={null} />
         </div>
         <figcaption className="guided-sr-only">{altText}</figcaption>

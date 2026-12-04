@@ -37,7 +37,7 @@ export interface ChannelEvidence {
   readonly beats: readonly number[];
 }
 
-export type AnnotationKind = "summary" | "signalLost" | "longGap" | "onset" | "proof";
+export type AnnotationKind = "summary" | "signalLost" | "longGap" | "onset" | "proof" | "faulted";
 
 /** Non-colour carrier of each Annotation (Req 7.9). */
 export type AnnotationShape = "label" | "marker" | "span" | "line" | "ticks";
@@ -211,6 +211,23 @@ export function proofHighlight(ev: ChannelEvidence): Annotation {
 }
 
 // ── Annotations per Story_Step ───────────────────────────────────────────
+
+/**
+ * "Faulted: <Guided_Fault name>" on the faulted channel's row (Req 10.6): text
+ * beside the violet trace, so the fault never rests on colour alone.
+ */
+export function faultedLabel(channel: string, faultName: string): Annotation {
+  return {
+    kind: "faulted",
+    channel,
+    text: t("guided.challenge.faulted", { fault: faultName }),
+    shape: "label",
+    startSec: null,
+    endSec: null,
+    ticks: [],
+    value: null,
+  };
+}
 
 export type AnnotationStage =
   | { readonly step: "replay" }

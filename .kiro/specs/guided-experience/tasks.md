@@ -87,27 +87,27 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - `src/guided/__tests__/stagingWords.property.test.ts`, fast-check ≥100 runs: every UI_String in `src/strings.ts` (every tag) and the rendered DOM text, accessible names and titles of the default view contain no Staging_Words (case-insensitive whole words) and no "step N of M"
     - **Validates: Requirements A1.1, A1.3, A1.4**
 
-- [ ] 6. Verdict, reasoning, terms and Expert_Reveal
+- [x] 6. Verdict, reasoning, terms and Expert_Reveal
   - [x] 6.1 Build `VerdictStep`, `ReasoningStep`, `TermChip.tsx`, `Toggletip.tsx`, `ExpertReveal`
     - Verdict_Headline as largest text, Reason_Line, Display_Label secondary, icon plus colour, wail only on RETAIN; reasoning rows in Explanation order with alibi row marked; toggletips by click/tap/Enter/Space, Escape and outside click close and return focus, `aria-describedby`, kept in viewport; "What did the experts say?" as a separate panel; "Replay" control (superseded copy: see 6.4)
     - _Requirements: 3.6, 3.10, 4.1-4.9, 5.2, 5.6, 5.7, 6.1-6.6, 8.1-8.4, 12.1-12.5, 16.3_
-  - [~] 6.2 Write property test: expert label never visible before the verdict
+  - [x] 6.2 Write property test: expert label never visible before the verdict
     - **Property 5 (P-G5): Expert label is invisible before the verdict**
     - Render every pre-verdict state for generated cases and labels; scan text, accessible names, titles and toggletip content
     - **Validates: Requirements 12.1, 12.6**
   - [ ]* 6.3 Write unit tests for Term_Definition toggletips
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 6.4 Add "Check again" and live timing
+  - [x] 6.4 Add "Check again" and live timing
     - Restart control labelled "Check again" (replaces "Replay"); restarts the check for the Selected_Record and stops sound
     - `src/guided/liveTiming.ts`: `timedAnalyse(key, run)` measures `performance.now()` around the first un-memoised `analyse`/`analysePossessed` call per key (`recordId` + fault config or `clean`); repeat calls return the first measurement
     - Verdict view shows "Analysed in your browser in N ms · S samples"; S is the sum of channel `samples.length` (faulted record when a fault is applied); no constant or stored value
     - _Requirements: A4.4, A5.1, A5.2, A5.3_
-  - [ ] 6.5 Write unit test for live timing
+  - [x] 6.5 Write unit test for live timing
     - Stubbed `performance.now()` and two records of different length: N equals the stubbed elapsed time of the first call, repeat calls keep it, S differs per record and equals the summed sample count
     - _Requirements: A5.3_
 
 - [ ] 7. Challenge_Step, recording picker and any-record flow
-  - [ ] 7.1 Build `ChallengeStep` and `RecordPicker`
+  - [-] 7.1 Build `ChallengeStep` and `RecordPicker`
     - `ChallengeStep`: "Try to fool Banshee" with the four Guided_Faults and technical labels, Fault_Target preselected by `faultTarget`, channel picker by Plain_Term, `PossessionConfig` from `GRID_CONDITION` through `analysePossessed`, result within 1.0 s, violet trace with "Faulted: <name>" text, "Reset", wail on RETAIN, lay safety sentence within 1.0 s of the verdict
     - No `RealArrestControl` and no "Now watch a real cardiac arrest" control (Req 14 withdrawn); `verifyArrest` stays as a pure tested function with no UI caller
     - `src/guided/RecordPicker.tsx`: native `<select>` labelled "Choose a recording", every manifest record in manifest order with its id and one chip per sensor by Plain_Term; never reads or shows label or split; "Random recording" picks `manifest[seed % n]` with a seed hashed from the click (`event.timeStamp` mixed with `performance.now()`)

@@ -1,9 +1,9 @@
-// Hotkeys 1-4 open Expert_Mode at the matching demo scene (guided-experience
+// Hotkeys 1-4 open Expert_Mode at the matching haunted-ward view (guided-experience
 // Req 15.6, haunted-ward Req 12.2-12.5, 12.7). Pure: no DOM, no React.
-// Scene records come from the runtime Case_Verifier, never from a stored id:
-//   1: Ward on the Default_Case (alibi confirmed), replay starts
-//   2: Ward on the Real_Arrest_Case (every witness silent), replay starts
-//   3: Possession Lab on the Real_Arrest_Case, noise on the grid target; 3 again: ghost pulse
+// Records come from runtime selection, never from a stored id:
+//   1: Ward on the runtime-verified Default_Case, replay starts
+//   2: Ward on the first manifest record labelled asystole, replay starts
+//   3: Possession Lab on that same record, noise on the grid target; 3 again: ghost pulse
 //   4: Verification Grid; 4 again: Unleash the Horde
 
 import { gridTargetChannel, type ProcessedRecord } from "../engine/index";
@@ -30,9 +30,12 @@ export function sceneKeyFor(event: KeyLike): Scene | null {
   }
 }
 
-/** Whether the scene needs a verified record before it can open. */
-export const sceneNeeds = (scene: Scene): "default" | "arrest" | null =>
-  scene === 1 ? "default" : scene === 2 || scene === 3 ? "arrest" : null;
+/**
+ * Which record the scene opens on: the verified default, or the first manifest
+ * record whose label is asystole (design Amendment A, resolved: no `verifyArrest`).
+ */
+export const sceneNeeds = (scene: Scene): "default" | "firstAsystole" | null =>
+  scene === 1 ? "default" : scene === 2 || scene === 3 ? "firstAsystole" : null;
 
 /**
  * The actions that open `scene`. `record` is the verified case named by

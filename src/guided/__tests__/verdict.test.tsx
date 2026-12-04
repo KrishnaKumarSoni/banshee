@@ -82,16 +82,20 @@ afterEach(() => {
   host.remove();
 });
 
-const atVerdict = (storyCase: GuidedState["storyCase"]): GuidedState => ({
+/** At the verdict for `caseId` (null: the initial, runtime-verified selection). */
+const atVerdict = (caseId: string | null): GuidedState => ({
   ...initialGuided,
   step: "verdict",
-  storyCase,
+  caseId,
   caseStatus: "ready",
 });
 
-// Verify both cases once with the real engine, so each test mounts from the settled cache.
+// Load both recordings once with the real engine, so each test mounts from the settled cache.
+let asystoleId = "";
 beforeAll(async () => {
-  await Promise.all([cases.defaultCase(), cases.arrestCase()]);
+  const [, first] = await Promise.all([cases.defaultCase(), cases.firstAsystoleCase()]);
+  if (first.status !== "ready") throw new Error("no asystole recording");
+  asystoleId = first.verified.record.recordId;
 }, 60_000);
 
 /** Real-time wait inside act. Real timers throughout: React's async act itself waits on setTimeout. */
@@ -113,7 +117,7 @@ const buttonNamed = (name: string) =>
 describe("Verdict_Step and Reasoning_Step on the Default_Case (SUPPRESS)", () => {
   it("shows the headline, reason and Display_Label, focuses the headline, plays no wail, then lists every sensor", async () => {
     const log: string[] = [];
-    await mount(atVerdict("default"), log);
+    await mount(atVerdict(null), log);
     const d = await cases.defaultCase();
     if (d.status !== "ready" || !d.verified.analysis.ok) throw new Error("default case not ready");
     const { verdict, explanation } = d.verified.analysis;
@@ -148,7 +152,7 @@ describe("Verdict_Step and Reasoning_Step on the Default_Case (SUPPRESS)", () =>
   });
 
   it("reveals the experts' finding only on request, in a separate panel", async () => {
-    await mount(atVerdict("default"), []);
+    await mount(atVerdict(null), []);
     const finding = t("guided.expert.false");
     expect(host.textContent).not.toContain(finding);
     const btn = buttonNamed(t("guided.expert.button"))!;
@@ -164,7 +168,7 @@ describe("Verdict_Step and Reasoning_Step on the Default_Case (SUPPRESS)", () =>
 
   it("Check again stops sound and restarts the same case from the replay", async () => {
     const log: string[] = [];
-    await mount(atVerdict("default"), log);
+    await mount(atVerdict(null), log);
     expect(t("guided.replay")).toBe("Check again");
     act(() => buttonNamed(t("guided.replay"))!.click());
     expect(log).toContain("stopAll");
@@ -172,10 +176,10 @@ describe("Verdict_Step and Reasoning_Step on the Default_Case (SUPPRESS)", () =>
   });
 });
 
-describe("Verdict_Step on the Real_Arrest_Case (RETAIN)", () => {
+describe("Verdict_Step on a chosen asystole recording (RETAIN)", () => {
   it("reads 'Alarm stays on' and plays the wail once", async () => {
     const log: string[] = [];
-    await mount(atVerdict("arrest"), log);
+    await mount(atVerdict(asystoleId), log);
     expect(host.querySelector("h1.verdict-headline")?.textContent).toBe("Alarm stays on");
     expect(host.querySelector(".verdict-label")?.textContent).toContain(DISPLAY_LABELS.RETAIN);
     expect(log.filter((l) => l === "wail")).toHaveLength(1);
@@ -184,7 +188,7 @@ describe("Verdict_Step on the Real_Arrest_Case (RETAIN)", () => {
 
 describe("Toggletip (Req 6.1-6.4)", () => {
   it("opens on activation, describes its button, closes on Escape or outside press and returns focus", async () => {
-    await mount(atVerdict("default"), []);
+    await mount(atVerdict(null), []);
     const btn = host.querySelector<HTMLButtonElement>(".verdict-label .toggletip-btn")!;
     expect(btn.getAttribute("aria-label")).toContain(DISPLAY_LABELS.SUPPRESS);
     expect(btn.getAttribute("aria-describedby")).toBeNull();

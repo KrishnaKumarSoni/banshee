@@ -17,7 +17,8 @@ import { loadManifest, loadRecord } from "../../../scripts/lib/loadRecords";
 import type { ShellAudio } from "../../App";
 import { App } from "../../App";
 import { analyse } from "../../data/analysis";
-import { DISPLAY_LABELS } from "../../engine/index";
+import { DISPLAY_LABELS, GRID_CONDITION } from "../../engine/index";
+import type { PossessionConfig } from "../../data/possessionTypes";
 import { initialState, type AppState, type GuidedState } from "../../state";
 import { STRINGS, t, type StringKey } from "../../strings";
 import { sessionCases } from "../caseStore";
@@ -187,12 +188,27 @@ const flush = () =>
     await new Promise((r) => setTimeout(r, 0));
   });
 
-/** Every story state the default view can reach, for the default and the arrest case. */
-function reachableStates(): { name: string; guided: GuidedState }[] {
+/** A Guided_Fault as the Challenge_Step builds it (GRID_CONDITION), on a channel both recordings have. */
+const FAULT: PossessionConfig = {
+  channel: "PLETH",
+  family: "ghostPulse",
+  startSec: GRID_CONDITION.startSec,
+  strength: GRID_CONDITION.strength,
+  seed: GRID_CONDITION.seed,
+  ghost: { ...GRID_CONDITION.ghost },
+};
+
+/**
+ * Every state the default view can reach, for the initial (verified default)
+ * selection and for a chosen asystole recording. A fault is applied on the
+ * verdict screens too, so the Challenge_Step result is scanned.
+ */
+function reachableStates(asystoleId: string): { name: string; guided: GuidedState }[] {
   const out: { name: string; guided: GuidedState }[] = [];
   const g = initialState.guided;
-  for (const storyCase of ["default", "arrest"] as const) {
-    const base: GuidedState = { ...g, storyCase, caseStatus: "ready" };
+  for (const caseId of [null, asystoleId]) {
+    const storyCase = caseId ?? "default";
+    const base: GuidedState = { ...g, caseId, caseStatus: "ready" };
     out.push({ name: `${storyCase}/replay sweep`, guided: { ...base, step: "replay", phase: 0 } });
     out.push({ name: `${storyCase}/replay alarm`, guided: { ...base, step: "replay", phase: 1 } });
     for (let p = 0; p < 4; p++) out.push({ name: `${storyCase}/investigation ${p}`, guided: { ...base, step: "investigation", phase: p } });
@@ -201,6 +217,7 @@ function reachableStates(): { name: string; guided: GuidedState }[] {
         out.push({ name: `${storyCase}/${step}${expertReveal ? " + experts" : ""}`, guided: { ...base, step, phase: 2, expertReveal } });
       }
     }
+    out.push({ name: `${storyCase}/reasoning + fault`, guided: { ...base, step: "reasoning", phase: 2, fault: FAULT } });
   }
   return out;
 }
@@ -290,11 +307,12 @@ describe("Property 9: No staging words in user-visible text", () => {
     expect(await scanWithToggletips("landing")).toEqual([]);
   }, 60_000);
 
-  it("every later screen for the real default and arrest recordings renders no staging words", async () => {
-    const arrest = await sessionCases.arrestCase();
+  it("every later screen for the default and an asystole recording renders no staging words", async () => {
+    const arrest = await sessionCases.firstAsystoleCase();
     expect(arrest.status).toBe("ready");
+    const arrestId = arrest.status === "ready" ? arrest.verified.record.recordId : "";
     const findings: Finding[] = [];
-    for (const { name, guided } of reachableStates()) {
+    for (const { name, guided } of reachableStates(arrestId)) {
       const state: AppState = { ...initialState, guided };
       act(() => root.render(<App key={name} audio={silentAudio()} initial={state} />));
       // Wait for the real engine-driven screen, not the loading placeholder.

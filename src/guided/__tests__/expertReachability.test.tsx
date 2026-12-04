@@ -129,14 +129,14 @@ const fault: PossessionConfig = {
 };
 
 /** A post-verdict story state with a Guided_Fault applied, for the return-to-story checks. */
-function postVerdictState(storyCase: "default" | "arrest"): AppState {
+function postVerdictState(caseId: string | null): AppState {
   return {
     ...initialState,
     guided: {
       ...initialState.guided,
       step: "reasoning",
       phase: 2,
-      storyCase,
+      caseId,
       fault,
       expertReveal: true,
       caseStatus: "ready",
@@ -249,7 +249,7 @@ describe("Expert_Mode reachability walk (Req 15.2, 15.3, 15.8)", () => {
 describe("Closing Expert_Mode restores the story (Req 15.4, 15.5)", () => {
   it("opens the Ward on the current Story_Case and returns to the same step and case", async () => {
     const log: string[] = [];
-    act(() => root.render(<App audio={silentAudio(log)} initial={postVerdictState("default")} />));
+    act(() => root.render(<App audio={silentAudio(log)} initial={postVerdictState(null)} />));
     expect(storyStep()).toBe("reasoning");
 
     // After the verdict, Expert_Mode opens the Ward on the verified Story_Case.
@@ -283,14 +283,14 @@ describe("Closing Expert_Mode restores the story (Req 15.4, 15.5)", () => {
     );
   }, WALK_TIMEOUT_MS);
 
-  it("keeps the arrest Story_Case across Expert_Mode", async () => {
-    // The Real_Arrest_Case the engine verifies this session (same session cache the App uses).
-    const arrest = await sessionCases.arrestCase();
+  it("keeps a chosen asystole recording across Expert_Mode", async () => {
+    // The first manifest record labelled asystole (same session cache the App uses).
+    const arrest = await sessionCases.firstAsystoleCase();
     expect(arrest.status).toBe("ready");
     const arrestId = arrest.status === "ready" ? arrest.verified.record.recordId : "";
     expect(arrestId).not.toBe(PREFERRED_DEFAULT_ID);
 
-    act(() => root.render(<App audio={silentAudio()} initial={postVerdictState("arrest")} />));
+    act(() => root.render(<App audio={silentAudio()} initial={postVerdictState(arrestId)} />));
     await flushStory();
     click(expertControl(), "Expert_Mode_Control");
     await waitFor(() => host.querySelector(".ward-bed-id")?.textContent === arrestId, "Ward shows the arrest case");
@@ -304,7 +304,7 @@ describe("Closing Expert_Mode restores the story (Req 15.4, 15.5)", () => {
 
   it("restores the exact story state (step, phase, case, fault, reveal) after any Expert_Mode walk", () => {
     // The same action sequence the App dispatches during the DOM walk above.
-    const start = postVerdictState("arrest");
+    const start = postVerdictState("a142s");
     const walk: AppAction[] = [
       { type: "openExpert", view: "ward", recordId: "a142s", autoplay: false },
       { type: "replay/speed", speed: 6 },
