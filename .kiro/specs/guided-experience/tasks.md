@@ -106,8 +106,8 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - Stubbed `performance.now()` and two records of different length: N equals the stubbed elapsed time of the first call, repeat calls keep it, S differs per record and equals the summed sample count
     - _Requirements: A5.3_
 
-- [ ] 7. Challenge_Step, recording picker and any-record flow
-  - [-] 7.1 Build `ChallengeStep` and `RecordPicker`
+- [x] 7. Challenge_Step, recording picker and any-record flow
+  - [x] 7.1 Build `ChallengeStep` and `RecordPicker`
     - `ChallengeStep`: "Try to fool Banshee" with the four Guided_Faults and technical labels, Fault_Target preselected by `faultTarget`, channel picker by Plain_Term, `PossessionConfig` from `GRID_CONDITION` through `analysePossessed`, result within 1.0 s, violet trace with "Faulted: <name>" text, "Reset", wail on RETAIN, lay safety sentence within 1.0 s of the verdict
     - No `RealArrestControl` and no "Now watch a real cardiac arrest" control (Req 14 withdrawn); `verifyArrest` stays as a pure tested function with no UI caller
     - `src/guided/RecordPicker.tsx`: native `<select>` labelled "Choose a recording", every manifest record in manifest order with its id and one chip per sensor by Plain_Term; never reads or shows label or split; "Random recording" picks `manifest[seed % n]` with a seed hashed from the click (`event.timeStamp` mixed with `performance.now()`)
@@ -118,13 +118,13 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
   - [ ]* 7.2 Write unit tests for faults, record selection and hotkey 2
     - Clean record unchanged after a fault; Reset restores clean verdict; `guided/selectRecord` resets state; picker shows no label or split; hotkey `2` picks the first label-true record and never calls `verifyArrest`
     - _Requirements: 10.7, 10.8, A2.2, A7.3_
-  - [ ] 7.3 Write property test: templates complete for every manifest record
+  - [x] 7.3 Write property test: templates complete for every manifest record
     - **Property 10: Templates complete for every manifest record** (required)
     - `src/guided/__tests__/templates.property.test.ts`, fast-check ≥100 runs over the manifest's channel combinations (1-4 channels, any ECG/ABP/PLETH mix), all Verdicts and all Decision_Rule ids, generated Channel_Report fields including null heart rate and missing alibi; every filled Reason_Line, summary Annotation, Reasoning_Step sentence, Fault_Explanation and Expert_Reveal has every slot filled and no empty slot, "undefined", "null" or "NaN"
     - **Validates: Requirements A3.1, A3.2, A3.3**
 
 - [ ] 8. Polish: motion, accessibility paths, layout and audio
-  - [~] 8.1 Apply design-quality rules to the guided screens
+  - [-] 8.1 Apply design-quality rules to the guided screens
     - Guided styles via `src/theme.css` tokens: spring transitions and ≤600 ms stagger, `scale(0.96)` press, `:focus-visible` ring, reduced-motion (opacity ≤150 ms, stepping cursor on a fully drawn trace), reduced-transparency opaque panels, more-contrast `--hc-*` tokens without glow, no overlap or scroll at 1920×1080 and 1440×900, no clipping at 1280×720
     - `audio.stopAll()` on step restart, fault apply/reset, Expert_Mode open/close
     - _Requirements: 3.11, 16.1, 16.5, 17.1-17.4, 18.2-18.8, 19.1, 19.2, 19.3_
