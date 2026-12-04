@@ -1,0 +1,18 @@
+# Node
+node_modules/
+dist/
+*.log
+npm-debug.log*
+.vite/
+coverage/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Raw dataset (downloaded by scripts/prepare_data.py)
+data/raw/
+
+# OS
+.DS_Store
