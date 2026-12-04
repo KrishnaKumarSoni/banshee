@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Banshee safety gate",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "out=$(npx vitest --run src/engine --passWithNoTests=false --reporter=dot 2>&1) || { printf '%s\\n' \"$out\" | tail -40 >&2; echo 'SAFETY GATE FAILED: engine tests are red. Fix the code and make the engine more conservative. Never weaken, skip or delete a test.' >&2; exit 1; }; out=$(npm run datacheck --silent 2>&1) || { printf '%s\\n' \"$out\" | tail -40 >&2; echo 'SAFETY GATE FAILED: a true cardiac arrest is suppressed on clean data. Make the engine more conservative. Never weaken a test.' >&2; exit 1; }; echo 'Safety gate passed: engine tests green; 0 of 22 true alarms suppressed.'"
+      },
+      "description": "After every spec task, re-check that the engine tests pass and that none of the 22 real cardiac arrests in the PhysioNet data is silenced. Quiet on success; on failure the agent sees the failing output and must make the engine more conservative, never weaken a test.",
+      "timeout": 300,
+      "enabled": true
+    }
+  ]
+}
