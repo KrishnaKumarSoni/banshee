@@ -1019,10 +1019,31 @@ button {
 
 .ward-centre {
   display: grid;
+  /* Explicit rows: the error banner is conditional, so auto-placement would
+   * otherwise push the monitor into an auto track and stretch the controls. */
   grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "status" "banner" "monitor" "controls";
+  /* One column that may shrink below its content's min width (no overlap into the report at 1280 px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   min-height: 0;
   min-width: 0;
+}
+
+.ward-centre > .ward-status {
+  grid-area: status;
+}
+
+.ward-centre > .ward-banner {
+  grid-area: banner;
+}
+
+.ward-centre > .ward-monitor {
+  grid-area: monitor;
+}
+
+.ward-centre > .ward-controls {
+  grid-area: controls;
 }
 
 /* Status strip: record on the left, alarm message area on the right. */
@@ -1163,8 +1184,10 @@ button {
 
 .ward-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   min-height: 48px;
   padding: var(--space-2) var(--space-3);
   background: #050607;
@@ -1258,7 +1281,7 @@ button {
 .ctl-progress {
   position: relative;
   flex: 1 1 auto;
-  min-width: 60px;
+  min-width: 24px;
   height: 4px;
   margin: 0 var(--space-2);
   overflow: hidden;
@@ -1364,5 +1387,14 @@ button {
   }
   .ctl-group-label {
     display: none;
+  }
+  .ward-controls .ctl {
+    padding: 0 var(--space-2);
+  }
+  .ctl-primary {
+    min-width: 0;
+  }
+  .ctl-group {
+    margin-left: 0;
   }
 }
