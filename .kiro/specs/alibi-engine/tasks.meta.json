@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3.4 Write property test for codec numeric precision": {
+      "status": "passed",
+      "lastRunTimestamp": 1796363908907
+    }
+  },
   "executionHistory": {
     "1.1 Create the Vite + React + TypeScript project with strict mode, npm scripts and README": [
       {
@@ -73,6 +78,56 @@
         "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
         "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
         "timestamp": 1796363756691
+      }
+    ],
+    "3.2 Implement record loaders for Node (`scripts/lib/loadRecords.ts`, reads `public/data/`) and browser (`src/data/loadRecords.ts`, fetch, lazy per record)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363779989
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364003716
+      }
+    ],
+    "3.4 Write property test for codec numeric precision": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363780982
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364003728
+      }
+    ],
+    "4.1 Implement rough `src/engine/beats.ts` (`detectBeats`)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796363781469
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364003848
+      }
+    ],
+    "3. Record codec and loaders": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364003719
+      }
+    ],
+    "4.2 Implement `src/engine/report.ts` (`buildReport`, Longest_Gap, heart rate)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364009958
       }
     ]
   }

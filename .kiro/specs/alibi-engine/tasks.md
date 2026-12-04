@@ -38,28 +38,28 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [ ]* 2.2 Write a smoke test that re-runs the script on cached raw files and checks byte-identical output
     - _Requirements: 2.11_
 
-- [ ] 3. Record codec and loaders
+- [x] 3. Record codec and loaders
   - [x] 3.1 Implement `src/engine/codec.ts` (`decode`, `encode`, `CodecError`)
     - physical = stored × scale + offset, `null` → NaN; error names record and field on missing field or length ≠ 3750
     - _Requirements: 3.1, 3.2, 3.3_
-  - [ ] 3.2 Implement record loaders for Node (`scripts/lib/loadRecords.ts`, reads `public/data/`) and browser (`src/data/loadRecords.ts`, fetch, lazy per record)
+  - [x] 3.2 Implement record loaders for Node (`scripts/lib/loadRecords.ts`, reads `public/data/`) and browser (`src/data/loadRecords.ts`, fetch, lazy per record)
     - Both go through `codec.decode`; Node loader can filter by split
     - _Requirements: 3.6, 16.1_
   - [ ]* 3.3 Write property test for codec structural round-trip
     - **Property 5: Codec structural round-trip**
     - **Validates: Requirements 3.4**
-  - [ ]* 3.4 Write property test for codec numeric precision
+  - [x]* 3.4 Write property test for codec numeric precision
     - **Property 6: Codec numeric precision**
     - **Validates: Requirements 3.5, 2.7**
   - [ ]* 3.5 Write unit tests for codec errors and edge cases (missing field, wrong length, all-null channel)
     - _Requirements: 3.2_
 
 - [ ] 4. Rough engine wired end to end
-  - [ ] 4.1 Implement rough `src/engine/beats.ts` (`detectBeats`)
+  - [x] 4.1 Implement rough `src/engine/beats.ts` (`detectBeats`)
     - ECG: Pan-Tompkins-style QRS; ABP/PLETH: lowpass + slope + adaptive-threshold peaks
     - 0.3 s refractory; only the 3750 pre-onset samples read; flat/all-NaN/empty → `[]`; deterministic
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.7_
-  - [ ] 4.2 Implement `src/engine/report.ts` (`buildReport`, Longest_Gap, heart rate)
+  - [-] 4.2 Implement `src/engine/report.ts` (`buildReport`, Longest_Gap, heart rate)
     - Longest_Gap includes window start → first beat and last beat → Onset; no beats → 16.0 s; HR null with < 2 beats
     - _Requirements: 6.1, 6.2, 6.3_
   - [ ] 4.3 Implement rough `src/engine/trust.ts` (`checkTrust`) with all six checks in order, first failure reported
