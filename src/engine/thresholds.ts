@@ -103,6 +103,34 @@ export const THRESHOLDS = Object.freeze({
     "AMP_MIN_COV does the work. 0.002 would cost no dev false alarm but rejects only 6% more " +
     "Onset-30 s ghosts at AMP_MIN_COV 0.02"),
 
+  TEMPLATE_PRE_SEC: t(0.4, "s", "Superposition template (superpos.ts) starts this long before each beat"),
+  TEMPLATE_POST_SEC: t(0.8, "s", "Superposition template ends this long after each beat"),
+  TEMPLATE_SHIFT_SEC: t(0.08, "s", "Superposition fit may move each beat by up to this much per round"),
+  TEMPLATE_MIN_SEP_SEC: t(0.2, "s", "Superposition fit keeps beat times at least this far apart"),
+  TEMPLATE_ADD_GAIN: t(0.5, "fraction of one template copy's energy",
+    "Superposition fit adds a beat where one copy removes at least this fraction of its own energy"),
+  TEMPLATE_COARSE_PRE_SEC: t(0.1, "s", "Coarse superposition rounds: short template starts this long before each beat"),
+  TEMPLATE_COARSE_POST_SEC: t(0.15, "s", "Coarse superposition rounds: short template ends this long after each beat"),
+  TEMPLATE_COARSE_ROUNDS: t(3, "rounds", "Coarse (short-template) rounds before the full-template rounds"),
+  TEMPLATE_ROUNDS: t(6, "rounds", "Superposition fit alternates template fit and beat-time refinement this many times"),
+  TEMPLATE_SCORE_SKIP_SEC: t(0.8, "s",
+    "Superposition residual is scored from this long after the segment start (tails of earlier beats)"),
+  TEMPLATE_EARLY_EXIT_RESIDUAL: t(0.05, "residual energy / segment energy",
+    "Speed only: the superposition fit stops after its first full-template round when the " +
+    "residual is already above this (20x TEMPLATE_MIN_RESIDUAL); the channel passes. " +
+    "Checked: identical verdicts and explanations on the 122 clean records, ghost tests unchanged"),
+  TEMPLATE_MIN_RESIDUAL: t(0.0025, "residual energy / segment energy",
+    "Check 5 fails when one repeated beat template, summed at the beat times with overlap " +
+    "(superpos.ts), leaves less than this fraction of the segment's energy unexplained: " +
+    "the channel is a copy of one waveform (ghost pulse). Judged on the Evidence_Window " +
+    "and, through check 6, the Reference_Segment. Task 11.3 follow-up (dev, scripts/diag-check5.ts " +
+    "--superpos --quick): trusted covering ghosts (rates 50-200 bpm, jitter 0.05-0.20, starts " +
+    "Onset-30 s and Onset-16 s, every dev channel) reach at most 0.00144 (PLETH), 0.00066 (ABP), " +
+    "0.00003 (ECG); the lowest real dev alibi is 0.00346 (a558s PLETH). 0.0025 sits 1.7x above " +
+    "the worst ghost and 1.4x below the lowest real alibi. Dev cost: 0 false alarms (35 of 70 " +
+    "caught at every value from 0 to 0.004). Hybrid ghosts that start inside the Evidence_Window " +
+    "(real beats, then ghost) are not caught: the real beats carry the residual"),
+
   // Check 6: shape inconsistent with the Reference_Segment
   SHAPE_CORR: t(0.7, "mean correlation",
     "Mean Evidence_Window beat correlation with the reference template below this fails check 6"),

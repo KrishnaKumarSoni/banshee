@@ -7,6 +7,9 @@
 //   npx tsx scripts/diag-check5.ts --proto [rateStep]
 //       negative result kept for the record: an amplitude CoV left after regressing on the
 //       neighbouring RRs does not separate fast jittered ghosts from real pulses either
+//   npx tsx scripts/diag-check5.ts --superpos [--quick] [--jobs J]
+//       task 11.3 follow-up: TEMPLATE_MIN_RESIDUAL trade-off (superposition residual of
+//       real dev alibis and of trusted ghosts, dev false alarms caught, P1/P2 ghosts left)
 //
 // Loads dev records only (loadDevRecords + assertDevOnly); it cannot see test records.
 // Results of the task 11.3 run: scripts/tune-after-11.3.md.
@@ -27,11 +30,15 @@
 // caught (a record is caught when it has an alibi left and no silent witness; the veto
 // does not depend on check 5), and ghosts still trusted, by role, start and jitter.
 
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { detectBeats } from "../src/engine/beats";
 import { applyGridPossession, ghostPulse, gridTargetChannel } from "../src/engine/possess";
 import { evidenceBeats, longestGapSec } from "../src/engine/report";
 import { SPEC } from "../src/engine/thresholds";
-import { beatAmplitudeCov, beatAmplitudes, beatShapeSpread } from "../src/engine/trust";
+import { beatAmplitudeCov, beatAmplitudes, beatShapeSpread, templateResidualRatio } from "../src/engine/trust";
 import type { Channel, ProcessedRecord, Role } from "../src/engine/types";
 import { loadDevRecords } from "./lib/loadRecords";
 import { assertDevOnly, loadDecideWithOverrides } from "./tune";
@@ -81,6 +88,7 @@ interface Ghost extends Features {
 }
 
 async function main(): Promise<void> {
+  if (process.argv.includes("--superpos")) return superpos();
   if (process.argv.includes("--ghost-sweep")) return ghostSweep();
   if (process.argv.includes("--proto")) return proto();
   const quick = process.argv.includes("--quick");
@@ -323,3 +331,116 @@ async function proto(): Promise<void> {
 }
 
 void main();
+
+/** Superposition residual, min over Evidence_Window and Reference_Segment (check 6 re-runs check 5 there). */
+function residualFeature(ch: Channel, beats: readonly number[]): number {
+  const s = [...beats].sort((a, b) => a - b);
+  return Math.min(v(templateResidualRatio(ch.samples, s, EV[0], EV[1])), v(templateResidualRatio(ch.samples, s, REF[0], REF[1])));
+}
+
+/**
+ * --superpos [--quick] [--jobs J]: trade-off for TEMPLATE_MIN_RESIDUAL. Runs with the
+ * floor at 0 (other thresholds as committed). Adding the floor only adds a failure
+ * condition, so a channel trusted at floor 0 stays trusted at floor F exactly when its
+ * residual feature is >= F. Reports real dev alibi residuals, ghost residuals by role
+ * and start, and per candidate floor: dev false alarms caught, P1-relevant ghosts (on
+ * dev true alarms, creating an alibi, no silent witness), P2-relevant ghosts by start.
+ * --jobs J shards the dev records over J child processes (each loads dev records only).
+ */
+type SpAlibi = { recordId: string; name: string; role: Role; res: number };
+type SpGhost = { role: Role; start: number; jitter: number; rate: number; res: number; p1: boolean; p2: boolean; at: string };
+type SpData = { records: number; tried: number; alibis: SpAlibi[]; falseAlarms: Array<{ id: string; vetoed: boolean }>; ghosts: SpGhost[] };
+
+async function superposCollect(quick: boolean, shard: [number, number] | null): Promise<SpData> {
+  let records = loadDevRecords();
+  assertDevOnly(records);
+  if (shard) records = records.filter((_, i) => i % shard[1] === shard[0]);
+  const { decide, checkTrust, cleanup } = await loadDecideWithOverrides({ TEMPLATE_MIN_RESIDUAL: 0 });
+  const alibis: SpAlibi[] = [];
+  const falseAlarms: SpData["falseAlarms"] = [];
+  const cleanReports = new Map<string, ReturnType<typeof decide>["explanation"]["channelReports"]>();
+  for (const rec of records) {
+    const reps = decide(rec).explanation.channelReports;
+    cleanReports.set(rec.recordId, reps);
+    if (!rec.label) falseAlarms.push({ id: rec.recordId, vetoed: reps.some((r) => r.silentWitness) });
+    for (const r of reps) {
+      if (!(r.trusted && r.longestGapSec < SPEC.GAP_LIMIT_SEC)) continue;
+      const ch = rec.channels.find((c) => c.name === r.name)!;
+      alibis.push({ recordId: rec.recordId, name: r.name, role: r.role, res: residualFeature(ch, detectBeats(ch)) });
+    }
+  }
+  const rates = quick ? [50, 90, 120, 150, 180, 200] : Array.from({ length: 18 }, (_, i) => 30 + 10 * i);
+  const jitters = quick ? [0.05, 0.1, 0.15, 0.2] : [0, 0.05, 0.1, 0.15, 0.2];
+  const starts = [0, 14, 22];
+  const seeds = quick ? [5] : [5, 2015];
+  const ghosts: SpGhost[] = [];
+  let tried = 0;
+  for (const rec of records) {
+    const clean = cleanReports.get(rec.recordId)!;
+    for (const [idx, ch0] of rec.channels.entries()) {
+      for (const rate of rates) for (const jitter of jitters) for (const start of starts) for (const seed of seeds) {
+        tried++;
+        const p = ghostPulse(rec, ch0.name, start, 1, seed, { rateBpm: rate, jitter });
+        const ch = p.channels[idx]!;
+        const beats = detectBeats(ch);
+        const tr = checkTrust(ch, beats);
+        if (!tr.trusted || longestGapSec(beats) >= SPEC.GAP_LIMIT_SEC) continue;
+        const cleanAlibi = clean[idx]!.trusted && clean[idx]!.longestGapSec < SPEC.GAP_LIMIT_SEC;
+        const otherSilent = clean.some((r, j) => j !== idx && r.silentWitness);
+        ghosts.push({
+          role: ch.role, start, jitter, rate, res: residualFeature(ch, beats),
+          p1: rec.label && !otherSilent, p2: !cleanAlibi,
+          at: `${rec.recordId} ${ch.name} ${rate}bpm j${jitter} s${start} seed${seed}`,
+        });
+      }
+    }
+  }
+  cleanup();
+  return { records: records.length, tried, alibis, falseAlarms, ghosts };
+}
+
+async function superpos(): Promise<void> {
+  const args = process.argv;
+  const quick = args.includes("--quick");
+  const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+  const shardArg = opt("--shard");
+  if (shardArg) {
+    const [k, n] = shardArg.split("/").map(Number) as [number, number];
+    writeFileSync(opt("--out")!, JSON.stringify(await superposCollect(quick, [k, n])));
+    return;
+  }
+  const jobs = Number(opt("--jobs") ?? "1");
+  let data: SpData;
+  if (jobs > 1) {
+    const dir = mkdtempSync(join(tmpdir(), "banshee-sp-"));
+    await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise<void>((res, rej) => {
+      const child = spawn(process.execPath, [...process.execArgv, args[1]!, "--superpos", ...(quick ? ["--quick"] : []), "--shard", `${k}/${jobs}`, "--out", join(dir, `${k}.json`)], { stdio: "inherit" });
+      child.on("exit", (code) => (code === 0 ? res() : rej(new Error(`shard ${k} exited ${code}`))));
+    })));
+    const parts = Array.from({ length: jobs }, (_, k) => JSON.parse(readFileSync(join(dir, `${k}.json`), "utf8")) as SpData);
+    rmSync(dir, { recursive: true, force: true });
+    data = parts.reduce((a, b) => ({ records: a.records + b.records, tried: a.tried + b.tried, alibis: [...a.alibis, ...b.alibis], falseAlarms: [...a.falseAlarms, ...b.falseAlarms], ghosts: [...a.ghosts, ...b.ghosts] }));
+  } else data = await superposCollect(quick, null);
+  const { alibis, falseAlarms, ghosts } = data;
+  const caught = (f: number) =>
+    falseAlarms.filter(({ id, vetoed }) => !vetoed && alibis.some((x) => x.recordId === id && x.res >= f)).length;
+  const starts = [0, 14, 22];
+  const f5 = (x: number) => (x < 0 ? "null" : x.toFixed(5));
+  console.log(`Dev records ${data.records}; false alarms ${falseAlarms.length}; ghosts tried ${data.tried}; covering ghosts trusted at floor 0: ${ghosts.length}\n`);
+  console.log("## Lowest real dev alibi residuals\n\n| Record | Channel | Role | residual |\n|---|---|---|---:|");
+  for (const a of [...alibis].sort((x, y) => x.res - y.res).slice(0, 15)) console.log(`| ${a.recordId} | ${a.name} | ${a.role} | ${f5(a.res)} |`);
+  console.log("\n## Trusted covering ghosts at floor 0: max residual by role and start\n\n| Role | Start s | Ghosts | max residual | at |\n|---|---:|---:|---:|---|");
+  for (const role of ROLES) for (const s of starts) {
+    const gs = ghosts.filter((g) => g.role === role && g.start === s);
+    if (!gs.length) continue;
+    const w = gs.reduce((a, b) => (b.res > a.res ? b : a));
+    console.log(`| ${role} | ${s} | ${gs.length} | ${f5(w.res)} | ${w.at} |`);
+  }
+  const F = [0, 0.0003, 0.0005, 0.0008, 0.001, 0.0015, 0.002, 0.0025, 0.003, 0.004, 0.005, 0.01, 0.02];
+  console.log("\n## Trade-off\n\n| TEMPLATE_MIN_RESIDUAL | Dev false alarms caught (of 70) | P1-relevant ghosts | P2 ghosts start 0 | start 14 | start 22 |\n|---:|---:|---:|---:|---:|---:|");
+  for (const f of F) {
+    const left = ghosts.filter((g) => g.res >= f);
+    const p2 = (s: number) => left.filter((g) => g.p2 && g.start === s).length;
+    console.log(`| ${f} | ${caught(f)} | ${left.filter((g) => g.p1).length} | ${p2(0)} | ${p2(14)} | ${p2(22)} |`);
+  }
+}

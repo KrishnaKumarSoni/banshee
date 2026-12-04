@@ -41,8 +41,11 @@
 
 import { butter2, filtfilt } from "./beats";
 import { evidenceBeats, longestGapSec } from "./report";
+import { templateResidualRatio } from "./superpos";
 import { SPEC, THRESHOLDS } from "./thresholds";
 import type { Channel, Role, TrustCheckNumber, TrustResult } from "./types";
+
+export { templateResidualRatio };
 
 const FS = SPEC.FS_HZ;
 const N = SPEC.SAMPLES_PER_CHANNEL;
@@ -314,6 +317,11 @@ export function beatShapeSpread(samples: Float64Array, beats: readonly number[],
  * Task 11.3 adds amplitude and morphology floors (Assumption 7): beat-amplitude CoV at
  * least AMP_MIN_COV and morphology spread at least SHAPE_MIN_VAR. Timing jitter alone
  * (a jittered Ghost_Pulse) therefore cannot pass check 5: its beats are synthetic copies.
+ * Fast jittered ghosts overlap their neighbours, which varies their measured amplitude
+ * like a real pulse, so the task 11.3 follow-up adds the superposition test last
+ * (superpos.ts): the segment must not be explained, to within TEMPLATE_MIN_RESIDUAL of
+ * its energy, by one beat template summed at the beat times. That test is in
+ * checkSuperposition, which checkTrust runs after every other check.
  * With a single interval the CoV is 0, which fails as machine-perfect (too little
  * data to show natural variation: untrusted). Fewer than 3 complete beats in the
  * segment cannot show amplitude or shape variation either: untrusted.
@@ -351,6 +359,32 @@ function check5(samples: Float64Array, beats: readonly number[], lo: number, hi:
   }
   if (!(spread >= THRESHOLDS.SHAPE_MIN_VAR.value)) {
     return { check: 5, detail: `beat morphology spread ${fmt(spread)} is machine-identical` };
+  }
+  return null;
+}
+
+/**
+ * The superposition part of check 5 (superpos.ts) on segment [lo, hi). It is the most
+ * expensive check by far, so checkTrust runs it last and only on a channel that has
+ * passed every other check and would otherwise be trusted (task 11.3 follow-up).
+ * `allBeats` are all the channel's beats (sorted), so copies overlapping the segment
+ * edges are modelled.
+ */
+function checkSuperposition(
+  samples: Float64Array,
+  lo: number,
+  hi: number,
+  allBeats: readonly number[],
+): Failure | null {
+  const residual = templateResidualRatio(samples, allBeats, lo, hi);
+  if (residual === null) {
+    return { check: 5, detail: "superposition residual not computable" };
+  }
+  if (!(residual >= THRESHOLDS.TEMPLATE_MIN_RESIDUAL.value)) {
+    return {
+      check: 5,
+      detail: `one repeated beat template explains all but ${fmt(100 * residual)}% of the signal (synthetic)`,
+    };
   }
   return null;
 }
@@ -459,8 +493,20 @@ export function checkTrust(channel: Channel, beats: readonly number[]): TrustRes
   if (early) return fail(early, false);
 
   const silent = longestGapSec(sorted) >= SPEC.GAP_LIMIT_SEC;
-  const late = check4(evBeats) ?? check5(samples, evBeats, EV_START, EV_END) ?? check6(samples, channel.role, refBeats, evBeats);
+  const late = check4(evBeats) ??
+    check5(samples, evBeats, EV_START, EV_END) ??
+    check6(samples, channel.role, refBeats, evBeats);
   if (late) return fail(late, silent);
+  // Last and lazy: the superposition test is by far the most expensive check, so it runs
+  // only on a channel that passed every other check and would otherwise be trusted.
+  // Evidence_Window first, then the Reference_Segment (a failure there is reported
+  // through check 6, like any other reference-segment failure).
+  const ghost = checkSuperposition(samples, EV_START, EV_END, sorted);
+  if (ghost) return fail(ghost, silent);
+  const refGhost = checkSuperposition(samples, REF_START, REF_END, sorted);
+  if (refGhost) {
+    return fail({ check: 6, detail: `reference segment failed check 5 (${CHECK_NAMES[5]})` }, silent);
+  }
   return { trusted: true, silent, failedCheck: null, name: null };
 }
 

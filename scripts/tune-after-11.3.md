@@ -100,3 +100,23 @@ Negative results, kept in `diag-check5.ts`:
   - These are options for task 13.3, which must make the engine more conservative when P1 fails.
 
 _Research prototype, not a medical device. Results describe performance on the PhysioNet/CinC Challenge 2015 asystole training records only._
+
+## Follow-up: superposition test in check 5 (`superpos.ts`, `TEMPLATE_MIN_RESIDUAL` 0.0025)
+
+Dev only. `npx tsx scripts/diag-check5.ts --superpos --quick --jobs 3`, run on the committed engine (lazy superposition last in `checkTrust`, early exit at `TEMPLATE_EARLY_EXIT_RESIDUAL` 0.05). 85 dev records, 70 dev false alarms, 20,016 ghosts tried (rates 50-200 bpm, jitter 0.05-0.20, starts 0/14/22 s, seed 5), 2,446 trusted and covering with the floor at 0.
+
+- Lowest real dev alibi residual: 0.00346 (a558s PLETH), then 0.00367 (a556s PLETH), 0.00403 (a608s PLETH).
+- Worst trusted covering ghost, starts Onset-30 s and Onset-16 s: PLETH 0.00144 (a134s 180 bpm j0.05 s14), ABP 0.00066 (a382s 120 bpm j0.05 s14), ECG 0.00003. These equal the values measured before the early exit, so the early exit lets none of them through.
+- At 0.0025: 35 of 70 dev false alarms caught (the same as 0), 0 P1-relevant ghosts left, 0 P2 ghosts left for starts 0 and 14 s.
+- Known limitation: ghosts that start at Onset-8 s (22 s) are not caught by this check (179 P2 ghosts at every floor up to 0.005). The real beats before the ghost carry the residual. None of them is P1-relevant in this sweep (P1-relevant column: 0 at every floor from 0.0003), and the FN sweep in `npm run bench` covers starts Onset-30/16/8 s with 0 true alarms suppressed.
+
+| TEMPLATE_MIN_RESIDUAL | Dev false alarms caught (of 70) | P1-relevant ghosts | P2 ghosts start 0 | start 14 | start 22 |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 35 | 32 | 749 | 176 | 179 |
+| 0.001 | 35 | 0 | 0 | 0 | 179 |
+| 0.0025 | 35 | 0 | 0 | 0 | 179 |
+| 0.004 | 35 | 0 | 0 | 0 | 179 |
+| 0.005 | 34 | 0 | 0 | 0 | 179 |
+| 0.01 | 31 | 0 | 0 | 0 | 167 |
+
+Speed (`npx tsx scripts/time-decide.ts`, 122 clean records, this machine under shared load): median 199 ms / p95 618 ms with the superposition test inside check 5; median 23 ms / p95 116 ms with it last, lazy and with the early exit. Verdicts and explanations are identical except one already-untrusted channel (a514s PLETH, RETAIN either way) now reports check 6 (reference segment failed check 1) instead of check 5 (superposition), because the superposition fit no longer runs on a channel that has already failed.

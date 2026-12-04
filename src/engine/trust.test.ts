@@ -33,7 +33,10 @@ function abp(beats: number[], seed = 7, shape: (t: number, b: number) => number 
   const s = new Float64Array(N);
   for (let i = 0; i < N; i++) {
     const t = i / FS;
-    let v = 80 + 0.3 * rng.normal();
+    // Respiratory baseline wander (2 mmHg, 0.25 Hz), as in real arterial lines. Without
+    // it the fixture is one waveform copied at each beat, which check 5's superposition
+    // test rightly calls synthetic (task 11.3 follow-up).
+    let v = 80 + 2 * Math.sin(2 * Math.PI * 0.25 * t) + 0.3 * rng.normal();
     beats.forEach((b, k) => {
       if (Math.abs(t - b) < 1) v += amps[k]! * shape(t, b);
     });
