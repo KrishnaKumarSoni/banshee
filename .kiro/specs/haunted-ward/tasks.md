@@ -199,7 +199,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Tooltip on hover and focus, click opens Ward_View, missing-file message, rest of app still usable
     - _Requirements: 8.4, 8.7_
 
-- [ ] 8. Checkpoint: Verification Grid works for scene 4a
+- [x] 8. Checkpoint: Verification Grid works for scene 4a
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Unleash the Horde (scene 4b)
