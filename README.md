@@ -25,28 +25,27 @@ A witness can lie, so every witness is checked before it is believed. Break or f
 
 ## The app
 
-### Guided story (the default screen)
+### The default screen: one real recording, checked live
 
-A short walk for a first-time viewer, on a real recording:
+The app opens on a simplified view of the real tool. Everything on it is real input and real output.
 
-1. The problem in one sentence, then **Play the alarm**.
-2. The monitor replays the 30 seconds before the alarm, sped up, and the "heart stopped" alarm fires.
-3. Banshee questions each sensor in turn: what it saw, whether it can be trusted, and why.
-4. The verdict, in plain words, with the reason.
-5. **Try to fool Banshee:** unplug a sensor, add interference, freeze a sensor or fake a heartbeat. Unplug the sensor that is the proof and the alarm comes back. Fake a perfectly regular heartbeat and Banshee rejects it as too regular to be a real heart.
-6. The expert reveal: what the experts who reviewed the recording concluded. It appears only after Banshee's verdict.
-7. **Now watch a real cardiac arrest:** every sensor is silent, and Banshee screams.
+- **The recording.** A card shows which recording is loaded: its record id, its sensors in plain words, and "Real ICU recording, PhysioNet/Computing in Cardiology Challenge 2015".
+- **Choose a recording.** Pick any of the 122 recordings from the list, or press **Random recording**. The list shows each record id and its sensors, never the expert answer.
+- **Check this alarm.** The monitor replays the real 30 seconds before the alarm at 6x speed, the "heart stopped" alarm fires, and the engine runs live in your browser. Banshee questions each sensor and notes on the waveform show what it found.
+- **The result.** The verdict in plain words (**Alarm can wait** or **Alarm stays on**), the reasons, and a measured line such as "Analysed in your browser in N ms" with the number of samples analysed.
+- **Try to fool Banshee.** Pick a sensor and a fault: unplug a sensor, add interference, freeze a sensor or fake a heartbeat. Unplug the sensor that is the proof and the alarm comes back. Fake a perfectly regular heartbeat and Banshee rejects it as too regular to be a real heart. **Reset** restores the clean recording.
+- **What did the experts say?** A separate button reveals the experts' label for the recording. It is never shown before Banshee's verdict.
 
 Plain words come first, with the technical term beside them ("fingertip pulse (PPG)"). Every verdict, reason and number on screen comes from the engine at runtime.
 
 ### Expert Mode
 
-One button opens the full lab. Keys **1** to **4** jump to the demo scenes.
+One button opens the full lab. Keys **1** to **4** jump straight to its main views.
 
 - **Ward:** replay any of the 122 alarms with an alibi report that reads like a case file: each sensor's role, trust verdict, failed check, beats found, heart rate and longest gap, then the rule that decided.
-- **Possession Lab:** corrupt one sensor (disconnect, noise, freeze, ghost pulse) and compare Banshee with a naive filter, before and after. Possessed channels glitch and turn violet.
+- **Possession Lab:** corrupt one sensor (disconnect, noise, freeze, ghost pulse) with full parameters and compare Banshee with a naive filter, before and after. Possessed channels glitch and turn violet.
 - **Verification Grid:** 122 alarms x 5 conditions (clean plus 4 possessions), dev and held-out test reported separately, with the PhysioNet score.
-- **Unleash the Horde:** the property-based tests run live in the browser. Random possessions are thrown at every alarm, and the count of true alarms silenced must stay at 0.
+- **Unleash the Horde:** the property-based attacks run live in the browser, in a Web Worker, using the engine's own `runHorde`. Choose 300, 1,000 or 3,000 random attacks (default 1,000, about 30 seconds at the measured 30 to 35 attacks per second). The Horde checks P1 (no true alarm silenced) and P2 (corruption never creates an alibi). It can and does find counterexamples. Each one appears as a card that opens in the Possession Lab with the exact attack, so you can replay it.
 
 The wail is synthesized with Web Audio (no recorded audio), plays only when the alarm stays on, and can be muted.
 
@@ -62,7 +61,7 @@ Each channel runs through six checks:
 2. Not clipped or frozen.
 3. Not drowned in noise.
 4. A heart rate a person could have (30 to 200 beats per minute).
-5. Natural beat-to-beat variation. Machine-perfect regularity means a **ghost pulse**.
+5. Natural beat-to-beat variation, and not a copy. Machine-perfect regularity means a **ghost pulse**. A superposition test also asks whether the signal is one beat template copied at the beat times: a forged pulse is, a real pulse is not.
 6. Pulse shape consistent with the same channel's own earlier beats (the first 10 s of the record is the reference).
 
 A channel then plays one of three parts:
@@ -113,7 +112,7 @@ Source: `public/results/benchmark.json`. The dataset has 122 asystole alarms: 22
 
 | Split | Method | True alarms missed | False alarms caught | PhysioNet score |
 | --- | --- | --- | --- | --- |
-| Dev | Banshee | 0 of 15 | 36 of 70 | 0.60 |
+| Dev | Banshee | 0 of 15 | 35 of 70 | 0.59 |
 | Dev | Naive filter | 10 of 15 | 65 of 70 | 0.56 |
 | Test | Banshee | **0 of 7** | 14 of 30 | 0.57 |
 | Test | Naive filter | 3 of 7 | 27 of 30 | 0.63 |
@@ -135,11 +134,19 @@ Each possession hits one channel (ABP if present, else PLETH, else the first ECG
 | Freeze | Test | 0 of 7 | 6 of 30 | 0.35 | 0 of 7 | 8 of 30 | 0.41 |
 | Ghost pulse | Test | 0 of 7 | 6 of 30 | 0.35 | 7 of 7 | 30 of 30 | 0.46 |
 
-Noise and a fake pulse fool the naive filter into silencing every true arrest in the held-out test set. Banshee missed 0 of 22 true alarms in every grid condition, and no counterexample was found in the 840-attack sweep. When the proof is attacked, Banshee gives up catching false alarms rather than risk a real one: the alarm stays on.
+Noise and a fake pulse fool the naive filter into silencing every true arrest in the held-out test set. Banshee missed 0 of 22 true alarms in every grid condition, and the 840-attack sweep over true alarms found no true alarm silenced. When the proof is attacked, Banshee gives up catching false alarms rather than risk a real one: the alarm stays on.
+
+## Known limitations
+
+- **Ghosts that start late can pass check 5.** A ghost pulse that starts inside the 16 s evidence window (for example 8 s before onset) can pass the superposition check. In the dev sweep none of these silenced a true alarm, but this is a known gap.
+- **The full property suite was cut for time.** The engine's final property-suite task (task 13 in `.kiro/specs/alibi-engine/tasks.md`) was not finished. The property tests that exist run with `npm test`.
+- **The benchmark's attacks are narrow.** The grid and the 840-attack sweep use a ghost pulse with no jitter. A jittered ghost pulse (10 to 15%) on the blood-pressure line once fooled the trust checks on a real arrest; the superposition check was added for it (see the write-up).
+- **The Horde finds counterexamples.** In one 600-attack browser run during development it reported 2 counterexamples to P2 on expert-labelled false alarms (a661l: ghost pulse on PLETH; a606s: noise on ECG lead II at strength 0) and 0 true alarms silenced. We report them rather than hide them.
+- **Small numbers.** 22 true alarms, 7 of them in the held-out test set. "0 of 22 missed" describes this dataset and these attacks only.
 
 ## Built with Kiro
 
-Banshee was built spec-first with Kiro CLI and the Kiro IDE in one day: three specs (`alibi-engine`, `haunted-ward`, `guided-experience` in `.kiro/specs/`), four steering docs (`.kiro/steering/`), one zero-credit safety-gate hook, and headless Kiro sessions running in parallel on separate files. Kiro's own design review changed the safety rules before any code existed.
+Banshee was built spec-first with Kiro CLI and the Kiro IDE in one day: three specs (`alibi-engine`, `haunted-ward`, `guided-experience` in `.kiro/specs/`), four steering docs (`.kiro/steering/`), one zero-credit safety-gate hook, and headless Kiro sessions running in parallel on separate files. Kiro's design review changed the safety rules before any code existed, and its property-based thinking found a jittered ghost-pulse attack the benchmark could not see.
 
 - Devpost write-up: [`notes/kiro-writeup.md`](notes/kiro-writeup.md)
 - The full build log, with times, credits and verdicts: [`notes/kiro-usage-log.md`](notes/kiro-usage-log.md)
@@ -181,7 +188,8 @@ The build uses a relative base path, so `dist/` also works from any static host 
 ```
 src/engine/        pure TypeScript engine: beats, trust checks, decision, possessions, metrics, report
 src/data/          record loading and answer-blind engine adapters for the UI
-src/guided/        the guided story
+src/guided/        the default screen: recording picker, live check, faults, expert reveal
+src/horde/         Horde worker, budgets and counterexample cards
 src/views/         Expert Mode views: ward, possession lab, verification grid
 src/components/    monitor canvas, alibi report, verdict banner, possession controls
 src/audio/         Web Audio alarm tone and synthesized wail
