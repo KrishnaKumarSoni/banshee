@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T07:19:13.433Z",
+  "generatedAt": "2026-12-04T13:35:43.908Z",
   "disclaimer": "Research prototype, not a medical device. Results describe performance on the PhysioNet/CinC Challenge 2015 asystole training records only.",
   "dataset": "PhysioNet/Computing in Cardiology Challenge 2015, public training set, asystole alarms only (Open Data Commons Attribution License).",
   "conditions": [
@@ -1998,7 +1998,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 59 bpm, longest gap 1.0 s; ABP (ABP) at 59 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 59 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2059,9 +2059,9 @@
       "conditions": {
         "clean": {
           "banshee": {
-            "verdict": "SUPPRESS",
-            "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: ABP (ABP) at 62 bpm, longest gap 1.0 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "verdict": "RETAIN",
+            "ruleId": "no-trustworthy-alibi",
+            "ruleText": "No trustworthy alibi: no channel passed all six trust checks with beats covering the last 16 s without a gap of 4 s or more."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2502,7 +2502,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s; V (ECG) at 31 bpm, longest gap 3.1 s; PLETH (PLETH) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s; PLETH (PLETH) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2513,7 +2513,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s; V (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2524,7 +2524,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s; V (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -2535,7 +2535,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s; V (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "RETAIN",
@@ -2546,7 +2546,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s; V (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: II (ECG) at 31 bpm, longest gap 3.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4655,7 +4655,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4666,7 +4666,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4677,7 +4677,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4688,7 +4688,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4707,7 +4707,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s; ABP (ABP) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4718,7 +4718,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4729,7 +4729,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4740,7 +4740,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -4751,7 +4751,7 @@
           "banshee": {
             "verdict": "SUPPRESS",
             "ruleId": "alibi-confirmed",
-            "ruleText": "Alibi confirmed: II (ECG) at 58 bpm, longest gap 1.1 s; V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
+            "ruleText": "Alibi confirmed: V (ECG) at 58 bpm, longest gap 1.1 s; PLETH (PLETH) at 58 bpm, longest gap 1.1 s. Trusted beats cover the last 16 s with no gap of 4 s or more, and no silent witness."
           },
           "naive": {
             "verdict": "SUPPRESS",
@@ -7730,11 +7730,11 @@
         "banshee": {
           "tp": 15,
           "fn": 0,
-          "tn": 36,
-          "fp": 34,
-          "falseAlarmsCaught": 0.5142857142857142,
+          "tn": 35,
+          "fp": 35,
+          "falseAlarmsCaught": 0.5,
           "trueAlarmsMissed": 0,
-          "physionetScore": 0.6
+          "physionetScore": 0.5882352941176471
         },
         "naive": {
           "tp": 5,

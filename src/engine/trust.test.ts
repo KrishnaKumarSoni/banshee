@@ -1,9 +1,14 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { detectBeats } from "./beats";
+import { decode } from "./codec";
+import { ghostPulse } from "./possess";
 import { createRng } from "./rng";
 import { SPEC, THRESHOLDS } from "./thresholds";
-import { CHECK_NAMES, checkTrust } from "./trust";
-import type { Channel, Role, TrustResult } from "./types";
+import { beatAmplitudeCov, beatShapeSpread, CHECK_NAMES, checkTrust } from "./trust";
+import type { Channel, ProcessedRecord, Role, TrustResult } from "./types";
 
 const FS = SPEC.FS_HZ;
 const N = SPEC.SAMPLES_PER_CHANNEL;
@@ -180,5 +185,74 @@ describe("checkTrust", () => {
     const longer = new Float64Array(N + 500).fill(NaN);
     longer.set(s);
     expect(checkTrust(ch(longer), beats)).toEqual(checkTrust(ch(s), beats));
+  });
+});
+
+describe("check 5 amplitude and morphology floors (task 11.3, Req 5.6, 5.7)", () => {
+  /** Host record with one beating channel per role. Ghosts started at 0 s replace all of it. */
+  const host = (): ProcessedRecord => {
+    const beats = beatTimes(75, 0.06, 1);
+    return {
+      recordId: "host",
+      label: false,
+      split: "dev",
+      fs: FS,
+      channels: [asystolicEcg(30, 0.05, 0.01).c, ch(abp(beats), "ABP"), ch(abp(beats, 8), "PLETH")],
+    };
+  };
+
+  it("beatAmplitudeCov and beatShapeSpread are about 0 for identical beats and null with < 3 complete beats", () => {
+    // Beats on the sample grid: exact copies, so both features are 0 up to rounding.
+    const onGrid = beatTimes(70, 0.1, 3).map((b) => Math.round(b * FS) / FS);
+    const s = new Float64Array(N).fill(80);
+    for (let i = 0; i < N; i++) for (const b of onGrid) s[i] = s[i]! + 40 * gauss(i / FS, b, 0.06);
+    const ev = onGrid.filter((t) => t >= SPEC.EVIDENCE_WINDOW_START_SEC);
+    expect(beatAmplitudeCov(s, ev, EV_START, N)!).toBeLessThan(1e-9);
+    expect(beatShapeSpread(s, ev, EV_START, N)!).toBeLessThan(1e-9);
+    // Off the grid, each beat has its own sub-sample phase. Parabolic interpolation keeps
+    // the amplitude CoV far below AMP_MIN_COV; the shape spread is not interpolated and
+    // reaches about SHAPE_MIN_VAR for a 60 ms pulse (thresholds.ts SHAPE_MIN_VAR note).
+    const offGrid = beatTimes(70, 0.1, 3);
+    const s2 = new Float64Array(N).fill(80);
+    for (let i = 0; i < N; i++) for (const b of offGrid) s2[i] = s2[i]! + 40 * gauss(i / FS, b, 0.06);
+    const ev2 = offGrid.filter((t) => t >= SPEC.EVIDENCE_WINDOW_START_SEC);
+    expect(beatAmplitudeCov(s2, ev2, EV_START, N)!).toBeLessThan(THRESHOLDS.AMP_MIN_COV.value / 5);
+    expect(beatShapeSpread(s2, ev2, EV_START, N)!).toBeLessThan(2 * THRESHOLDS.SHAPE_MIN_VAR.value);
+    expect(beatAmplitudeCov(s, ev.slice(0, 2), EV_START, N)).toBeNull();
+    expect(beatShapeSpread(s, ev.slice(0, 2), EV_START, N)).toBeNull();
+  });
+
+  // Jittered ghosts that also fill the Reference_Segment (start Onset-30 s), so check 6
+  // compares the ghost with itself. Rates inside the range where the floors reject every
+  // such ghost on each role (thresholds.ts AMP_MIN_COV note), and fast enough that the
+  // flat baseline between ghost beats is shorter than a check 2 frozen run.
+  const RATES: Record<Role, number[]> = { ECG: [100, 140], ABP: [80, 100], PLETH: [70, 80] };
+  for (const role of ["ECG", "ABP", "PLETH"] as const) {
+    for (const jitter of [0.05, 0.1, 0.2]) {
+      it(`a ${role} ghost pulse with jitter ${jitter} filling the Reference_Segment fails check 5 on amplitude or morphology`, () => {
+        const rec = host();
+        const name = rec.channels.find((c) => c.role === role)!.name;
+        for (const rateBpm of RATES[role]) {
+          const p = ghostPulse(rec, name, SPEC.ONSET_SEC - 30, 1, 2015, { rateBpm, jitter });
+          const c = p.channels.find((x) => x.name === name)!;
+          const r = check(c, detectBeats(c));
+          expect(r, `${rateBpm} bpm`).toMatchObject({ trusted: false, failedCheck: 5 });
+          expect(r.detail, `${rateBpm} bpm`).toMatch(/amplitude|morphology/);
+        }
+      });
+    }
+  }
+
+  it("a real pulse passes: clean synthetic ABP and a real dev PLETH alibi stay trusted", () => {
+    const c = ch(abp(beatTimes(75, 0.06, 1)));
+    expect(check(c, detectBeats(c))).toMatchObject({ trusted: true, failedCheck: null });
+    const here = dirname(fileURLToPath(import.meta.url));
+    const rec = decode(JSON.parse(readFileSync(join(here, "../../public/data/a103l.json"), "utf8")));
+    const pleth = rec.channels.find((x) => x.role === "PLETH")!;
+    const beats = detectBeats(pleth);
+    expect(check(pleth, beats)).toMatchObject({ trusted: true, failedCheck: null });
+    const ev = beats.filter((t) => t >= SPEC.EVIDENCE_WINDOW_START_SEC);
+    expect(beatAmplitudeCov(pleth.samples, ev, EV_START, N)!).toBeGreaterThanOrEqual(THRESHOLDS.AMP_MIN_COV.value);
+    expect(beatShapeSpread(pleth.samples, ev, EV_START, N)!).toBeGreaterThanOrEqual(THRESHOLDS.SHAPE_MIN_VAR.value);
   });
 });

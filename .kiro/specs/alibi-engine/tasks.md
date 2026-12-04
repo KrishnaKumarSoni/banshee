@@ -140,7 +140,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
 - [x] 9. Checkpoint: run `npm test` and `npm run bench`
   - Ensure all tests pass and the bench exits zero with real dev/test numbers in `public/results/benchmark.json`, ask the user if questions arise.
 
-- [ ] 10. Refine detectors and trust checks on dev only
+- [x] 10. Refine detectors and trust checks on dev only
   - [x] 10.1 Implement `scripts/tune.ts` that loads only dev records and prints per-threshold dev metrics
     - Must refuse to load test records; test numbers are printed only by the bench, never used for tuning
     - _Requirements: 16.1_
@@ -152,7 +152,7 @@ Safety rule for every task: when a property or the bench FN check fails, make th
     - `decide(input, { disableSilentWitnessVeto })`; Banshee's real verdicts always use the veto
     - No "lead went silent" mitigation: a lead failing checks 1-3 is no evidence (design, open issue 1)
     - _Requirements: 7.2, 13.4_
-  - [-] 10.5 Report the Silent_Witness_Veto dev cost in `scripts/bench.ts` and `benchmark.json`
+  - [x] 10.5 Report the Silent_Witness_Veto dev cost in `scripts/bench.ts` and `benchmark.json`
     - Count dev false alarms RETAIN via `silent-witness-veto` that would be SUPPRESS without it, broken down by the silent witness's role; keep the veto
     - _Requirements: 13.4_
   - [ ]* 10.6 Write unit tests for detector accuracy on clean synthetic signals at 30-200 bpm (within 0.1 s, no extra beats)
@@ -163,9 +163,9 @@ Safety rule for every task: when a property or the bench FN check fails, make th
 - [ ] 11. Full attack families
   - [x] 11.1 Add Ghost_Pulse jitter in [0, 0.20] to `possess.ts`
     - _Requirements: 10.7, 10.8_
-  - [ ] 11.2 Add Pulse_Shaped_Noise (band-limited 0.5-3 Hz) and `ATTACK_FAMILIES` to `possess.ts`, excluded from `GRID_POSSESSIONS`
+  - [x] 11.2 Add Pulse_Shaped_Noise (band-limited 0.5-3 Hz) and `ATTACK_FAMILIES` to `possess.ts`, excluded from `GRID_POSSESSIONS`
     - _Requirements: 10.9, 10.10, 10.11_
-  - [ ] 11.3 Extend trust check 5 in `trust.ts` with beat-amplitude CoV and morphology-spread floors (`AMP_MIN_COV`, `SHAPE_MIN_VAR` in `thresholds.ts`)
+  - [x] 11.3 Extend trust check 5 in `trust.ts` with beat-amplitude CoV and morphology-spread floors (`AMP_MIN_COV`, `SHAPE_MIN_VAR` in `thresholds.ts`)
     - Jittered ghost pulses must fail check 5 even when they also occupy the Reference_Segment
     - _Requirements: 5.6, 5.7_
   - [ ]* 11.4 Write property test that ghost pulses fail the regularity check

@@ -2,7 +2,6 @@
 // The haunted-ward UI spec imports exactly these names; keep them stable.
 //
 // Pending, added by later tasks (not stubbed here):
-//   task 11: pulseShapedNoise, ATTACK_FAMILIES, AttackFamilyName
 //   task 14: runHorde, HordeProgress, HordeResult
 
 import { SPEC } from "./thresholds";
@@ -18,13 +17,21 @@ export {
   noise,
   freeze,
   ghostPulse,
+  pulseShapedNoise,
   GRID_POSSESSIONS,
+  ATTACK_FAMILIES,
   GRID_CONDITION,
   DEFAULT_GHOST_PARAMS,
   gridTargetChannel,
   applyGridPossession,
 } from "./possess";
-export type { GhostParams, GridPossessionName, NamedPossession, Possession } from "./possess";
+export type {
+  AttackFamilyName,
+  GhostParams,
+  GridPossessionName,
+  NamedPossession,
+  Possession,
+} from "./possess";
 export { computeMetrics } from "./metrics";
 export type {
   Channel,

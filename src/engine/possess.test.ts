@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { detectBeats } from "./beats";
 import {
   applyGridPossession,
+  ATTACK_FAMILIES,
   disconnect,
   freeze,
   ghostBeatTimes,
@@ -10,6 +11,7 @@ import {
   GRID_POSSESSIONS,
   gridTargetChannel,
   noise,
+  pulseShapedNoise,
   startIndex,
 } from "./possess";
 import { createRng } from "./rng";
@@ -136,6 +138,40 @@ describe("possessions", () => {
     expect(Math.abs(rate - 80)).toBeLessThan(3);
   });
 
+  it("ghost pulse with jitter > 0 varies intervals within [period(1-j), period(1+j)]", () => {
+    for (const rateBpm of [30, 80, 200]) {
+      for (const jitter of [0.05, 0.2]) {
+        const period = 60 / rateBpm;
+        const beats = ghostBeatTimes(0, 7, { rateBpm, jitter });
+        const rr = beats.slice(1).map((t, k) => t - beats[k]!);
+        expect(rr.length).toBeGreaterThan(5);
+        for (const d of rr) {
+          expect(d).toBeGreaterThanOrEqual(period * (1 - jitter) - 1e-9);
+          expect(d).toBeLessThanOrEqual(period * (1 + jitter) + 1e-9);
+        }
+        // Not periodic: intervals spread by more than one sample.
+        expect(Math.max(...rr) - Math.min(...rr)).toBeGreaterThan(1 / FS);
+      }
+    }
+  });
+
+  it("ghost pulse jitter is deterministic per seed and keeps the mean rate near rateBpm", () => {
+    const p = { rateBpm: 80, jitter: 0.2 };
+    expect(ghostBeatTimes(0, 11, p)).toEqual(ghostBeatTimes(0, 11, p));
+    expect(ghostBeatTimes(0, 11, p)).not.toEqual(ghostBeatTimes(0, 12, p));
+    const rec = record();
+    expect(ghostPulse(rec, "ABP", 0, 1, 11, p)).toEqual(ghostPulse(rec, "ABP", 0, 1, 11, p));
+    let sum = 0;
+    let n = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const beats = ghostBeatTimes(0, seed, p);
+      sum += beats[beats.length - 1]! - beats[0]!;
+      n += beats.length - 1;
+    }
+    const meanRate = 60 / (sum / n);
+    expect(Math.abs(meanRate - 80)).toBeLessThan(80 * 0.02);
+  });
+
   it("ghost pulse clamps rate and jitter into the spec ranges", () => {
     const a = ghostBeatTimes(START, 1, { rateBpm: 1000, jitter: 5 });
     const b = ghostBeatTimes(START, 1, { rateBpm: 200, jitter: 0.2 });
@@ -146,6 +182,100 @@ describe("possessions", () => {
     const rec = record();
     const out = noise(rec, "nope", START, 1, 1);
     out.channels.forEach((c, k) => expect(c.samples).toEqual(rec.channels[k]!.samples));
+  });
+});
+
+/** Fraction of (mean-removed) signal power at DFT bins inside [lo, hi] Hz. */
+function bandPowerFraction(x: Float64Array, lo: number, hi: number): number {
+  const L = x.length;
+  const mean = x.reduce((s, v) => s + v, 0) / L;
+  let inBand = 0;
+  let total = 0;
+  for (let m = 1; m <= Math.floor(L / 2); m++) {
+    let re = 0;
+    let im = 0;
+    for (let i = 0; i < L; i++) {
+      const ph = (2 * Math.PI * m * i) / L;
+      re += (x[i]! - mean) * Math.cos(ph);
+      im -= (x[i]! - mean) * Math.sin(ph);
+    }
+    const p = re * re + im * im;
+    const f = (m * FS) / L;
+    total += p;
+    if (f >= lo && f <= hi) inBand += p;
+  }
+  return inBand / total;
+}
+
+describe("pulse-shaped noise (Horde and tests only)", () => {
+  it("is pure, local to the target from start, keeps sample counts, and is deterministic", () => {
+    const rec = record();
+    const before = copy(rec);
+    const out = pulseShapedNoise(rec, "ABP", START, 1, 42);
+    rec.channels.forEach((c, k) => expect(c.samples).toEqual(before[k]));
+    expect(out).not.toBe(rec);
+    out.channels.forEach((c, k) => expect(c.samples.length).toBe(before[k]!.length));
+    expect(out.channels[0]!.samples).toEqual(before[0]);
+    expect(out.channels[2]!.samples).toEqual(before[2]);
+    expect(out.channels[1]!.samples.subarray(0, S0)).toEqual(before[1]!.subarray(0, S0));
+    expect(out.channels[1]!.samples.subarray(S0)).not.toEqual(before[1]!.subarray(S0));
+    expect(pulseShapedNoise(rec, "ABP", START, 1, 42)).toEqual(out);
+    expect(pulseShapedNoise(rec, "ABP", START, 1, 43).channels[1]!.samples).not.toEqual(
+      out.channels[1]!.samples,
+    );
+    expect(out.label).toBe(rec.label);
+    expect(out.split).toBe(rec.split);
+  });
+
+  it("replaces samples with noise whose energy lies in 0.5-3 Hz", () => {
+    const rec = record();
+    // Over the full record the tones are exactly on the DFT grid: all power in band.
+    const whole = pulseShapedNoise(rec, "ABP", 0, 1, 5).channels[1]!.samples;
+    expect(bandPowerFraction(whole, 0.5, 3)).toBeGreaterThan(0.999);
+    // Over the last 16 s, a little leaks through the window edges; most stays in band.
+    const tail = pulseShapedNoise(rec, "ABP", START, 1, 5).channels[1]!.samples.slice(S0);
+    expect(bandPowerFraction(tail, 0.5, 3)).toBeGreaterThan(0.9);
+    // Replaces, not adds: the underlying 1 Hz sine is gone, so strength 0 is flat.
+    const flat = pulseShapedNoise(rec, "ABP", START, 0, 5).channels[1]!.samples.subarray(S0);
+    expect(new Set(flat).size).toBe(1);
+  });
+
+  it("amplitude scales with strength and the Reference_Segment amplitude", () => {
+    const rec = record();
+    const sd = (k: number, ch: number, name: string) => {
+      const x = pulseShapedNoise(rec, name, 0, k, 8).channels[ch]!.samples;
+      const m = x.reduce((s, v) => s + v, 0) / x.length;
+      return Math.sqrt(x.reduce((s, v) => s + (v - m) ** 2, 0) / x.length);
+    };
+    expect(sd(1, 1, "ABP")).toBeCloseTo(2 * sd(0.5, 1, "ABP"), 6);
+    // ABP reference amplitude is 40x PLETH's (40 vs 1 peak-to-peak), so is the noise.
+    expect(sd(1, 1, "ABP") / sd(1, 2, "PLETH")).toBeGreaterThan(30);
+    expect(sd(1, 1, "ABP") / sd(1, 2, "PLETH")).toBeLessThan(50);
+  });
+
+  it("leaves samples after Onset untouched", () => {
+    const rec = record();
+    rec.channels[1] = { name: "ABP", role: "ABP", samples: new Float64Array(N + 100).fill(7) };
+    const out = pulseShapedNoise(rec, "ABP", 0, 1, 5);
+    expect(Array.from(out.channels[1]!.samples.subarray(N))).toEqual(new Array(100).fill(7));
+  });
+});
+
+describe("attack families", () => {
+  it("lists all 5 families: the 4 grid possessions, then pulse-shaped noise", () => {
+    expect(ATTACK_FAMILIES.map((f) => f.family)).toEqual([
+      "disconnect",
+      "noise",
+      "freeze",
+      "ghostPulse",
+      "pulseShapedNoise",
+    ]);
+    expect(ATTACK_FAMILIES.slice(0, 4)).toEqual(GRID_POSSESSIONS);
+  });
+
+  it("keeps pulse-shaped noise out of the verification grid", () => {
+    expect(GRID_POSSESSIONS).not.toContain(pulseShapedNoise);
+    expect(GRID_POSSESSIONS.map((f) => f.family as string)).not.toContain("pulseShapedNoise");
   });
 });
 

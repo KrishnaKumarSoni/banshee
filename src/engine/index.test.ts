@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  ATTACK_FAMILIES,
   decide,
   decideJson,
   decode,
@@ -12,10 +13,13 @@ import {
   DISPLAY_LABELS,
   EVIDENCE_WINDOW,
   fs,
+  GRID_POSSESSIONS,
   naiveFilter,
   Onset,
+  pulseShapedNoise,
   REFERENCE_SEGMENT,
   SAMPLES_PER_CHANNEL,
+  type AttackFamilyName,
   type EngineInput,
   type ProcessedRecord,
 } from "./index";
@@ -35,6 +39,20 @@ describe("engine public API (index.ts)", () => {
     expect(SAMPLES_PER_CHANNEL).toBe(3750);
     expect(EVIDENCE_WINDOW).toEqual({ startSec: 14, endSec: 30 });
     expect(REFERENCE_SEGMENT).toEqual({ startSec: 0, endSec: 10 });
+  });
+
+  it("exposes the 5 attack families and the 4 grid possessions", () => {
+    expect(ATTACK_FAMILIES.map((f) => f.family)).toEqual([
+      "disconnect",
+      "noise",
+      "freeze",
+      "ghostPulse",
+      "pulseShapedNoise",
+    ]);
+    expect(ATTACK_FAMILIES[4]).toBe(pulseShapedNoise);
+    expect(GRID_POSSESSIONS).not.toContain(pulseShapedNoise);
+    const name: AttackFamilyName = "pulseShapedNoise";
+    expect(name).toBe(pulseShapedNoise.family);
   });
 
   it("decodes a real record and decides with a complete explanation", () => {

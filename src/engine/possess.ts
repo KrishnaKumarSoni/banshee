@@ -20,6 +20,9 @@ export interface GhostParams {
 
 export type GridPossessionName = "disconnect" | "noise" | "freeze" | "ghostPulse";
 
+/** The 5 Attack_Families used by the Horde_Runner and the Property_Suite. */
+export type AttackFamilyName = GridPossessionName | "pulseShapedNoise";
+
 /**
  * Possession signature (design: Possessions). `params` is read by ghostPulse only.
  * startSec is seconds from record start, clamped to [Onset - 30, Onset]; strength to [0, 1].
@@ -202,12 +205,15 @@ export function normGhostParams(params?: GhostParams): GhostParams {
 }
 
 /**
- * Beat-to-beat interval in seconds for the next ghost beat.
- * Task 7.1: jitter is accepted and range-checked but not yet applied, so every interval
- * equals the nominal period (Req 10.8). Task 11.1 adds jitter here, drawing from `rng`.
+ * Beat-to-beat interval in seconds for the next ghost beat (Req 10.7, 10.8).
+ * Jitter is the fraction of beat-to-beat interval variation: each interval is drawn
+ * uniformly from [period x (1 - jitter), period x (1 + jitter)], so the mean rate stays
+ * at rateBpm. Jitter 0 returns the period exactly and draws nothing from `rng`, so a
+ * jitter-0 ghost (and the verification grid) is unchanged and exactly periodic.
  */
-function nextInterval(periodSec: number, _jitter: number, _rng: SeededRng): number {
-  return periodSec;
+function nextInterval(periodSec: number, jitter: number, rng: SeededRng): number {
+  if (jitter <= 0) return periodSec;
+  return periodSec * (1 + rng.uniform(-jitter, jitter));
 }
 
 /**
@@ -271,6 +277,67 @@ export const ghostPulse: NamedPossession<"ghostPulse"> = Object.assign(
 );
 
 // ---------------------------------------------------------------------------
+// Pulse_Shaped_Noise (Horde and tests only, Req 10.9)
+
+/** Pass band of Pulse_Shaped_Noise in Hz (inclusive). */
+export const PULSE_NOISE_BAND_HZ: readonly [number, number] = Object.freeze([0.5, 3.0] as const);
+/**
+ * Pulse_Shaped_Noise standard deviation, as a fraction of Reference_Segment amplitude at
+ * strength 1. A Gaussian process spans about +/- 2 SD, so 0.25 gives a peak-to-peak close
+ * to the channel's own pulse amplitude: the most deceptive scale.
+ */
+const PULSE_NOISE_SD_REL = 0.25;
+/** Frequency grid period in seconds: tones at k / 30 Hz are orthogonal over the record. */
+const PULSE_NOISE_GRID_SEC = SPEC.SAMPLES_PER_CHANNEL / FS;
+
+/**
+ * Band-limited Gaussian noise: a sum of tones at every frequency k / 30 Hz inside
+ * [0.5, 3] Hz, with seeded Gaussian cosine and sine coefficients. Tone frequencies sit on
+ * the record's own 30 s grid, so the noise has no energy outside the band over the full
+ * record. It is scaled so its RMS over the record is exactly `sd`. Time is absolute
+ * (i / fs), so the output for a sample does not depend on the start time.
+ */
+function bandLimitedNoise(rng: SeededRng, sd: number, start: number, end: number): Float64Array {
+  const kLo = Math.ceil(PULSE_NOISE_BAND_HZ[0] * PULSE_NOISE_GRID_SEC);
+  const kHi = Math.floor(PULSE_NOISE_BAND_HZ[1] * PULSE_NOISE_GRID_SEC);
+  const tones: Array<{ w: number; a: number; b: number }> = [];
+  let power = 0;
+  for (let k = kLo; k <= kHi; k++) {
+    const a = rng.normal();
+    const b = rng.normal();
+    tones.push({ w: (2 * Math.PI * k) / PULSE_NOISE_GRID_SEC, a, b });
+    power += (a * a + b * b) / 2;
+  }
+  const gain = power > 0 ? sd / Math.sqrt(power) : 0;
+  const out = new Float64Array(Math.max(0, end - start));
+  for (let i = start; i < end; i++) {
+    const t = i / FS;
+    let v = 0;
+    for (const { w, a, b } of tones) v += a * Math.cos(w * t) + b * Math.sin(w * t);
+    out[i - start] = gain * v;
+  }
+  return out;
+}
+
+/**
+ * Pulse_Shaped_Noise: replaces target samples from start to Onset with seeded Gaussian
+ * noise band-limited to 0.5-3 Hz (30-180 cycles per minute, the pulse band), centred on
+ * the Reference_Segment mid level. Its SD is strength x 0.25 x Reference_Segment
+ * amplitude (Req 10.9). Missing samples are replaced too. Never in GRID_POSSESSIONS.
+ */
+export const pulseShapedNoise: NamedPossession<"pulseShapedNoise"> = Object.assign(
+  ((rec, channel, startSec, strength, seed) =>
+    possessChannel(rec, channel, startSec, (out, start, end, ch) => {
+      const k = normStrength(strength);
+      const { amp, low } = referenceStats(ch);
+      const mid = low + amp / 2;
+      const n = bandLimitedNoise(createRng(seed), k * PULSE_NOISE_SD_REL * amp, start, end);
+      for (let i = start; i < end; i++) out[i] = mid + n[i - start]!;
+    })) as Possession,
+  { family: "pulseShapedNoise" as const },
+);
+
+// ---------------------------------------------------------------------------
 // Verification grid (Req 10.11, requirements Assumption 10)
 
 /** The 4 Grid_Possessions, in grid column order. Pulse_Shaped_Noise is never here. */
@@ -279,6 +346,15 @@ export const GRID_POSSESSIONS: ReadonlyArray<NamedPossession> = Object.freeze([
   noise,
   freeze,
   ghostPulse,
+]);
+
+/**
+ * The 5 Attack_Families for the Horde_Runner and the Property_Suite: the 4
+ * Grid_Possessions plus Pulse_Shaped_Noise (Req 10.11).
+ */
+export const ATTACK_FAMILIES: ReadonlyArray<NamedPossession<AttackFamilyName>> = Object.freeze([
+  ...GRID_POSSESSIONS,
+  pulseShapedNoise,
 ]);
 
 /**

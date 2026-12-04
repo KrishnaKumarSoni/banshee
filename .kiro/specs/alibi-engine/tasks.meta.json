@@ -10,7 +10,7 @@
     },
     "7.2 Write property test for possession purity and locality": {
       "status": "passed",
-      "lastRunTimestamp": 1796365544380
+      "lastRunTimestamp": 1796391326029
     }
   },
   "executionHistory": {
@@ -416,6 +416,42 @@
         "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
         "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
         "timestamp": 1796368675746
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368813181
+      }
+    ],
+    "10. Refine detectors and trust checks on dev only": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368813184
+      }
+    ],
+    "11.2 Add Pulse_Shaped_Noise (band-limited 0.5-3 Hz) and `ATTACK_FAMILIES` to `possess.ts`, excluded from `GRID_POSSESSIONS`": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796368813863
+      },
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796369241432
+      }
+    ],
+    "11.3 Extend trust check 5 in `trust.ts` with beat-amplitude CoV and morphology-spread floors (`AMP_MIN_COV`, `SHAPE_MIN_VAR` in `thresholds.ts`)": [
+      {
+        "executionId": "426199f4-709f-4a8c-b7df-359940e3717c",
+        "chatSessionId": "sess_a9060764-4164-47ea-b33e-7acf24ea4cc9",
+        "timestamp": 1796369265568
+      },
+      {
+        "executionId": "f76e3c56-e8ec-4e99-a661-20e724824523",
+        "chatSessionId": "sess_46a7e588-5fd4-4fbe-8e4b-7aa4bb704842",
+        "timestamp": 1796370028185
       }
     ]
   }

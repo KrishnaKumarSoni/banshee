@@ -196,13 +196,130 @@ function check4(beats: readonly number[]): Failure | null {
 }
 
 /**
+ * Value of the local extreme at index i, refined by parabolic interpolation through
+ * its two neighbours. Removes most of the sub-sample phase effect: a synthetic beat
+ * sampled at a different phase gives almost the same value.
+ */
+function interpolatedExtreme(x: Float64Array, i: number): number {
+  const y0 = x[i]!;
+  if (i <= 0 || i >= x.length - 1) return y0;
+  const a = x[i - 1]!;
+  const c = x[i + 1]!;
+  const denom = a - 2 * y0 + c;
+  if (!(Math.abs(denom) > 0)) return y0;
+  const d = (0.5 * (a - c)) / denom;
+  if (!(Math.abs(d) <= 1)) return y0;
+  return y0 - 0.25 * (a - c) * d;
+}
+
+/**
+ * Complete beat spans [c - pre, c + post, beat time] inside [lo, hi), for beats in seconds.
+ * Same span as the check 6 beat shapes.
+ */
+function beatSpans(beats: readonly number[], lo: number, hi: number): Array<[number, number, number]> {
+  const pre = Math.round(THRESHOLDS.SHAPE_PRE_SEC.value * FS);
+  const post = Math.round(THRESHOLDS.SHAPE_POST_SEC.value * FS);
+  const out: Array<[number, number, number]> = [];
+  for (const b of beats) {
+    const c = Math.round(b * FS);
+    if (c - pre >= lo && c + post < hi) out.push([c - pre, c + post, b]);
+  }
+  return out;
+}
+
+/**
+ * Peak-to-trough amplitude of every complete beat span (pre 0.2 s, post 0.3 s) inside
+ * [lo, hi), with parabolic interpolation of interior extremes. Returns the beat times
+ * (seconds) and amplitudes, or null if a span holds a non-finite sample.
+ */
+export function beatAmplitudes(
+  samples: Float64Array,
+  beats: readonly number[],
+  lo: number,
+  hi: number,
+): { times: number[]; amps: number[] } | null {
+  const times: number[] = [];
+  const amps: number[] = [];
+  for (const [s, e, b] of beatSpans(beats, lo, Math.min(hi, samples.length, N))) {
+    let iMax = s;
+    let iMin = s;
+    for (let i = s; i <= e; i++) {
+      const v = samples[i]!;
+      if (!Number.isFinite(v)) return null;
+      if (v > samples[iMax]!) iMax = i;
+      if (v < samples[iMin]!) iMin = i;
+    }
+    // Interpolate only interior extremes; an extreme on the span edge is kept as is.
+    const top = iMax > s && iMax < e ? interpolatedExtreme(samples, iMax) : samples[iMax]!;
+    const bottom = iMin > s && iMin < e ? interpolatedExtreme(samples, iMin) : samples[iMin]!;
+    times.push(b);
+    amps.push(top - bottom);
+  }
+  return { times, amps };
+}
+
+/**
+ * Beat-to-beat amplitude regularity (task 11.3): coefficient of variation of the
+ * beatAmplitudes over the segment. Null with fewer than 3 complete beats or a
+ * non-finite result.
+ */
+export function beatAmplitudeCov(samples: Float64Array, beats: readonly number[], lo: number, hi: number): number | null {
+  const r = beatAmplitudes(samples, beats, lo, hi);
+  if (r === null) return null;
+  const { amps } = r;
+  if (amps.length < 3) return null;
+  const mean = amps.reduce((a, b) => a + b, 0) / amps.length;
+  const sd = Math.sqrt(amps.reduce((a, b) => a + (b - mean) ** 2, 0) / amps.length);
+  const cov = sd / mean;
+  return Number.isFinite(cov) && mean > 0 ? cov : null;
+}
+
+/**
+ * Beat-to-beat morphology spread (task 11.3). Each complete beat's mean-removed shape is
+ * compared with the mean shape of the same beats; spread is the mean over beats of
+ * 1 - r^2, the fraction of each beat's variance the common shape does not explain.
+ * Machine-identical beats give about 0. Returns null with fewer than 3 complete beats
+ * or a non-finite result.
+ */
+export function beatShapeSpread(samples: Float64Array, beats: readonly number[], lo: number, hi: number): number | null {
+  const shapes: Float64Array[] = [];
+  for (const [s, e] of beatSpans(beats, lo, Math.min(hi, samples.length, N))) {
+    const out = new Float64Array(e - s + 1);
+    let mean = 0;
+    for (let i = s; i <= e; i++) {
+      const v = samples[i]!;
+      if (!Number.isFinite(v)) return null;
+      out[i - s] = v;
+      mean += v;
+    }
+    mean /= out.length;
+    for (let i = 0; i < out.length; i++) out[i] = out[i]! - mean;
+    shapes.push(out);
+  }
+  if (shapes.length < 3) return null;
+  const template = new Float64Array(shapes[0]!.length);
+  for (const sh of shapes) for (let i = 0; i < sh.length; i++) template[i] = template[i]! + sh[i]! / shapes.length;
+  let spread = 0;
+  for (const sh of shapes) {
+    const r = correlation(sh, template);
+    spread += 1 - r * r;
+  }
+  spread /= shapes.length;
+  return Number.isFinite(spread) ? spread : null;
+}
+
+/**
  * Check 5: RR coefficient of variation within [RR_MIN_COV, RR_MAX_COV], and RR
  * standard deviation at least RR_MIN_SD_SEC (machine-perfect regularity, absolute form).
- * Timing only for now; amplitude/morphology floors come in task 11.3.
+ * Task 11.3 adds amplitude and morphology floors (Assumption 7): beat-amplitude CoV at
+ * least AMP_MIN_COV and morphology spread at least SHAPE_MIN_VAR. Timing jitter alone
+ * (a jittered Ghost_Pulse) therefore cannot pass check 5: its beats are synthetic copies.
  * With a single interval the CoV is 0, which fails as machine-perfect (too little
- * data to show natural variation: untrusted).
+ * data to show natural variation: untrusted). Fewer than 3 complete beats in the
+ * segment cannot show amplitude or shape variation either: untrusted.
+ * `samples` with [lo, hi) is the segment being judged (Evidence_Window or Reference_Segment).
  */
-function check5(beats: readonly number[]): Failure | null {
+function check5(samples: Float64Array, beats: readonly number[], lo: number, hi: number): Failure | null {
   const rr: number[] = [];
   for (let i = 1; i < beats.length; i++) rr.push(beats[i]! - beats[i - 1]!);
   if (rr.length === 0) return { check: 5, detail: "no beat-to-beat intervals" };
@@ -221,17 +338,40 @@ function check5(beats: readonly number[]): Failure | null {
   if (cov > THRESHOLDS.RR_MAX_COV.value) {
     return { check: 5, detail: `RR variation ${fmt(cov)} is implausibly large` };
   }
+  const ampCov = beatAmplitudeCov(samples, beats, lo, hi);
+  if (ampCov === null) {
+    return { check: 5, detail: "too few complete beats to judge amplitude variation" };
+  }
+  if (!(ampCov >= THRESHOLDS.AMP_MIN_COV.value)) {
+    return { check: 5, detail: `beat amplitude variation ${fmt(ampCov)} is machine-identical` };
+  }
+  const spread = beatShapeSpread(samples, beats, lo, hi);
+  if (spread === null) {
+    return { check: 5, detail: "too few complete beats to judge morphology variation" };
+  }
+  if (!(spread >= THRESHOLDS.SHAPE_MIN_VAR.value)) {
+    return { check: 5, detail: `beat morphology spread ${fmt(spread)} is machine-identical` };
+  }
   return null;
 }
 
-/** Checks 1-5 on one segment. `beats` are the sorted beats inside the segment. */
+/** Checks 1-5 on one segment [lo, hi) of `samples`. `beats` are the sorted beats inside it. */
 function checks1to5(
-  x: Float64Array,
+  samples: Float64Array,
+  lo: number,
+  hi: number,
   beats: readonly number[],
   role: Role,
   refAmp: number | null,
 ): Failure | null {
-  return check1(x, role, refAmp) ?? check2(x) ?? check3(x, role, refAmp) ?? check4(beats) ?? check5(beats);
+  const x = segment(samples, lo, hi);
+  return (
+    check1(x, role, refAmp) ??
+    check2(x) ??
+    check3(x, role, refAmp) ??
+    check4(beats) ??
+    check5(samples, beats, lo, hi)
+  );
 }
 
 /** Mean-removed shape around one beat, or null if it leaves [lo, hi) samples. */
@@ -272,7 +412,7 @@ function check6(
   evBeats: readonly number[],
 ): Failure | null {
   const ref = segment(samples, REF_START, REF_END);
-  const refFail = checks1to5(ref, refBeats, role, robustAmplitude(ref));
+  const refFail = checks1to5(samples, REF_START, REF_END, refBeats, role, robustAmplitude(ref));
   if (refFail) {
     return { check: 6, detail: `reference segment failed check ${refFail.check} (${CHECK_NAMES[refFail.check]})` };
   }
@@ -319,7 +459,7 @@ export function checkTrust(channel: Channel, beats: readonly number[]): TrustRes
   if (early) return fail(early, false);
 
   const silent = longestGapSec(sorted) >= SPEC.GAP_LIMIT_SEC;
-  const late = check4(evBeats) ?? check5(evBeats) ?? check6(samples, channel.role, refBeats, evBeats);
+  const late = check4(evBeats) ?? check5(samples, evBeats, EV_START, EV_END) ?? check6(samples, channel.role, refBeats, evBeats);
   if (late) return fail(late, silent);
   return { trusted: true, silent, failedCheck: null, name: null };
 }

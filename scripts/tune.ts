@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { decide as realDecide, type Decision } from "../src/engine/decision";
 import { computeMetrics, type Metrics } from "../src/engine/metrics";
 import { THRESHOLDS, type ThresholdName } from "../src/engine/thresholds";
+import { checkTrust as realCheckTrust } from "../src/engine/trust";
 import type { ChannelReport, EngineInput, ProcessedRecord, Role } from "../src/engine/types";
 import { loadDevRecords } from "./lib/loadRecords";
 
@@ -34,6 +35,7 @@ const ENGINE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../src/engi
 const ROLES: readonly Role[] = ["ECG", "ABP", "PLETH"];
 
 export type DecideFn = (input: EngineInput) => Decision;
+export type CheckTrustFn = typeof realCheckTrust;
 export type Overrides = Partial<Record<ThresholdName, number>>;
 
 /** Hard error if any record is not a dev record (Req 16.1). */
@@ -74,11 +76,13 @@ const TYPE_ANCHOR = "export type ThresholdName = keyof typeof THRESHOLDS;";
 /**
  * Load a decide() whose thresholds have the given overrides applied, from a
  * temporary copy of src/engine. The real engine module is never modified.
- * Returns the function and a cleanup callback.
+ * Returns decide(), checkTrust() from the same patched copy, and a cleanup callback.
  */
-export async function loadDecideWithOverrides(overrides: Overrides): Promise<{ decide: DecideFn; cleanup: () => void }> {
+export async function loadDecideWithOverrides(
+  overrides: Overrides,
+): Promise<{ decide: DecideFn; checkTrust: CheckTrustFn; cleanup: () => void }> {
   const names = Object.keys(overrides);
-  if (names.length === 0) return { decide: realDecide, cleanup: () => {} };
+  if (names.length === 0) return { decide: realDecide, checkTrust: realCheckTrust, cleanup: () => {} };
   for (const n of names) {
     if (!Object.prototype.hasOwnProperty.call(THRESHOLDS, n)) throw new Error(`Unknown threshold "${n}"`);
   }
@@ -120,7 +124,12 @@ export async function loadDecideWithOverrides(overrides: Overrides): Promise<{ d
       throw new Error(`Override ${k}=${v} did not take effect`);
     }
   }
-  return { decide: mod.decide, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+  const trust = (await import(pathToFileURL(join(dir, "trust.ts")).href)) as { checkTrust: CheckTrustFn };
+  return {
+    decide: mod.decide,
+    checkTrust: trust.checkTrust,
+    cleanup: () => rmSync(dir, { recursive: true, force: true }),
+  };
 }
 
 export interface VetoCase {

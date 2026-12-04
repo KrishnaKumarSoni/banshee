@@ -6,7 +6,8 @@
 //
 // **Validates: Requirements 10.2, 10.3**
 //
-// Covers the 4 Grid_Possessions (disconnect, noise, freeze, ghostPulse), every
+// Covers all 5 Attack_Families (disconnect, noise, freeze, ghostPulse,
+// pulseShapedNoise), every
 // channel of the record, start times in [Onset - 30, Onset] s, strengths in [0, 1],
 // Ghost_Pulse rates in [30, 200] bpm and jitter in [0, 0.20], and seeds. Records are
 // the real Processed_Records in public/data/ and arbitrary synthetic records
@@ -17,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { decode } from "./codec";
-import { GRID_POSSESSIONS, type GhostParams, type NamedPossession } from "./possess";
+import { ATTACK_FAMILIES, type AttackFamilyName, type GhostParams, type NamedPossession } from "./possess";
 import { SPEC } from "./thresholds";
 import type { Channel, ProcessedRecord, Role } from "./types";
 
@@ -99,7 +100,7 @@ const startArb = fc.oneof(
 );
 
 const attackArb = fc.record({
-  fn: fc.constantFrom(...GRID_POSSESSIONS) as fc.Arbitrary<NamedPossession>,
+  fn: fc.constantFrom(...ATTACK_FAMILIES) as fc.Arbitrary<NamedPossession<AttackFamilyName>>,
   startSec: startArb,
   strength: fc.double({ min: 0, max: 1, noNaN: true }),
   seed: fc.integer(),
@@ -155,7 +156,8 @@ describe("possession purity and locality (Property 13)", () => {
           }
         });
       }),
-      { numRuns: 300 },
+      // 375 runs over 5 families keeps about 75 runs per family, as before with 4 families.
+      { numRuns: 375 },
     );
-  }, 60_000); // 300 runs over real records; explicit timeout so concurrent runs don't hit the 5 s default
+  }, 60_000); // 375 runs over real records; explicit timeout so concurrent runs don't hit the 5 s default
 });

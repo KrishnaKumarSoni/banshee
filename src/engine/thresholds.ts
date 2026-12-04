@@ -84,10 +84,24 @@ export const THRESHOLDS = Object.freeze({
     "ghost. Dev cost: 3 false alarms (a171l ABP, a363l PLETH, a599l PLETH; real RR SD 0.86-0.97 " +
     "samples) lose their alibi. 0.006 s would keep 2 of them at only 1.28x margin: not taken"),
   RR_MAX_COV: t(0.35, "coefficient of variation", "RR CoV above this is implausible"),
-  AMP_MIN_COV: t(0.01, "coefficient of variation",
-    "Beat-amplitude CoV below this is machine-identical (ghost pulse)"),
-  SHAPE_MIN_VAR: t(0.005, "variance of beat-to-template correlation",
-    "Morphology spread below this is machine-identical (ghost pulse)"),
+  AMP_MIN_COV: t(0.02, "coefficient of variation",
+    "Beat-amplitude CoV (peak-to-trough per complete beat span) below this is machine-identical " +
+    "(ghost pulse). Judged on the Evidence_Window and, through check 6, the Reference_Segment. " +
+    "Task 11.3 (dev, scripts/diag-check5.ts): a jitter-0 ghost reaches at most 0.0093 (ECG), " +
+    "0.0036 (PLETH), 0.0002 (ABP), so 0.02 rejects it with 2x margin independently of the RR " +
+    "floors. Dev cost: 1 false alarm (a288s, only alibi ABP at 0.0129); 0.01 costs 0 but leaves " +
+    "a 1.07x margin over the ECG jitter-0 ghost. Jittered ghosts that also fill the " +
+    "Reference_Segment are rejected on every role at <= 100 bpm (ABP), <= 80 bpm (PLETH), " +
+    "<= 170 bpm (ECG); faster ones overlap their neighbours' tails, which varies their amplitude " +
+    "by up to 0.06-0.09 CoV. Rejecting all of them needs >= 0.07, costing 15 of 36 dev false " +
+    "alarms caught: not taken (see scripts/tune-after-11.3.md)"),
+  SHAPE_MIN_VAR: t(0.001, "mean over beats of 1 - r^2 against the segment's mean beat shape",
+    "Morphology spread below this is machine-identical (ghost pulse). Task 11.3 (dev): the " +
+    "lowest real dev alibi is 0.00116 (a556s ABP); a jitter-0 ghost reaches 0.0027 (ABP) and " +
+    "0.0020 (PLETH), because beat shapes are not sub-sample aligned (identical 60 ms beats at " +
+    "random sub-sample phases give about 0.001). So this floor is a secondary guard only: " +
+    "AMP_MIN_COV does the work. 0.002 would cost no dev false alarm but rejects only 6% more " +
+    "Onset-30 s ghosts at AMP_MIN_COV 0.02"),
 
   // Check 6: shape inconsistent with the Reference_Segment
   SHAPE_CORR: t(0.7, "mean correlation",
