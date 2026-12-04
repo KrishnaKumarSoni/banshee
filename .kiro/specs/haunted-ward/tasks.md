@@ -10,7 +10,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
 
 ## Tasks
 
-- [ ] 1. App shell, strings, start screen and minimal audio
+- [x] 1. App shell, strings, start screen and minimal audio
   - [x] 1.1 Create the strings module and theme tokens
     - `src/strings.ts`: `STRINGS: Record<StringKey, { text; tag: "ui" | "metric" | "legend" }>` and `t(key, vars?)` with template substitution
     - Include all copy for every view: start screen, disclaimer, PhysioNet attribution with ODC-By link text, Expert_Label phrases, witness classes, the six plain-language check phrases, "X of N true alarms missed", "No counterexample found in X attacks", "No benchmark results yet. Run `npm run bench`.", Lab headline, mute indicator states ("SOUND ON", "MUTED", "SOUND UNAVAILABLE"), grid legends, error messages
@@ -18,7 +18,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - `src/theme.css`: CSS custom properties from the design token table
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 13.1, 13.2_
 
-  - [-] 1.2 Write property test for honest wording
+  - [x] 1.2 Write property test for honest wording
     - **Property 4: Honest wording**
     - `src/__tests__/strings.property.test.ts`, fast-check, `numRuns ≥ 100`, numeric substitutions arbitrary
     - Also scans `DISPLAY_LABELS` values. Engine dependency: `DISPLAY_LABELS`
@@ -47,35 +47,35 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Start screen content, Enter unlocks audio and opens Ward_View, disclaimer and attribution present on every view, `M` toggles indicator
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 10.5_
 
-- [ ] 2. Ward data layer and engine adapters
-  - [-] 2.1 Implement relative paths and the record store
+- [x] 2. Ward data layer and engine adapters
+  - [x] 2.1 Implement relative paths and the record store
     - `src/data/paths.ts`: URLs built relative to `document.baseURI` / `import.meta.env.BASE_URL`, never a leading `/`
     - `src/data/dataStore.ts`: `loadManifest()`, `loadRecord(id)` fetch → engine `decode` → session cache; rejects with `RecordLoadError { id, reason }` and does not cache failures
     - Engine dependency: `decode`, `ProcessedRecord`
     - _Requirements: 2.1, 2.2, 2.5, 2.6_
 
-  - [ ] 2.2 Implement the engine adapter `analysis.ts`
+  - [x] 2.2 Implement the engine adapter `analysis.ts`
     - `src/data/analysis.ts`: `toEngineInput(rec)` returns only `{ recordId, channels }`; `analyse(rec)` memoized by `recordId|possessionKey` calls `decide`, `naiveFilter`, `detectBeats` per channel; `bannerText(v)` returns `DISPLAY_LABELS[v]`
     - If `decide` throws, return an error result that renders "Engine error" and no verdict banner
     - Engine dependency: `decide`, `naiveFilter`, `detectBeats`, `DISPLAY_LABELS`, `EngineInput`, `Verdict`, `Explanation`
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-  - [ ] 2.3 Write property test for the verdict banner
+  - [x] 2.3 Write property test for the verdict banner
     - **Property 1: Verdict banner equals the engine display label**
     - `src/data/__tests__/analysis.property.test.ts`; seeded synthetic records (engine generators if exported) plus records from `public/data/` when present, clean and possessed
     - **Validates: Requirements 4.5, 4.6, 5.3, 5.5**
 
-  - [ ] 2.4 Write property test for label and split invariance
+  - [x] 2.4 Write property test for label and split invariance
     - **Property 2: The UI never shows the engine the answer**
     - `src/data/__tests__/answerBlind.property.test.ts`; asserts `toEngineInput` keys are exactly `recordId` and `channels`, and banner text, rule id/text and Witness_Card view models are identical after changing Label or Split
     - **Validates: Requirements 5.4, 5.6**
 
-  - [-] 2.5 Implement witness classification and the Witness_Card view model
+  - [x] 2.5 Implement witness classification and the Witness_Card view model
     - `src/ui/witness.ts`: `witnessClass(report)` (trusted → "Alibi witness", else silentWitness → "Silent witness", else "No evidence"), `checkPhrase(n)` from `strings.ts`, `witnessCardModel(report)` with HR "—" when null and longest gap to one decimal
     - Reads engine `ChannelReport` fields only
     - _Requirements: 4.3_
 
-  - [ ] 2.6 Write property test for witness class mapping
+  - [x] 2.6 Write property test for witness class mapping
     - **Property 3: Witness class mapping is total and faithful**
     - `src/ui/__tests__/witness.property.test.ts` over arbitrary `ChannelReport` values
     - **Validates: Requirements 4.3**
@@ -85,11 +85,11 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - _Requirements: 2.1, 2.2, 2.5_
 
 - [ ] 3. Ward view: monitor replay, alibi check and verdict (scenes 1-2)
-  - [ ] 3.1 Build the Record_Picker
+  - [x] 3.1 Build the Record_Picker
     - `src/components/RecordPicker.tsx`: filter by id substring, Expert_Label (all / true asystole / not asystole) and Split (all / dev / test); list id, Expert_Label, Split and channel roles from the manifest
     - _Requirements: 2.3, 2.4_
 
-  - [ ] 3.2 Implement pure Monitor geometry helpers
+  - [x] 3.2 Implement pure Monitor geometry helpers
     - `src/ui/monitorGeometry.ts`: min/max decimation per pixel column with NaN runs as path breaks, `visibleTicks(beats, cursor)`, `longGaps(beats)` over the Evidence_Window [14.0, 30.0) including window-start and onset edges, `displayHr(beats, cursor)` over the last 10 s
     - Display geometry over engine beat times only; decides nothing
     - _Requirements: 3.4, 3.6, 3.7, 3.8_
@@ -98,7 +98,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - **Property 10: Monitor geometry is faithful to engine output**
     - **Validates: Requirements 3.6, 3.7, 3.8**
 
-  - [ ] 3.4 Build `MonitorCanvas`
+  - [-] 3.4 Build `MonitorCanvas`
     - `src/components/MonitorCanvas.tsx`: one canvas, one rAF loop stopped on unmount and pause, DPR-aware via `ResizeObserver`
     - Cached static layer: grid, labelled Evidence_Window and Reference_Segment fills, `Path2D` per channel; per frame clip to cursor, glow pass then crisp pass; ECG green, ABP coral, PLETH cyan; channel name and role labels
     - Beat ticks and Long_Gap highlights for times ≤ cursor; live "HR (display)" numerics in monospace
