@@ -61,8 +61,16 @@ export const THRESHOLDS = Object.freeze({
   NOISE_RATIO: t(0.5, "energy ratio",
     "Out-of-band energy / total energy above this fails check 3"),
   NOISE_CUTOFF_PULSE_HZ: t(15, "Hz", "Pulse channels: energy above this counts as noise"),
-  ECG_QRS_BAND_LOW_HZ: t(5, "Hz", "ECG QRS band lower edge; outside the band counts as noise"),
+  ECG_QRS_BAND_LOW_HZ: t(5, "Hz",
+    "ECG QRS band lower edge. Not used by check 3: energy below 5 Hz is baseline wander and " +
+    "T/P waves, which a connected asystolic lead legitimately shows (see trust.ts)"),
   ECG_QRS_BAND_HIGH_HZ: t(15, "Hz", "ECG QRS band upper edge"),
+  NOISE_CUTOFF_ECG_HZ: t(15, "Hz", "ECG: energy above this (above the QRS band) counts as noise"),
+  NOISE_FLOOR_REL: t(0.02, "fraction of Reference_Segment robust amplitude",
+    "Check 3 fails only if high-frequency RMS is also at least this fraction of the channel's " +
+    "reference amplitude: smaller noise cannot hide the channel's own beats"),
+  AMP_PERCENTILE: t(0.01, "fraction",
+    "Robust amplitude = value at (1 - p) quantile minus value at p quantile of a segment"),
 
   // Check 5: implausible beat-to-beat variation
   RR_MIN_COV: t(0.01, "coefficient of variation",
@@ -76,6 +84,34 @@ export const THRESHOLDS = Object.freeze({
   // Check 6: shape inconsistent with the Reference_Segment
   SHAPE_CORR: t(0.7, "mean correlation",
     "Mean Evidence_Window beat correlation with the reference template below this fails check 6"),
+  SHAPE_PRE_SEC: t(0.2, "s", "Beat shape span starts this long before each beat time"),
+  SHAPE_POST_SEC: t(0.3, "s", "Beat shape span ends this long after each beat time"),
+
+  // Beat_Detector (beats.ts). Rough initial values; refined in task 10 on dev only.
+  DETECT_MIN_RUN_SEC: t(1.0, "s",
+    "Contiguous finite runs shorter than this are not searched for beats (NaN gaps split runs)"),
+  DETECT_LEARN_SEC: t(3.0, "s",
+    "Initial adaptive-threshold estimates come from the first this-many seconds of each run"),
+  DETECT_THRESHOLD_FRAC: t(0.25, "fraction",
+    "Adaptive threshold = noise level + this fraction of (signal level - noise level)"),
+  DETECT_LEVEL_ALPHA: t(0.125, "fraction",
+    "Update weight of each new peak in the running signal/noise level estimates"),
+  DETECT_ECG_BAND_LOW_HZ: t(5, "Hz", "ECG QRS bandpass lower edge (Pan-Tompkins)"),
+  DETECT_ECG_BAND_HIGH_HZ: t(15, "Hz", "ECG QRS bandpass upper edge (Pan-Tompkins)"),
+  DETECT_ECG_MWI_SEC: t(0.15, "s", "ECG moving-window integration width"),
+  DETECT_ECG_MIN_QRS_MV: t(0.05, "mV",
+    "Absolute floor on the 5-15 Hz bandpassed R-peak amplitude. The adaptive threshold is " +
+    "relative, so without a floor it fires on the low-level noise of a connected asystolic " +
+    "lead, and a truly silent ECG could never become a Silent_Witness. Fewer ECG beats can " +
+    "only weaken an ECG alibi or create a Silent_Witness: the conservative direction"),
+  DETECT_ECG_LOCATE_SEC: t(0.075, "s",
+    "Half-width of the search for the R peak around each integrated-energy peak"),
+  DETECT_PULSE_LOWPASS_HZ: t(10, "Hz", "ABP/PLETH lowpass cutoff before slope analysis"),
+  DETECT_PULSE_SSF_SEC: t(0.128, "s", "ABP/PLETH slope-sum window (positive slopes only)"),
+  DETECT_PULSE_PEAK_BACK_SEC: t(0.05, "s",
+    "Pulse peak search starts this long before each slope-sum peak"),
+  DETECT_PULSE_PEAK_FWD_SEC: t(0.15, "s",
+    "Pulse peak search ends this long after each slope-sum peak"),
 });
 
 export type ThresholdName = keyof typeof THRESHOLDS;

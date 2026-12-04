@@ -54,29 +54,29 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [ ]* 3.5 Write unit tests for codec errors and edge cases (missing field, wrong length, all-null channel)
     - _Requirements: 3.2_
 
-- [ ] 4. Rough engine wired end to end
+- [x] 4. Rough engine wired end to end
   - [x] 4.1 Implement rough `src/engine/beats.ts` (`detectBeats`)
     - ECG: Pan-Tompkins-style QRS; ABP/PLETH: lowpass + slope + adaptive-threshold peaks
     - 0.3 s refractory; only the 3750 pre-onset samples read; flat/all-NaN/empty → `[]`; deterministic
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.7_
-  - [-] 4.2 Implement `src/engine/report.ts` (`buildReport`, Longest_Gap, heart rate)
+  - [x] 4.2 Implement `src/engine/report.ts` (`buildReport`, Longest_Gap, heart rate)
     - Longest_Gap includes window start → first beat and last beat → Onset; no beats → 16.0 s; HR null with < 2 beats
     - _Requirements: 6.1, 6.2, 6.3_
-  - [ ] 4.3 Implement rough `src/engine/trust.ts` (`checkTrust`) with all six checks in order, first failure reported
+  - [x] 4.3 Implement rough `src/engine/trust.ts` (`checkTrust`) with all six checks in order, first failure reported
     - Checks 1-5 on Evidence_Window, check 6 against the Reference_Segment template (reference must pass 1-5 and have ≥ 5 beats)
     - Initial thresholds from the design table, read from `thresholds.ts`; check 5 timing (RR CoV) only for now
     - Also return `silent`: passes checks 1-3 and Longest_Gap ≥ 4.0 s (Silent_Witness; checks 4-6 not applied)
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11_
-  - [ ] 4.4 Implement `src/engine/decision.ts` (`decide(input: EngineInput)`: no label or split in the input)
+  - [x] 4.4 Implement `src/engine/decision.ts` (`decide(input: EngineInput)`: no label or split in the input)
     - Rules in order: `no-evidence` → `silent-witness-veto` (any role; names every silent witness) → `alibi-confirmed` (names every covering trusted witness) → `no-trustworthy-alibi`
     - Per-channel throw or non-finite → untrusted with reason; one Channel_Report per input channel in order; non-empty rule id and text
     - Display labels "BANSHEE SCREAMS: no trustworthy alibi" / "ALIBI CONFIRMED: trusted evidence of pulse"; no "false alarm" in labels or rule text
     - Does not call the Naive_Filter
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.1, 8.2, 9.4_
-  - [ ] 4.5 Implement `src/engine/naive.ts` (`naiveFilter`)
+  - [x] 4.5 Implement `src/engine/naive.ts` (`naiveFilter`)
     - Same detector on ABP/PLETH only, no trust checks; SUPPRESS if any has Full_Coverage; per-channel report and rule
     - _Requirements: 9.1, 9.2, 9.3_
-  - [ ] 4.6 Export the public engine API from `src/engine/index.ts` (decode, decide, naiveFilter, labels, constants)
+  - [x] 4.6 Export the public engine API from `src/engine/index.ts` (decode, decide, naiveFilter, labels, constants)
     - _Requirements: 3.6, 7.1, 9.1_
   - [ ]* 4.7 Write property test for detector refractory period
     - **Property 7: Detector refractory period**
@@ -87,10 +87,10 @@ Safety rule for every task: when a property or the bench FN check fails, make th
   - [ ]* 4.9 Write property test that a channel is trusted iff all six checks pass
     - **Property 9: A channel is trusted iff all six checks pass**
     - **Validates: Requirements 5.9**
-  - [ ]* 4.10 Write property test that the silent-witness veto forces RETAIN
+  - [x]* 4.10 Write property test that the silent-witness veto forces RETAIN
     - **Property 12: Silent-witness veto forces RETAIN**
     - **Validates: Requirements 7.2, 5.11**
-  - [ ]* 4.11 Write unit tests for decision rules on hand-built records
+  - [x]* 4.11 Write unit tests for decision rules on hand-built records
     - Lead-off ECG (flat zero) + clean ABP → SUPPRESS `alibi-confirmed`; noisy ECG + clean ABP → SUPPRESS; clean, connected ECG with no QRS + clean ABP → RETAIN `silent-witness-veto`; all silent → RETAIN; no channels → `no-evidence`; label wording has no "false alarm"
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.9_
 

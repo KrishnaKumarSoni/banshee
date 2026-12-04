@@ -3,6 +3,10 @@
     "3.4 Write property test for codec numeric precision": {
       "status": "passed",
       "lastRunTimestamp": 1796363908907
+    },
+    "4.10 Write property test that the silent-witness veto forces RETAIN": {
+      "status": "passed",
+      "lastRunTimestamp": 1796364733190
     }
   },
   "executionHistory": {
@@ -128,6 +132,90 @@
         "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
         "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
         "timestamp": 1796364009958
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364100824
+      }
+    ],
+    "4.3 Implement rough `src/engine/trust.ts` (`checkTrust`) with all six checks in order, first failure reported": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364104259
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364419432
+      }
+    ],
+    "4.5 Implement `src/engine/naive.ts` (`naiveFilter`)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364104645
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364419442
+      }
+    ],
+    "4.4 Implement `src/engine/decision.ts` (`decide(input: EngineInput)`: no label or split in the input)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364422936
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364598853
+      }
+    ],
+    "4.6 Export the public engine API from `src/engine/index.ts` (decode, decide, naiveFilter, labels, constants)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364599145
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364788726
+      }
+    ],
+    "4.10 Write property test that the silent-witness veto forces RETAIN": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364600173
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364788739
+      }
+    ],
+    "4.11 Write unit tests for decision rules on hand-built records": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364600321
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364788810
+      }
+    ],
+    "4. Rough engine wired end to end": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364788730
       }
     ]
   }
