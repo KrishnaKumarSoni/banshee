@@ -33,21 +33,21 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - `src/guided/__tests__/caseVerifier.property.test.ts`, fast-check ≥100 runs, generated manifests with stubbed engine results per record
     - **Validates: Requirements 2.2, 2.6, 2.7**
 
-- [ ] 3. Plain-English templates and annotation model
+- [x] 3. Plain-English templates and annotation model
   - [x] 3.1 Implement `src/guided/plainText.ts` and `src/guided/annotationModel.ts`
     - `verdictHeadline`, `secondaryLabel`, `reasonLine` (≤20 words, unknown rule id → `rule.text` with "technical detail" marker), `sensorStatus`, `summaryAnnotation`, `failedCheckPhrase`, `faultExplanation` (≤40 words), `expertReveal`, `problemStatistic(manifest)`
     - Annotation model from `detectBeats` beat times, Channel_Reports, samples and `EVIDENCE_WINDOW`/`GAP_LIMIT_SEC`/`ONSET_SEC`: "Signal lost here" (longest NaN run ≥0.5 s), "No heartbeat for X s", "Alarm fired here", "Proof of heartbeat"; max 3 at once, ≤10 words each
     - Keyed only by engine values, filled only from engine, manifest or sample values
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.10, 8.4, 9.3, 11.1-11.7, 11.9, 12.3, 12.4_
-  - [~] 3.2 Write property test: no hardcoded results text
+  - [x] 3.2 Write property test: no hardcoded results text
     - **Property 1 (P-G1): Everything displayed is derived, nothing stored**
     - Real records from `public/data/` plus generated Explanations; every number and verdict phrase equals the engine value as rounded; static scan that `src/guided/**` imports engine values only from `src/engine/index.ts` and defines no detector, trust check, rule, possession or metric formula
     - **Validates: Requirements 2.8, 7.8, 8.5, 9.1, 9.3, 9.6**
-  - [~] 3.3 Write property test: fault explanations match the engine
+  - [x] 3.3 Write property test: fault explanations match the engine
     - **Property 3 (P-G3): Fault explanations match the engine**
     - "changed" exactly when verdicts differ; only checks present in the faulted target report; remaining proof only a channel trusted in the faulted Explanation
     - **Validates: Requirements 11.1, 11.8**
-  - [~] 3.4 Write property test: "false alarm" never in a Banshee verdict
+  - [x] 3.4 Write property test: "false alarm" never in a Banshee verdict
     - **Property 4 (P-G4): No "false alarm" in Banshee text, no claim words anywhere**
     - All templates × arbitrary engine-valued slots, plus every `strings.ts` entry by tag
     - **Validates: Requirements 13.1, 13.2, 13.3, 13.5**
@@ -56,7 +56,7 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - **Property 8: One reasoning row per channel report** (Validates: Requirements 8.5)
 
 - [ ] 4. Guided view, Problem_Step and Expert_Mode wiring
-  - [~] 4.1 Add guided state, Problem_Step and Expert_Mode
+  - [x] 4.1 Add guided state, Problem_Step and Expert_Mode
     - `src/state.ts`: `"guided"` view as initial view, `GuidedState`, `guidedReturn`, the guided actions, `openExpert`/`closeExpert` restoring step, case and fault
     - `src/guided/GuidedStory.tsx` (reducer-driven step switch) and `src/guided/steps/ProblemStep.tsx`: wordmark, problem sentence with runtime Problem_Statistic, "Play the alarm" (disabled with text reason while verifying; unlocks audio in the gesture), unavailable and load-error messages
     - `src/guided/ExpertMode.tsx`: renders the existing TopBar and views unchanged; `src/App.tsx` branches on `view === "guided"`; Expert_Mode_Control (`aria-expanded`) and `Footer` on every step; hotkeys `1`-`4` open Expert_Mode at the matching scene, ignored in text inputs; `M` mute with text state
