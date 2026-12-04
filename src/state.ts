@@ -1,7 +1,18 @@
 // App state (design "Data Models: App state"). One reducer, no state library.
 // Later tasks add actions for possession, horde and hotkeys.
 
+import type { PossessionFamily } from "./data/possessionTypes";
+import {
+  initialPossession,
+  isPossessionAction,
+  possessionReducer,
+  SESSION_SEED,
+  type LabPossession,
+  type PossessionAction,
+} from "./ui/possessionConfig";
 import { initialReplay, replayReducer, type ReplayAction, type ReplayState } from "./ui/replay";
+
+export type { PossessionFamily };
 
 export type View = "start" | "ward" | "lab" | "grid" | "horde";
 
@@ -11,7 +22,6 @@ export type ShellView = (typeof SHELL_VIEWS)[number];
 
 export type ReplayPhase = "idle" | "sweeping" | "alarm" | "witnesses" | "rule" | "verdict";
 export type ReplaySpeed = 1 | 2 | 3 | 6;
-export type PossessionFamily = "disconnect" | "noise" | "freeze" | "ghostPulse";
 export type HordeStatus = "idle" | "loading" | "running" | "done" | "stopped" | "error";
 export type HordeBudget = 1000 | 10000 | 50000;
 
@@ -20,14 +30,8 @@ export interface AppState {
   sceneStep: { lab: 0 | 1; four: 0 | 1 };
   selectedRecordId: string | null;
   replay: ReplayState;
-  possession: {
-    channel: string | null;
-    family: PossessionFamily;
-    startSec: number; // 0..30, step 0.5
-    strength: number; // 0..1
-    ghost: { rateBpm: number; jitter: number }; // 30..200, 0..0.20
-    seed: number;
-  };
+  /** Possession Lab config, kept in Assumption 8 ranges by possessionReducer. */
+  possession: LabPossession;
   muted: boolean;
   legendVisible: boolean;
   horde: {
@@ -52,23 +56,17 @@ export type AppAction =
   | { type: "toggleMute" }
   /** Make `id` the Ward's current record and start a fresh replay sequence. */
   | { type: "selectRecord"; id: string; autoplay: boolean }
+  | PossessionAction
   | ReplayAction;
 
-const DEFAULT_SEED = 13;
+const DEFAULT_SEED = SESSION_SEED;
 
 export const initialState: AppState = {
   view: "start",
   sceneStep: { lab: 0, four: 0 },
   selectedRecordId: null,
   replay: initialReplay,
-  possession: {
-    channel: null,
-    family: "noise",
-    startSec: 15,
-    strength: 1,
-    ghost: { rateBpm: 72, jitter: 0.05 },
-    seed: DEFAULT_SEED,
-  },
+  possession: initialPossession,
   muted: false,
   legendVisible: false,
   horde: {
@@ -101,6 +99,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         replay: replayReducer(state.replay, { type: "replay/select", autoplay: action.autoplay }),
       };
     default: {
+      if (isPossessionAction(action)) {
+        const possession = possessionReducer(state.possession, action);
+        return possession === state.possession ? state : { ...state, possession };
+      }
       const replay = replayReducer(state.replay, action);
       return replay === state.replay ? state : { ...state, replay };
     }

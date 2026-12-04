@@ -7,6 +7,7 @@ import { appReducer, initialState, type AppAction, type AppState, type ShellView
 import { t, type StringKey } from "./strings";
 import { hotkeyFor } from "./ui/hotkeys";
 import { StartScreen } from "./views/StartScreen";
+import { PossessionLab } from "./views/PossessionLab";
 import { WardView } from "./views/WardView";
 
 /**
@@ -94,6 +95,13 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
             dispatch={dispatch}
             audio={audio}
           />
+        ) : state.view === "lab" ? (
+          <PossessionLab
+            selectedRecordId={state.selectedRecordId}
+            possession={state.possession}
+            dispatch={dispatch}
+            audio={audio}
+          />
         ) : (
           <ViewSwitch view={state.view} />
         )}
@@ -103,11 +111,9 @@ export function App({ initial = initialState, audio = sharedAudio }: AppProps) {
   );
 }
 
-function ViewSwitch({ view }: { view: Exclude<ShellView, "ward"> }) {
-  // Each case is replaced by its real view: lab 5.4, grid 7.6, horde 9.4.
+function ViewSwitch({ view }: { view: Exclude<ShellView, "ward" | "lab"> }) {
+  // Each case is replaced by its real view: grid 7.6, horde 9.4.
   switch (view) {
-    case "lab":
-      return <ViewPlaceholder titleKey="lab.title" bodyKey="lab.intro" />;
     case "grid":
       return <ViewPlaceholder titleKey="grid.title" bodyKey="grid.missing" />;
     case "horde":

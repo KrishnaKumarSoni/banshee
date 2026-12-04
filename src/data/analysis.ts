@@ -7,16 +7,22 @@ import {
   decide,
   detectBeats,
   DISPLAY_LABELS,
+  GRID_POSSESSIONS,
   naiveFilter,
   type EngineInput,
   type Explanation,
   type NaiveResult,
+  type NamedPossession,
   type ProcessedRecord,
   type Verdict,
 } from "../engine/index";
 import { t } from "../strings";
+import { possessionKey, type PossessionConfig, type PossessionFamily } from "./possessionTypes";
 
-/** Possession key for unpossessed records. Task 5.2 adds keys for possessed configs. */
+export type { PossessionConfig, PossessionFamily } from "./possessionTypes";
+export { possessionKey } from "./possessionTypes";
+
+/** Possession key for unpossessed records. Possessed configs use `possessionKey(config)`. */
 export const CLEAN_KEY = "clean";
 
 export interface Analysis {
@@ -105,7 +111,69 @@ export function analyse(rec: ProcessedRecord, possessionKey: string = CLEAN_KEY)
   return result;
 }
 
+// ---------------------------------------------------------------------------
+// Possession Lab (Req 7.2, 7.7, 7.8)
+
+/** Engine analysis of a possessed record, plus the record itself for the Monitor. */
+export type PossessedAnalysis =
+  | (Analysis & { config: PossessionConfig; possessed: ProcessedRecord })
+  | (AnalysisError & { config: PossessionConfig; possessed: ProcessedRecord | null });
+
+/** The engine Grid_Possession for a family, looked up in `GRID_POSSESSIONS`. */
+export function gridPossession(family: PossessionFamily): NamedPossession | undefined {
+  return GRID_POSSESSIONS.find((fn) => fn.family === family);
+}
+
+const possessedMemo = new Map<string, PossessedAnalysis>();
+
+function computePossessed(clean: ProcessedRecord, config: PossessionConfig): PossessedAnalysis {
+  let possessed: ProcessedRecord;
+  try {
+    const fn = gridPossession(config.family);
+    if (!fn) throw new Error(`unknown possession "${String(config.family)}"`);
+    // Engine possessions are pure: they return a new record and copy the target
+    // channel's samples, so `clean` (the dataStore's cached decode) is untouched.
+    possessed = fn(clean, config.channel, config.startSec, config.strength, config.seed, {
+      rateBpm: config.ghost.rateBpm,
+      jitter: config.ghost.jitter,
+    });
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
+    return {
+      ok: false,
+      recordId: clean.recordId,
+      message: t("verdict.engineErrorDetail", { message: detail }),
+      detail,
+      config,
+      possessed: null,
+    };
+  }
+  return { ...compute(possessed), config, possessed };
+}
+
+/**
+ * Possess `clean` with the engine Grid_Possession chosen in `config` (using the
+ * shown seed), then run `decide`, `naiveFilter` and `detectBeats` on the result.
+ * Memoized by recordId plus every config field. The clean record is never
+ * mutated. On an engine throw the result is an error with no verdict.
+ */
+export function analysePossessed(clean: ProcessedRecord, config: PossessionConfig): PossessedAnalysis {
+  const key = memoKey(clean.recordId, possessionKey(config));
+  const hit = possessedMemo.get(key);
+  if (hit) return hit;
+  // Snapshot the config so later caller mutations cannot desync the cached entry.
+  const snapshot: PossessionConfig = { ...config, ghost: { ...config.ghost } };
+  const result = computePossessed(clean, snapshot);
+  if (possessedMemo.size >= MAX_ENTRIES) {
+    const oldest = possessedMemo.keys().next().value;
+    if (oldest !== undefined) possessedMemo.delete(oldest);
+  }
+  possessedMemo.set(key, result);
+  return result;
+}
+
 /** Test helper: drop all memoized results. */
 export function clearAnalysisCache(): void {
   memo.clear();
+  possessedMemo.clear();
 }

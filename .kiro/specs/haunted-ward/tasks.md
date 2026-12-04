@@ -131,14 +131,14 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
 - [x] 4. Checkpoint: Ward works for scenes 1-2
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Possession Lab (scene 3)
-  - [ ] 5.1 Add possession state and controls
+- [x] 5. Possession Lab (scene 3)
+  - [x] 5.1 Add possession state and controls
     - `App.tsx` reducer: possession config clamped to Assumption 8 ranges (start 0-30 s on a 0.5 s grid, strength 0-1, rate 30-200 bpm, jitter 0-0.20), fixed seed per session with reroll
     - `src/components/PossessionControls.tsx`: channel of current record, the four `GRID_POSSESSIONS`, start, strength, rate and jitter for ghost pulse, seed display and reroll
     - Engine dependency: `GRID_POSSESSIONS`, `GhostParams`
     - _Requirements: 7.1_
 
-  - [ ] 5.2 Extend `analysis.ts` with possession
+  - [x] 5.2 Extend `analysis.ts` with possession
     - `analysePossessed(clean, config)` calls the chosen `GRID_POSSESSIONS` function with the shown seed, then `decide` and `naiveFilter`; memo key includes the full config; the cached clean record is never mutated
     - Engine dependency: `disconnect`, `noise`, `freeze`, `ghostPulse`, `GRID_POSSESSIONS`
     - _Requirements: 7.2, 7.7, 7.8_
@@ -147,7 +147,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - **Property 11: Possession Lab stays in range and never mutates the clean record**
     - **Validates: Requirements 7.1, 7.8**
 
-  - [ ] 5.4 Build the Possession_Lab view
+  - [x] 5.4 Build the Possession_Lab view
     - `src/views/PossessionLab.tsx`: controls, MonitorCanvas on the possessed record with the possessed segment stroked in violet from start time to onset, `src/components/VerdictMatrix.tsx` (naive / Banshee × clean / possessed), possessed channel's Witness_Card from the possessed Explanation
     - Full-width headline and `playWail()` only when Expert_Label is true asystole, naive possessed verdict is SUPPRESS and Banshee possessed verdict is RETAIN
     - Wire into `App.tsx` view tabs

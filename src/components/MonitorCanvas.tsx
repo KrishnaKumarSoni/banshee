@@ -46,7 +46,7 @@ export interface MonitorCanvasProps {
   resetKey?: number | string;
   /** When set, the cursor is pinned here (e.g. Skip → 30) and the loop is off. */
   cursorOverride?: number | null;
-  /** Possessed channel and start time. Violet stroke is added in task 5.4. */
+  /** Possessed channel and start time: that Trace is stroked violet from startSec to Onset. */
   possessed?: PossessedSegment | null;
   /** Cursor position for React state, called at most every 100 ms and on every stop. */
   onCursor?: (sec: number) => void;
@@ -155,6 +155,24 @@ export interface PathSink {
   lineTo(x: number, y: number): void;
 }
 
+/** Index of the possessed channel in `record`, or -1 when none is possessed or the name is absent. */
+export function possessedIndex(
+  record: Pick<ProcessedRecord, "channels">,
+  possessed: PossessedSegment | null | undefined,
+): number {
+  if (!possessed) return -1;
+  return record.channels.findIndex((ch) => ch.name === possessed.channel);
+}
+
+/** True when time `sec` on channel `name` lies in the possessed segment [startSec, Onset]. */
+export function inPossessedSegment(
+  name: string,
+  sec: number,
+  possessed: PossessedSegment | null | undefined,
+): boolean {
+  return !!possessed && possessed.channel === name && sec >= possessed.startSec;
+}
+
 /**
  * Write one channel's min/max-decimated trace into `sink`, one column per
  * device pixel. Each NaN run starts a new subpath (moveTo), Req 3.8.
@@ -207,6 +225,8 @@ interface Palette {
   numPanel: string;
   trace: Record<Role, string>;
   glow: Record<Role, string>;
+  possessed: string;
+  possessedGlow: string;
   mono: string;
   ui: string;
 }
@@ -224,6 +244,8 @@ const FALLBACK: Palette = {
   numPanel: "#040506",
   trace: { ECG: "#39ff6a", ABP: "#ff7a7a", PLETH: "#3fd8ff" },
   glow: { ECG: "rgba(57, 255, 106, 0.6)", ABP: "rgba(255, 122, 122, 0.45)", PLETH: "rgba(63, 216, 255, 0.6)" },
+  possessed: "#a66bff",
+  possessedGlow: "rgba(166, 107, 255, 0.6)",
   mono: '"JetBrains Mono", ui-monospace, Menlo, monospace',
   ui: '"Inter", system-ui, sans-serif',
 };
@@ -246,6 +268,8 @@ function readPalette(el: Element): Palette {
       ABP: v("--abp-glow", FALLBACK.glow.ABP),
       PLETH: v("--pleth-glow", FALLBACK.glow.PLETH),
     },
+    possessed: v("--possessed", FALLBACK.possessed),
+    possessedGlow: v("--possessed-glow", FALLBACK.possessedGlow),
     mono: v("--font-mono", FALLBACK.mono),
     ui: v("--font-ui", FALLBACK.ui),
   };
@@ -262,6 +286,8 @@ interface Layers {
   palette: Palette;
   /** Display y range per channel index, for the sweep-head dot. */
   ranges: { lo: number; hi: number }[];
+  /** Possessed segment this layer set was built for (null when clean). */
+  possessed: PossessedSegment | null;
 }
 
 function makeLayer(w: number, h: number): HTMLCanvasElement {
@@ -271,13 +297,23 @@ function makeLayer(w: number, h: number): HTMLCanvasElement {
   return c;
 }
 
-function buildLayers(record: ProcessedRecord, cssW: number, cssH: number, dpr: number, palette: Palette): Layers {
+function buildLayers(
+  record: ProcessedRecord,
+  cssW: number,
+  cssH: number,
+  dpr: number,
+  palette: Palette,
+  possessedIn: PossessedSegment | null,
+): Layers {
   const W = Math.max(1, Math.round(cssW * dpr));
   const H = Math.max(1, Math.round(cssH * dpr));
   const layout = monitorLayout(cssW, cssH, record.channels.length);
   const { traceLeft, traceRight, headerH, axisH, numLeft, rows } = layout;
   const tracesBottom = cssH - axisH;
   const x = (s: number): number => timeToX(s, layout);
+  const pIdx = possessedIndex(record, possessedIn);
+  const possessed = pIdx >= 0 ? possessedIn : null;
+  const pX = possessed ? x(possessed.startSec) : 0;
 
   // ── Background layer ────────────────────────────────────────────────
   const bg = makeLayer(W, H);
@@ -291,6 +327,16 @@ function buildLayers(record: ProcessedRecord, cssW: number, cssH: number, dpr: n
   g.fillRect(x(REFERENCE_SEGMENT.startSec), headerH, x(REFERENCE_SEGMENT.endSec) - x(REFERENCE_SEGMENT.startSec), tracesBottom - headerH);
   g.fillStyle = palette.evidence;
   g.fillRect(x(EVIDENCE_WINDOW.startSec), headerH, x(EVIDENCE_WINDOW.endSec) - x(EVIDENCE_WINDOW.startSec), tracesBottom - headerH);
+
+  // Possessed segment: a faint violet wash over that row from start time to Onset.
+  if (possessed) {
+    const r = rows[pIdx]!;
+    g.save();
+    g.fillStyle = palette.possessed;
+    g.globalAlpha = 0.07;
+    g.fillRect(pX, r.top, traceRight - pX, r.height);
+    g.restore();
+  }
 
   // Graticule: 1 s minor, 5 s major. Crisp on device pixels.
   const crisp = (v: number): number => Math.round(v * dpr) / dpr + 0.5 / dpr;
@@ -391,7 +437,8 @@ function buildLayers(record: ProcessedRecord, cssW: number, cssH: number, dpr: n
   // Row labels: channel name in trace colour, role dimmed; HR label in the panel.
   record.channels.forEach((ch, i) => {
     const r = rows[i]!;
-    const color = palette.trace[ch.role];
+    const isPossessed = i === pIdx;
+    const color = isPossessed ? palette.possessed : palette.trace[ch.role];
     const labelY = r.top + 16;
     g.save();
     g.textBaseline = "alphabetic";
@@ -404,7 +451,24 @@ function buildLayers(record: ProcessedRecord, cssW: number, cssH: number, dpr: n
     g.font = `500 10px ${palette.mono}`;
     g.letterSpacing = "0.1em";
     g.fillStyle = palette.textDim;
-    g.fillText(t(`role.${ch.role}`), traceLeft + 2 + nameW + 10, labelY);
+    const roleText = t(`role.${ch.role}`);
+    g.fillText(roleText, traceLeft + 2 + nameW + 10, labelY);
+    if (isPossessed) {
+      // Violet tag after the role, and a violet start marker across the row.
+      const roleW = g.measureText(roleText).width;
+      g.font = `700 10px ${palette.mono}`;
+      g.letterSpacing = "0.14em";
+      g.fillStyle = palette.possessed;
+      g.fillText(t("lab.matrixPossessed").toUpperCase(), traceLeft + 2 + nameW + 10 + roleW + 12, labelY);
+      g.strokeStyle = palette.possessed;
+      g.lineWidth = 1 / dpr;
+      g.setLineDash([2, 3]);
+      g.beginPath();
+      g.moveTo(crisp(pX), r.top + 2);
+      g.lineTo(crisp(pX), r.top + r.height - 2);
+      g.stroke();
+      g.setLineDash([]);
+    }
 
     g.font = `600 10px ${palette.mono}`;
     g.fillStyle = color;
@@ -431,23 +495,46 @@ function buildLayers(record: ProcessedRecord, cssW: number, cssH: number, dpr: n
     buildTracePath(p, ch.samples, layout, rows[i]!, ranges[i]!, dpr);
     return p;
   });
-  // Glow pass, then crisp pass.
-  record.channels.forEach((ch, i) => {
+  // Glow pass, then crisp pass. The possessed channel is stroked in its role
+  // colour before the start time and in violet from the start time to Onset.
+  const strokeChannel = (i: number, role: Role, glow: boolean, violet: boolean): void => {
     tg.save();
-    tg.strokeStyle = palette.glow[ch.role];
-    tg.shadowColor = palette.glow[ch.role];
-    tg.shadowBlur = 8 * dpr;
-    tg.lineWidth = ch.role === "ABP" ? 1.6 : 2;
+    if (glow) {
+      const c = violet ? palette.possessedGlow : palette.glow[role];
+      tg.strokeStyle = c;
+      tg.shadowColor = c;
+      tg.shadowBlur = 8 * dpr;
+      tg.lineWidth = violet ? 2 : role === "ABP" ? 1.6 : 2;
+    } else {
+      tg.strokeStyle = violet ? palette.possessed : palette.trace[role];
+      tg.lineWidth = violet ? 1.5 : 1.25;
+    }
     tg.stroke(paths[i]!);
     tg.restore();
-  });
-  record.channels.forEach((ch, i) => {
-    tg.strokeStyle = palette.trace[ch.role];
-    tg.lineWidth = 1.25;
-    tg.stroke(paths[i]!);
-  });
+  };
+  const clipX = (from: number, to: number): void => {
+    tg.beginPath();
+    tg.rect(from, 0, Math.max(0, to - from), cssH);
+    tg.clip();
+  };
+  for (const glow of [true, false]) {
+    record.channels.forEach((ch, i) => {
+      if (i !== pIdx) {
+        strokeChannel(i, ch.role, glow, false);
+        return;
+      }
+      tg.save();
+      clipX(0, pX);
+      strokeChannel(i, ch.role, glow, false);
+      tg.restore();
+      tg.save();
+      clipX(pX, cssW);
+      strokeChannel(i, ch.role, glow, true);
+      tg.restore();
+    });
+  }
 
-  return { bg, traces, layout, dpr, palette, ranges };
+  return { bg, traces, layout, dpr, palette, ranges, possessed };
 }
 
 // ---------------------------------------------------------------------------
@@ -505,21 +592,24 @@ function drawFrame(
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Beat ticks (engine beats the Sweep has passed).
+  // Beat ticks (engine beats the Sweep has passed). Violet inside the possessed segment.
   record.channels.forEach((ch, i) => {
     const r = rows[i]!;
-    ctx.strokeStyle = palette.trace[ch.role];
     ctx.lineWidth = 1.5;
     ctx.globalAlpha = 0.9;
-    ctx.beginPath();
     const y0 = r.top + r.height * 0.15;
     const y1 = r.top + r.height * 0.21;
-    for (const b of visibleTicks(beats[ch.name] ?? [], cursor)) {
-      const bx = timeToX(b, layout);
-      ctx.moveTo(bx, y0);
-      ctx.lineTo(bx, y1);
+    for (const violet of [false, true]) {
+      ctx.strokeStyle = violet ? palette.possessed : palette.trace[ch.role];
+      ctx.beginPath();
+      for (const b of visibleTicks(beats[ch.name] ?? [], cursor)) {
+        if (inPossessedSegment(ch.name, b, L.possessed) !== violet) continue;
+        const bx = timeToX(b, layout);
+        ctx.moveTo(bx, y0);
+        ctx.lineTo(bx, y1);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
     ctx.globalAlpha = 1;
   });
 
@@ -535,10 +625,11 @@ function drawFrame(
       const rg = L.ranges[i]!;
       const f = Math.min(1.04, Math.max(-0.04, (v - rg.lo) / (rg.hi - rg.lo)));
       const y = r.traceBottom - f * (r.traceBottom - r.traceTop);
+      const violet = inPossessedSegment(ch.name, cursor, L.possessed);
       ctx.save();
-      ctx.fillStyle = palette.trace[ch.role];
+      ctx.fillStyle = violet ? palette.possessed : palette.trace[ch.role];
       if (!reducedMotion) {
-        ctx.shadowColor = palette.glow[ch.role];
+        ctx.shadowColor = violet ? palette.possessedGlow : palette.glow[ch.role];
         ctx.shadowBlur = 10 * dpr;
       }
       ctx.beginPath();
@@ -557,12 +648,13 @@ function drawFrame(
     const size = Math.round(Math.min(64, Math.max(22, r.height * 0.46, 0)));
     const sizeCapped = Math.min(size, Math.round(panelW * 0.4));
     const baseY = r.top + r.height * 0.5 + sizeCapped * 0.36 + 6;
+    const violet = inPossessedSegment(ch.name, cursor, L.possessed);
     ctx.save();
     ctx.textAlign = "right";
     ctx.textBaseline = "alphabetic";
     ctx.font = `600 ${sizeCapped}px ${palette.mono}`;
-    ctx.fillStyle = palette.trace[ch.role];
-    ctx.shadowColor = palette.glow[ch.role];
+    ctx.fillStyle = violet ? palette.possessed : palette.trace[ch.role];
+    ctx.shadowColor = violet ? palette.possessedGlow : palette.glow[ch.role];
     ctx.shadowBlur = 6 * dpr;
     ctx.globalAlpha = hr === null ? 0.55 : 1;
     ctx.fillText(text, layout.width - 14, baseY);
@@ -600,7 +692,9 @@ interface Size {
 }
 
 export function MonitorCanvas(props: MonitorCanvasProps): JSX.Element {
-  const { record, beats, playing, speed, resetKey, cursorOverride = null, onCursor, onOnset } = props;
+  const { record, beats, playing, speed, resetKey, cursorOverride = null, possessed = null, onCursor, onOnset } = props;
+  const possessedChannel = possessed?.channel ?? null;
+  const possessedStart = possessed?.startSec ?? null;
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layersRef = useRef<Layers | null>(null);
@@ -675,13 +769,18 @@ export function MonitorCanvas(props: MonitorCanvasProps): JSX.Element {
     if (!canvas || !size) return;
     canvas.width = Math.max(1, Math.round(size.w * size.dpr));
     canvas.height = Math.max(1, Math.round(size.h * size.dpr));
-    layersRef.current = buildLayers(record, size.w, size.h, size.dpr, readPalette(canvas));
+    const seg =
+      possessedChannel !== null && possessedStart !== null ? { channel: possessedChannel, startSec: possessedStart } : null;
+    layersRef.current = buildLayers(record, size.w, size.h, size.dpr, readPalette(canvas), seg);
     paintRef.current();
-  }, [record, size, fontsTick]);
+  }, [record, size, fontsTick, possessedChannel, possessedStart]);
 
-  // Restart.
+  // Restart. A pinned cursor (Skip, the static Lab monitor) survives a record change.
+  const overrideRef = useRef(cursorOverride);
+  overrideRef.current = cursorOverride;
   useEffect(() => {
-    cursorRef.current = 0;
+    const pin = overrideRef.current;
+    cursorRef.current = pin === null ? 0 : Math.min(ONSET_SEC, Math.max(0, pin));
     onsetFiredRef.current = false;
     commitRef.current(true);
     paintRef.current();

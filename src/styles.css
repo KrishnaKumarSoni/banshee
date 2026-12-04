@@ -1398,3 +1398,369 @@ button {
     margin-left: 0;
   }
 }
+
+/* ── Possession controls (Lab side column) ─────────────────────────── */
+
+.possess {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.possess-body,
+.possess-ghost {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.possess-ghost {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.possess-ghost:disabled {
+  opacity: 0.55;
+}
+
+.possess-ghost > legend {
+  padding: 0 var(--space-1);
+}
+
+.possess-channel select {
+  font-size: var(--fs-sm);
+}
+
+.possess-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.possess-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.possess-families {
+  flex-wrap: wrap;
+  margin-left: 0;
+  align-self: flex-start;
+}
+
+.possess-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label readout"
+    "input input";
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.possess-slider > label {
+  grid-area: label;
+}
+
+.possess-slider > input {
+  grid-area: input;
+  width: 100%;
+  margin: 0;
+  /* Neutral: violet is reserved for possessed channels (Req 13.2). */
+  accent-color: var(--text);
+}
+
+.possess-readout {
+  grid-area: readout;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.possess-seed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.possess-seed-value {
+  flex: 1 1 auto;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.possess-body:disabled .ctl,
+.possess-body:disabled select,
+.possess-body:disabled input {
+  cursor: default;
+}
+
+/* ── Possession_Lab (scene 3) ──────────────────────────────────────
+ * Picker + controls | Monitor + 2×2 matrix | Possessed witness case file.
+ * When the naive filter silences a real arrest, a full-width alarm headline
+ * takes the top row. No page scroll at 1920x1080.
+ */
+
+.lab {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) var(--report-col);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "side centre report";
+  gap: var(--space-4);
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.lab[data-headline="true"] {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "headline headline headline"
+    "side centre report";
+}
+
+.lab-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  min-width: 0;
+}
+
+.lab-side > .picker {
+  flex: 1 1 0;
+  min-height: 140px;
+}
+
+.lab-side > .possess {
+  flex: none;
+}
+
+.lab-side > .ward-error {
+  flex: 1 1 0;
+}
+
+.lab-centre {
+  grid-area: centre;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "status" "banner" "monitor" "matrix";
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-height: 0;
+  min-width: 0;
+}
+
+.lab-centre > .ward-status {
+  grid-area: status;
+}
+
+.lab-centre > .ward-banner {
+  grid-area: banner;
+}
+
+.lab-centre > .ward-monitor {
+  grid-area: monitor;
+}
+
+.lab-centre > .matrix {
+  grid-area: matrix;
+}
+
+.lab-report {
+  grid-area: report;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.lab-status-possession {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--possessed);
+  text-shadow: 0 0 10px var(--possessed-glow);
+  white-space: nowrap;
+}
+
+.role-chip.is-possessed {
+  color: var(--possessed);
+  box-shadow: 0 0 8px var(--possessed-glow);
+}
+
+/* Full-width headline: a filled alarm block with a text label. Black on --alarm ≈ 5.5:1. */
+.lab-headline {
+  grid-area: headline;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--alarm);
+  border-radius: var(--radius);
+  background: var(--alarm);
+  color: #000;
+  box-shadow: 0 0 36px var(--alarm-glow);
+  animation: case-reveal var(--dur-reveal) var(--ease-out) both;
+}
+
+.lab-headline-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lab-headline-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.lab-headline-chips {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-headline-chip {
+  padding: 1px var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.lab-headline-chip.is-banshee {
+  background: #000;
+  color: var(--alarm);
+  border-color: #000;
+}
+
+/* ── VerdictMatrix (2×2 naive / Banshee × clean / possessed) ───────── */
+
+.matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--space-2);
+}
+
+.matrix-corner,
+.matrix-row {
+  width: 150px;
+}
+
+.matrix-col {
+  padding: 0 var(--space-1);
+  text-align: left;
+  font-weight: 700;
+}
+
+.matrix-col-possessed {
+  color: var(--possessed);
+  box-shadow: inset 0 -2px 0 var(--possessed);
+}
+
+.matrix-col-possessed > span:first-child {
+  margin-right: var(--space-3);
+}
+
+.matrix-caption {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--possessed);
+}
+
+.matrix-row {
+  padding: 0 var(--space-2);
+  text-align: left;
+  vertical-align: middle;
+  color: var(--text);
+}
+
+.matrix-row-banshee {
+  font-size: var(--fs-md);
+}
+
+.matrix-cell {
+  vertical-align: top;
+  padding: 0;
+}
+
+.matrix-cell-possessed {
+  border-left: 2px solid var(--possessed);
+  padding-left: var(--space-2);
+}
+
+.matrix-banner .verdict-label {
+  font-size: var(--fs-md);
+}
+
+.matrix-pending {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--panel-border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+}
+
+.matrix-error {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Possessed witness card: violet replaces the role accent. */
+.witness-card.is-possessed {
+  color: var(--possessed);
+  border-color: rgba(166, 107, 255, 0.45);
+  border-left-color: var(--possessed);
+  box-shadow: 0 0 18px rgba(166, 107, 255, 0.18);
+}
+
+.witness-card.is-possessed .witness-name {
+  color: var(--possessed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-headline {
+    animation: none;
+  }
+}
+
+@media (max-width: 1440px) {
+  .lab {
+    grid-template-columns: 260px minmax(0, 1fr) var(--report-col);
+    gap: var(--space-3);
+  }
+  .lab-headline-text {
+    font-size: var(--fs-lg);
+  }
+  .matrix-corner,
+  .matrix-row {
+    width: 110px;
+  }
+}
