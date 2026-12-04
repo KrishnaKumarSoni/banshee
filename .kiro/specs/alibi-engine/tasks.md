@@ -108,12 +108,12 @@ Safety rule for every task: when a property or the bench FN check fails, make th
 - [x] 6. Checkpoint: run `npm test` and `npm run datacheck`
   - Ensure all tests pass and no true alarm is SUPPRESSed on clean data, ask the user if questions arise.
 
-- [ ] 7. Grid possessions
-  - [ ] 7.1 Implement `src/engine/possess.ts` with Disconnect, Noise, Freeze, Ghost_Pulse and `GRID_POSSESSIONS`
+- [x] 7. Grid possessions
+  - [x] 7.1 Implement `src/engine/possess.ts` with Disconnect, Noise, Freeze, Ghost_Pulse and `GRID_POSSESSIONS`
     - Pure, input unchanged; only target channel from start to Onset changes; sample counts kept; all randomness from Seeded_RNG
     - Noise amplitude ∝ strength × Reference_Segment amplitude; Ghost_Pulse takes `{rateBpm, jitter}` (jitter 0 periodic for now)
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.10, 10.11_
-  - [ ]* 7.2 Write property test for possession purity and locality
+  - [-]* 7.2 Write property test for possession purity and locality
     - **Property 13: Possession purity and locality**
     - **Validates: Requirements 10.2, 10.3**
   - [ ]* 7.3 Write property test that Ghost_Pulse jitter 0 is periodic
@@ -121,13 +121,13 @@ Safety rule for every task: when a property or the bench FN check fails, make th
     - **Validates: Requirements 10.8**
 
 - [ ] 8. Metrics and benchmark CLI
-  - [ ] 8.1 Implement `src/engine/metrics.ts` (`computeMetrics`)
+  - [x] 8.1 Implement `src/engine/metrics.ts` (`computeMetrics`)
     - TP/FN/TN/FP, false alarms caught, true alarms missed, PhysioNet score; null on zero denominator
     - _Requirements: 11.1, 11.2, 11.3_
   - [ ]* 8.2 Write property test for the metrics counting invariant
     - **Property 15: Metrics counting invariant**
     - **Validates: Requirements 11.4**
-  - [ ] 8.3 Implement `scripts/bench.ts` (`npm run bench`)
+  - [-] 8.3 Implement `scripts/bench.ts` (`npm run bench`)
     - 122 records × 5 conditions (clean + 4 grid possessions, Assumption 10 params) for Banshee and Naive_Filter
     - FN sweep (Assumption 11): every grid possession × every channel × every true alarm at starts Onset-30, -16, -8 s
     - Write `public/results/benchmark.json` (per record/condition verdicts + rule; per split/condition metrics; sweep attack count and offenders); deterministic except `generatedAt`

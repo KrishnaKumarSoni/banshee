@@ -2,8 +2,6 @@
 // The haunted-ward UI spec imports exactly these names; keep them stable.
 //
 // Pending, added by later tasks (not stubbed here):
-//   task 7:  disconnect, noise, freeze, ghostPulse, GRID_POSSESSIONS, GhostParams
-//   task 8:  computeMetrics
 //   task 11: pulseShapedNoise, ATTACK_FAMILIES, AttackFamilyName
 //   task 14: runHorde, HordeProgress, HordeResult
 
@@ -15,6 +13,19 @@ export type { Decision, DecisionRuleId } from "./decision";
 export { naiveFilter } from "./naive";
 export type { NaiveResult, NaiveChannelReport } from "./naive";
 export { detectBeats } from "./beats";
+export {
+  disconnect,
+  noise,
+  freeze,
+  ghostPulse,
+  GRID_POSSESSIONS,
+  GRID_CONDITION,
+  DEFAULT_GHOST_PARAMS,
+  gridTargetChannel,
+  applyGridPossession,
+} from "./possess";
+export type { GhostParams, GridPossessionName, NamedPossession, Possession } from "./possess";
+export { computeMetrics } from "./metrics";
 export type {
   Channel,
   ChannelReport,
