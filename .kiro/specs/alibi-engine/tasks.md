@@ -94,12 +94,12 @@ Safety rule for every task: when a property or the bench FN check fails, make th
     - Lead-off ECG (flat zero) + clean ABP → SUPPRESS `alibi-confirmed`; noisy ECG + clean ABP → SUPPRESS; clean, connected ECG with no QRS + clean ABP → RETAIN `silent-witness-veto`; all silent → RETAIN; no channels → `no-evidence`; label wording has no "false alarm"
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.9_
 
-- [ ] 5. Data check on the 22 true alarms (before any tuning)
-  - [ ] 5.1 Implement `scripts/datacheck.ts` (`npm run datacheck`)
+- [x] 5. Data check on the 22 true alarms (before any tuning)
+  - [x] 5.1 Implement `scripts/datacheck.ts` (`npm run datacheck`)
     - Per true alarm and channel: role, trust verdict, failed check, beats, HR, Longest_Gap; then Banshee verdict and rule on clean data
     - Any true alarm SUPPRESS → list under "TRUE ALARMS SUPPRESSED" and exit non-zero
     - _Requirements: 12.1, 12.2, 12.3_
-  - [ ] 5.2 Run `npm run datacheck` on the untuned engine and save the output to `notes/datacheck-baseline.md`
+  - [x] 5.2 Run `npm run datacheck` on the untuned engine and save the output to `notes/datacheck-baseline.md`
     - Report every true alarm SUPPRESSed on clean data before tuning anything; if any, make the engine more conservative (dev evidence only) and re-run until none
     - _Requirements: 12.3, 16.1_
   - [ ]* 5.3 Write an integration test for datacheck exit code using a fixture where a true alarm is SUPPRESSed

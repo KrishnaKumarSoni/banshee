@@ -217,6 +217,37 @@
         "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
         "timestamp": 1796364788730
       }
+    ],
+    "5.1 Implement `scripts/datacheck.ts` (`npm run datacheck`)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364798345
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364872714
+      }
+    ],
+    "5.2 Run `npm run datacheck` on the untuned engine and save the output to `notes/datacheck-baseline.md`": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364872814
+      },
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364911414
+      }
+    ],
+    "5. Data check on the 22 true alarms (before any tuning)": [
+      {
+        "executionId": "d4115ef7-4c71-4944-8128-2e9ee1ef4821",
+        "chatSessionId": "sess_05586900-e0d8-47c2-81f9-a71d4fd3b1bb",
+        "timestamp": 1796364911417
+      }
     ]
   }
 }
