@@ -45,6 +45,7 @@ function recordingAudio(log: string[]): GuidedAudio {
   return {
     stopAll: () => log.push("stopAll"),
     playAlarmTone: () => log.push("alarm"),
+    stopAlarmTone: () => log.push("stopAlarm"),
     playWail: () => log.push("wail"),
   };
 }
@@ -130,6 +131,7 @@ describe("Verdict_Step and Reasoning_Step on the Default_Case (SUPPRESS)", () =>
     expect(host.querySelector(".verdict-label")?.textContent).toContain(DISPLAY_LABELS.SUPPRESS);
     expect(host.querySelector(".verdict-icon")?.getAttribute("aria-label")).toBe(t("guided.verdict.iconSuppress"));
     expect(log).not.toContain("wail");
+    expect(log).toContain("stopAlarm");
 
     // Verdict and Reason_Line announced through the Live_Region (Req 16.3).
     await wait(ANNOUNCE_DELAY_MS + 20);
@@ -183,6 +185,7 @@ describe("Verdict_Step on a chosen asystole recording (RETAIN)", () => {
     expect(host.querySelector("h1.verdict-headline")?.textContent).toBe("Alarm stays on");
     expect(host.querySelector(".verdict-label")?.textContent).toContain(DISPLAY_LABELS.RETAIN);
     expect(log.filter((l) => l === "wail")).toHaveLength(1);
+    expect(log).not.toContain("stopAlarm");
   });
 });
 

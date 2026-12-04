@@ -38,7 +38,7 @@ import { sensorName } from "./vocabulary";
 import "./guided.css";
 
 /** The sounds the story plays. Play calls are optional so a stand-in can stay silent. */
-export type GuidedAudio = Pick<AudioEngine, "stopAll"> & Partial<Pick<AudioEngine, "playAlarmTone" | "playWail">>;
+export type GuidedAudio = Pick<AudioEngine, "stopAll"> & Partial<Pick<AudioEngine, "playAlarmTone" | "stopAlarmTone" | "playWail">>;
 
 export interface GuidedStoryProps {
   guided: GuidedState;
@@ -192,8 +192,9 @@ export function GuidedStory({
     if (step !== "verdict" || explanation === null || verdict === null) return;
     const sinks = arrivalSinks.current;
     sinks.announce(t("guided.verdict.announce", { headline: verdictHeadline(verdict), reason: reasonLine(explanation).text }));
-    // The Banshee_Wail sounds only on RETAIN (Req 4.9, 19.2).
+    // The Banshee_Wail sounds only on RETAIN (Req 4.9, 19.2); SUPPRESS ends the alarm tone, as in the Ward.
     if (verdict === "RETAIN") sinks.audio.playWail?.();
+    else sinks.audio.stopAlarmTone?.();
   }, [step, explanation, verdict]);
 
   // "Check again" restarts the same recording from the replay, in silence (Req 3.10, A4.4, 19.3).
@@ -237,6 +238,7 @@ export function GuidedStory({
       // The Fault_Explanation names the new or unchanged Verdict_Headline itself.
       announce(text);
       if (run.verdict === "RETAIN") audio.playWail?.();
+      else audio.stopAlarmTone?.();
     },
     [story, audio, dispatch, announce],
   );

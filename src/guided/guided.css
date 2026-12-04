@@ -253,6 +253,12 @@
   outline-offset: 4px;
 }
 
+/* Script-focused targets (the verdict headline) are not keyboard stops; a ring
+ * there reads as a selection box. Buttons, selects and links keep :focus-visible. */
+.guided [tabindex="-1"]:focus {
+  outline: none;
+}
+
 .problem-status {
   display: grid;
   gap: var(--space-1);
