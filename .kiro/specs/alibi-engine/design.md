@@ -114,7 +114,7 @@ Rules, evaluated in priority order (first match wins):
 3. **Alibi confirmed**: the veto is not triggered, and at least 1 Trusted_Witness has Full_Coverage (`longestGap < 4.0 s`) → `SUPPRESS`, rule `alibi-confirmed`, naming every covering witness (7.3).
 4. **No alibi**: otherwise → `RETAIN`, rule `no-trustworthy-alibi` (7.4).
 
-Per-channel computation that throws or yields non-finite → that channel untrusted, reason recorded (7.6). Reads only ≤ Onset samples (7.7). Deterministic (7.8). Display labels fixed; never the words "false alarm" (7.9). Every verdict carries exactly one Channel_Report per input channel in order, plus a non-empty Decision_Rule (8.1, 8.2).
+Per-channel computation that throws or yields non-finite → that channel untrusted, reason recorded (7.6). Reads only ≤ Onset samples (7.7). Deterministic (7.8). Display labels are fixed and exported as `export const DISPLAY_LABELS: Record<Verdict, string>`; never the words "false alarm" (7.9). Every verdict carries exactly one Channel_Report per input channel in order, plus a non-empty Decision_Rule (8.1, 8.2).
 
 ### Naive_Filter (`naive.ts`) — Req 9
 
@@ -157,11 +157,13 @@ runHorde(opts: {
   onBatch: (p: HordeProgress) => void,
   shouldCancel?: () => boolean,
 }): Promise<HordeResult>
-// HordeProgress = { attacksTried, trueAlarmsSilenced, p2Violations, counterexamples }
+// HordeProgress = { attacksTried, trueAlarmsSilenced, p2Violations, counterexamples,
+//                   perFamily: Record<AttackFamilyName, number> }   // attacks tried per family (UI shows it)
+// AttackFamilyName = "disconnect" | "noise" | "freeze" | "ghostPulse" | "pulseShapedNoise"
 ```
 - Generates attacks via shared fast-check generators over all 5 families, every channel, startSec ∈ [Onset-30, Onset], strength ∈ [0,1], rate ∈ [30,200], jitter ∈ [0,0.20], seeds (14.2).
 - Checks P1 on true alarms, and P2 on every record for the attacked channel (14.3).
-- Yields between batches; default batch < 100 ms (14.5). Cancels after current batch (14.6). "no counterexample found in X attacks" when clean (14.7). Deterministic for same inputs (14.8). No DOM (14.9).
+- Yields between batches with a **macrotask** (`await new Promise(r => setTimeout(r, 0))`), so a Web Worker can receive a stop message; default batch < 100 ms (14.5). Cancels after current batch (14.6). "no counterexample found in X attacks" when clean (14.7). Deterministic for same inputs (14.8). No DOM (14.9).
 
 ### Benchmark_CLI (`scripts/bench.ts`) — Req 13
 
@@ -170,7 +172,12 @@ runHorde(opts: {
 - Reports Silent_Witness_Veto dev cost: dev false alarms RETAIN via `silent-witness-veto` that would be SUPPRESS without it (13.4).
 - Prints dev/test separately, "0 of N true alarms missed" phrasing, research-prototype disclaimer; forbids "safe"/"proven"/"false alarm" in labels (13.5, 13.8).
 - **Exits non-zero if any true alarm is SUPPRESS under any condition or in the FN sweep**, printing record+condition+possession params (13.6).
-- Writes `public/results/benchmark.json`; two runs identical except `generatedAt` (13.2, 13.7).
+- Writes `public/results/benchmark.json`; two runs identical except `generatedAt` (13.2, 13.7). It includes `vetoCost: { dev: number, byRole: { ECG: number, ABP: number, PLETH: number } }` for the UI grid.
+
+### Public API (`src/engine/index.ts`), consumed by the `haunted-ward` UI spec
+Values: `decode`, `decide`, `naiveFilter`, `detectBeats`, `DISPLAY_LABELS`, `disconnect`, `noise`, `freeze`, `ghostPulse`, `pulseShapedNoise`, `GRID_POSSESSIONS`, `ATTACK_FAMILIES`, `computeMetrics`, `runHorde`, plus the constants (Onset, fs, windows).
+Types: `ProcessedRecord`, `Channel`, `EngineInput`, `Verdict`, `ChannelReport`, `DecisionRule`, `Explanation`, `HordeProgress`, `HordeResult`, `GhostParams`, `AttackFamilyName`.
+Keep these names stable: the UI imports exactly these.
 
 ### Data_Check_CLI (`scripts/datacheck.ts`) — Req 12
 
@@ -222,7 +229,7 @@ interface Channel { name: string; role: Role; samples: Float64Array; } // NaN = 
 interface ProcessedRecord { recordId: string; label: boolean; split: "dev"|"test"; fs: 125; channels: Channel[]; }
 interface EngineInput { recordId: string; channels: Channel[]; }  // what decide() sees: never label/split
 interface ChannelReport { name: string; role: Role; trusted: boolean; silentWitness: boolean;
-  failedCheck: number|null; failedCheckName: string|null;
+  failedCheck: number|null; failedCheckName: string|null; failureDetail?: string;
   beatsFound: number; heartRateBpm: number|null; longestGapSec: number; }
 interface DecisionRule { id: string; text: string; }
 interface Explanation { channelReports: ChannelReport[]; rule: DecisionRule; }
