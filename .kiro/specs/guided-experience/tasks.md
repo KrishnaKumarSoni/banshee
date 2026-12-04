@@ -66,7 +66,7 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - jsdom from initial state: through the Expert_Mode_Control reach Ward (record picker, replay speeds), Possession Lab (naive comparison, full parameters), Verification Grid, Horde, and close back to the same story state
     - **Validates: Requirements 15.2, 15.3, 15.4, 15.8**
 
-- [x] 5. Replay, alarm and investigation
+- [ ] 5. Replay, alarm and investigation
   - [x] 5.1 Build `ReplayStep`, `InvestigationStep`, `Annotations.tsx`, `LiveRegion.tsx`
     - Compose `MonitorCanvas` at 6× (30 s in 5.0 s), alarm "Heart stopped" / ASYSTOLE with tone at Onset, per-sensor results paced by `STORY_TIMELINE`, HTML annotation overlay with text plus shape, canvas text alternative, "Skip to verdict" reaching the same end state and audio
     - Live_Region: "Alarm: heart stopped" once, verdict and fault announcements
@@ -74,10 +74,22 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
   - [ ]* 5.2 Write unit tests for phase order, Skip and the Live_Region
     - Fake timers; alarm announced once; Skip end state equals unskipped
     - _Requirements: 3.1, 3.9, 16.3, 16.4_
+  - [ ] 5.3 Amendment A rework of built screens
+    - Reword guided copy in `src/strings.ts` to drop Staging_Words ("story", "guided", "demo", "scene", "walkthrough", "let's", "imagine", "step N of M"); internal identifiers stay out of visible text, accessible names and titles
+    - Reword `hotkeys.scene1`-`hotkeys.scene4` by content (e.g. "1 Pulse on another sensor", "2 Every sensor silent", "3 Fault on a true alarm", "4 Results and stress test")
+    - Landing primary control "Play the alarm" becomes "Check this alarm" (still unlocks Web Audio in the same gesture and starts the replay); "Skip to verdict" kept
+    - Provenance line on the landing view: Selected_Record id, its sensors by Plain_Term, "Real ICU recording, PhysioNet/Computing in Cardiology Challenge 2015"; Default_Case gets no badge or highlight
+    - Replay label "Replaying the real 30 seconds before the alarm, at 6× speed" while the replay runs
+    - Scrub rendered copy in `ProblemStep`, `ReplayStep`, `InvestigationStep`, `Annotations`, `LiveRegion` and `ExpertMode` for Staging_Words
+    - _Requirements: A1, A2.1, A2.5, A4, A6_
+  - [ ] 5.4 Write property test: no staging words
+    - **Property 9: No staging words** (required)
+    - `src/guided/__tests__/stagingWords.property.test.ts`, fast-check ≥100 runs: every UI_String in `src/strings.ts` (every tag) and the rendered DOM text, accessible names and titles of the default view contain no Staging_Words (case-insensitive whole words) and no "step N of M"
+    - **Validates: Requirements A1.1, A1.3, A1.4**
 
 - [ ] 6. Verdict, reasoning, terms and Expert_Reveal
-  - [~] 6.1 Build `VerdictStep`, `ReasoningStep`, `TermChip.tsx`, `Toggletip.tsx`, `ExpertReveal`
-    - Verdict_Headline as largest text, Reason_Line, Display_Label secondary, icon plus colour, wail only on RETAIN; reasoning rows in Explanation order with alibi row marked; toggletips by click/tap/Enter/Space, Escape and outside click close and return focus, `aria-describedby`, kept in viewport; "What did the experts say?" as a separate panel; "Replay" control
+  - [-] 6.1 Build `VerdictStep`, `ReasoningStep`, `TermChip.tsx`, `Toggletip.tsx`, `ExpertReveal`
+    - Verdict_Headline as largest text, Reason_Line, Display_Label secondary, icon plus colour, wail only on RETAIN; reasoning rows in Explanation order with alibi row marked; toggletips by click/tap/Enter/Space, Escape and outside click close and return focus, `aria-describedby`, kept in viewport; "What did the experts say?" as a separate panel; "Replay" control (superseded copy: see 6.4)
     - _Requirements: 3.6, 3.10, 4.1-4.9, 5.2, 5.6, 5.7, 6.1-6.6, 8.1-8.4, 12.1-12.5, 16.3_
   - [~] 6.2 Write property test: expert label never visible before the verdict
     - **Property 5 (P-G5): Expert label is invisible before the verdict**
@@ -85,15 +97,31 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     - **Validates: Requirements 12.1, 12.6**
   - [ ]* 6.3 Write unit tests for Term_Definition toggletips
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
+  - [ ] 6.4 Add "Check again" and live timing
+    - Restart control labelled "Check again" (replaces "Replay"); restarts the check for the Selected_Record and stops sound
+    - `src/guided/liveTiming.ts`: `timedAnalyse(key, run)` measures `performance.now()` around the first un-memoised `analyse`/`analysePossessed` call per key (`recordId` + fault config or `clean`); repeat calls return the first measurement
+    - Verdict view shows "Analysed in your browser in N ms · S samples"; S is the sum of channel `samples.length` (faulted record when a fault is applied); no constant or stored value
+    - _Requirements: A4.4, A5.1, A5.2, A5.3_
+  - [ ] 6.5 Write unit test for live timing
+    - Stubbed `performance.now()` and two records of different length: N equals the stubbed elapsed time of the first call, repeat calls keep it, S differs per record and equals the summed sample count
+    - _Requirements: A5.3_
 
-- [ ] 7. Challenge_Step and real cardiac arrest
-  - [~] 7.1 Build `ChallengeStep` and `RealArrestControl`
-    - Four Guided_Faults with technical labels, Fault_Target preselected by `faultTarget`, channel picker by Plain_Term, `PossessionConfig` from `GRID_CONDITION` through `analysePossessed`, result within 1.0 s, violet trace with "Faulted: <name>" text, "Reset", wail on RETAIN, lay safety sentence within 1.0 s of the verdict
-    - "Now watch a real cardiac arrest" via `verifyArrest`, same story order and timing, return to the Default_Case, hidden with a message when unavailable
-    - _Requirements: 3.7, 10.1-10.10, 11.10, 14.1-14.6, 20.2_
-  - [ ]* 7.2 Write unit tests for faults and the arrest step
-    - Clean record unchanged after a fault; Reset restores clean verdict
-    - _Requirements: 10.7, 10.8, 14.3_
+- [ ] 7. Challenge_Step, recording picker and any-record flow
+  - [ ] 7.1 Build `ChallengeStep` and `RecordPicker`
+    - `ChallengeStep`: "Try to fool Banshee" with the four Guided_Faults and technical labels, Fault_Target preselected by `faultTarget`, channel picker by Plain_Term, `PossessionConfig` from `GRID_CONDITION` through `analysePossessed`, result within 1.0 s, violet trace with "Faulted: <name>" text, "Reset", wail on RETAIN, lay safety sentence within 1.0 s of the verdict
+    - No `RealArrestControl` and no "Now watch a real cardiac arrest" control (Req 14 withdrawn); `verifyArrest` stays as a pure tested function with no UI caller
+    - `src/guided/RecordPicker.tsx`: native `<select>` labelled "Choose a recording", every manifest record in manifest order with its id and one chip per sensor by Plain_Term; never reads or shows label or split; "Random recording" picks `manifest[seed % n]` with a seed hashed from the click (`event.timeStamp` mixed with `performance.now()`)
+    - `src/state.ts`: replace `storyCase` with `caseId` and `guided/switchCase` with `guided/selectRecord(id)`, which resets to the landing state (`problem`, phase 0, no fault, reveal closed, `verifying`) and loads the record lazily; `verifyDefault` supplies only the initial `caseId`
+    - Any manifest record runs end to end: replay, alarm, per-sensor checks with Annotations, verdict, reasons, Challenge_Step and Expert_Reveal, showing the engine's verdict as returned (including RETAIN on non-asystole labels)
+    - Expert Mode hotkey `2`: pick the first record in manifest order whose manifest label is true, with no `verifyArrest` call
+    - _Requirements: 3.7, 10.1-10.10, 11.10, 20.2, A2.2, A2.3, A2.4, A2.5, A3.1, A3.2, A7.1, A7.2, A7.3, A8.1, A8.2_
+  - [ ]* 7.2 Write unit tests for faults, record selection and hotkey 2
+    - Clean record unchanged after a fault; Reset restores clean verdict; `guided/selectRecord` resets state; picker shows no label or split; hotkey `2` picks the first label-true record and never calls `verifyArrest`
+    - _Requirements: 10.7, 10.8, A2.2, A7.3_
+  - [ ] 7.3 Write property test: templates complete for every manifest record
+    - **Property 10: Templates complete for every manifest record** (required)
+    - `src/guided/__tests__/templates.property.test.ts`, fast-check ≥100 runs over the manifest's channel combinations (1-4 channels, any ECG/ABP/PLETH mix), all Verdicts and all Decision_Rule ids, generated Channel_Report fields including null heart rate and missing alibi; every filled Reason_Line, summary Annotation, Reasoning_Step sentence, Fault_Explanation and Expert_Reveal has every slot filled and no empty slot, "undefined", "null" or "NaN"
+    - **Validates: Requirements A3.1, A3.2, A3.3**
 
 - [ ] 8. Polish: motion, accessibility paths, layout and audio
   - [~] 8.1 Apply design-quality rules to the guided screens
@@ -106,14 +134,16 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
 
 - [~] 9. Final checkpoint: tests, build, walkthrough and interface review
   - `npm test`, `npm run build` and `npm run bench` pass; `git diff` on `src/engine/` is empty from this work
-  - Write `notes/guided-walkthrough.md`: what a first-time viewer sees and reads at 5, 10, 20 and 30 seconds, judged against the acceptance criterion (problem, solution, outcome, safety mechanism understood); include the four-question hallway script (Req 20.4)
+  - Write `notes/guided-walkthrough.md`: what a first-time viewer sees and reads at 5, 10, 20 and 30 seconds, on the default recording and on one other real recording chosen with the Recording_Picker, judged against the acceptance criterion (problem, solution, outcome, safety mechanism understood); include the four-question hallway script (Req 20.4)
   - Run a better-interface review of every guided screen against `.kiro/steering/design-quality.md` (checklist, keyboard-only then screen-reader walk, severity escalation); fix every Critical/High finding before closing and record the findings in the walkthrough note
+  - Final report includes one real engine output (verdict, Reason_Line, timing line) for a non-default recording
   - Ensure all tests pass, ask the user if questions arise.
-  - _Requirements: 9.6, 18.7, 20.1, 20.2, 20.4, OA_
+  - _Requirements: 9.6, 18.7, 20.1, 20.2, 20.4, OA, A3.1, A9.1_
 
 ## Notes
 
-- Tasks marked `*` are optional. Required tests: Properties 1-5 (tasks 3.2, 3.3, 3.4, 2.2, 6.2, fast-check, ≥100 runs, tagged `// Feature: guided-experience, Property N: <text>`) and the Expert_Mode reachability test (4.2).
+- Tasks marked `*` are optional. Required tests: Properties 1-5, 9 and 10 (tasks 3.2, 3.3, 3.4, 2.2, 6.2, 5.4, 7.3, fast-check, ≥100 runs, tagged `// Feature: guided-experience, Property N: <text>`), the Expert_Mode reachability test (4.2) and the live-timing unit test (6.5).
+- Amendment A (product owner, 19:50 IST) wins over earlier copy: "Check this alarm", "Check again", no Staging_Words, no real-arrest control.
 - A failing property is fixed in UI code. Never weaken a property, generator or range.
 - Never "false alarm" in a Banshee verdict, reason, annotation or fault explanation; never "safe" or "proven".
 - Hallway test runs (Req 20.5) are manual and not tasks.
@@ -128,11 +158,13 @@ Build the Guided_Story in TypeScript (Vite + React, strict) as a presentation la
     { "id": 2, "tasks": ["2.2", "3.1"] },
     { "id": 3, "tasks": ["3.2", "3.3", "3.4", "3.5", "4.1"] },
     { "id": 4, "tasks": ["4.2", "5.1"] },
-    { "id": 5, "tasks": ["5.2", "6.1"] },
-    { "id": 6, "tasks": ["6.2", "6.3", "7.1"] },
-    { "id": 7, "tasks": ["7.2", "8.1"] },
-    { "id": 8, "tasks": ["8.2"] },
-    { "id": 9, "tasks": ["9"] }
+    { "id": 5, "tasks": ["5.2", "5.3"] },
+    { "id": 6, "tasks": ["5.4", "6.1"] },
+    { "id": 7, "tasks": ["6.2", "6.3", "6.4"] },
+    { "id": 8, "tasks": ["6.5", "7.1"] },
+    { "id": 9, "tasks": ["7.2", "7.3", "8.1"] },
+    { "id": 10, "tasks": ["8.2"] },
+    { "id": 11, "tasks": ["9"] }
   ]
 }
 ```

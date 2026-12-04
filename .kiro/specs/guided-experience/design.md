@@ -234,3 +234,62 @@ Critically‑damped default: `--ease-spring: cubic-bezier(0.33, 1, 0.68, 1)` at 
 3. **requirements.md left unchanged.** Reviewed against the engine API, the benchmark and the 16 s budget; found no contradiction. Assumptions 1–2 match `src/engine/index.ts` exports and `DecisionRuleId`; the budget in Req 3.6/3.8 (≤16 s from Play_Control) is consistent with the orchestrator's 16–20 s wall‑clock storyboard once the ~4 s pre‑Play problem read is included. No edit made.
 4. **Disagreement with storyboard timing, minor.** The orchestrator storyboard places the verdict at "16–20 s". The requirement budgets ≤16 s *from Play_Control*; the Story_Timeline here puts the verdict at ~11 s from Play_Control for 4 channels, leaving headroom. Kept the tighter budget; it is safer and still matches the demo feel.
 5. **Suggested steering edit (not made here):** when Expert_Mode ships, add a one‑line note to `.kiro/steering/product.md` that the landing screen is now the Guided_Story, not "Enter the ward". Out of this task's write scope.
+
+## Amendment A (product owner, 19:50 IST)
+
+This section implements requirements Amendment A (A1–A9). Where it conflicts with any earlier part of this design, this section wins.
+
+### Framing
+
+The default view is a simplified view of the real tool: real input (a chosen PhysioNet recording) → live processing (replay, per-sensor checks, engine run in the browser) → output (verdict, reasons, fault challenge, expert reveal). It is not presented as a story. Internal identifiers (`src/guided/`, `GuidedState`, `view === "guided"`, type and file names) keep `guided`; none of them reach visible text, accessible names or titles (A1.2).
+
+### Recording picker and provenance
+
+- **`src/guided/RecordPicker.tsx`**: a native `<select>` labelled "Choose a recording", listing every manifest record in manifest order. Each option shows the record id plus one chip per sensor, named by Plain_Term from `vocabulary.ts`. The picker never reads or shows `label` or `split` (A2.2). Asystole records can be selected like any other record (A7.2).
+- **Random_Control** ("Random recording"): derives a seed from the click (`event.timeStamp` mixed with `performance.now()`, hashed to a 32-bit integer) and picks `manifest[seed % n]` (A2.3). This is UI selection only. The engine's seeded RNG and `GRID_CONDITION.seed` are untouched.
+- **Provenance line** on the landing view: the record id, its sensors by Plain_Term, and "Real ICU recording, PhysioNet/Computing in Cardiology Challenge 2015" (A2.1).
+- **State.** `GuidedState.storyCase: "default" | "arrest"` is replaced by `caseId: string`, and the action `guided/switchCase` is replaced by `guided/selectRecord(id)`. Selecting a record resets the view to the landing state for that record (`step: "problem"`, `phase: 0`, `fault: null`, `expertReveal: false`, `caseStatus: "verifying"`) and loads the record lazily through `dataStore.loadRecord`. `verifyDefault` supplies only the initial `caseId` (A2.4). The Default_Case has the same markup, labels and styling as any other record, with no badge or highlight (A2.5).
+
+### Live timing
+
+- **`src/guided/liveTiming.ts`**: `timedAnalyse(key, run)` records `performance.now()` before and after the first un-memoised `analyse` / `analysePossessed` call for a key. The key is `recordId` plus the fault config (or `clean`). A module-level cache returns the first measurement for repeat calls with the same key, so the displayed N never comes from a memoised hit (A5.1).
+- **Samples analysed** is the sum of `samples.length` over the record's channels, using the faulted record when a fault is applied (A5.2).
+- **Display:** "Analysed in your browser in N ms · S samples". N and S come only from runtime measurement and record data, never from constants or stored values. A unit test checks this with a stubbed `performance.now()` and two records of different length (A5.3).
+
+### Copy changes
+
+- The landing primary control "Play the alarm" becomes **"Check this alarm"**. It still unlocks Web Audio inside the same gesture (A4.1, A4.2).
+- **"Skip to verdict"** stays (A4.3). The restart control "Replay" becomes **"Check again"** (A4.4).
+- While the replay runs, the view shows "Replaying the real 30 seconds before the alarm, at 6× speed" (A6.1).
+- No Staging_Words appear in any visible string. The Expert Mode hotkey strings `hotkeys.scene1`–`hotkeys.scene4` ("Scene N") are reworded by content, for example "1 Pulse on another sensor", "2 Every sensor silent", "3 Fault on a true alarm", "4 Results and stress test" (A1.3).
+- The Problem_Step and Story_Step wording in earlier sections is internal only and is never shown.
+
+### Real cardiac arrest step removed (A7)
+
+- The "Now watch a real cardiac arrest" control, `RealArrestControl` and the arrest Story_Case are removed (A7.1).
+- `verifyArrest` stays in `caseVerifier.ts` as a pure, tested function.
+- No UI code calls `verifyArrest`. Expert Mode's hotkey `2` (every sensor silent on a true alarm) picks the first record in manifest order whose manifest label is true, by inline scan.
+
+### Template robustness (A3)
+
+Every Explanation_Template must produce a complete sentence for every manifest record: 1–4 channels, any mix of ECG, ABP and PLETH roles, and every Decision_Rule id. When `heartRateBpm` is null the template shows "—". When there is no Alibi_Channel, the template falls back to the no-alibi wording. No slot may render as empty, "undefined", "null" or "NaN".
+
+### Correctness properties added
+
+### Property 9: No staging words (required)
+
+*For all* UI_Strings in `src/strings.ts` (every tag), and for the rendered DOM text, accessible names and titles of the default view, the text contains no Staging_Words (case-insensitive whole words) and no "step N of M" pattern.
+
+**Validates: Requirements A1.1, A1.3, A1.4**
+
+### Property 10: Templates complete for every manifest record (required)
+
+*For all* manifest records' channel combinations, all Verdicts and all Decision_Rule ids (with generated Channel_Report field values, including null heart rate and missing alibi), every filled Explanation_Template (Reason_Line, summary Annotation, Reasoning_Step sentence, Fault_Explanation, Expert_Reveal) has every slot filled and contains no empty slot, "undefined", "null" or "NaN".
+
+**Validates: Requirements A3.1, A3.2, A3.3**
+
+Property 2 (P-G2) now covers only the initial selection. Properties 1, 3–8 apply to the Selected_Record in place of the Story_Case. Both new properties run in `npm test` with fast-check (≥100 iterations) and are tagged `// Feature: guided-experience, Property N: <text>`.
+
+### Amendment A open issue
+
+- **Resolved (orchestrator decision): hotkey `2` and A7.3.** Expert Mode hotkey `2` selects the first record in manifest order whose manifest label is true, with no `verifyArrest` call. A7.3 holds as written.

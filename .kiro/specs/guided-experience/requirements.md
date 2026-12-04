@@ -319,6 +319,8 @@ Detail is left to the design, but the scope is fixed here:
 
 ### Requirement 14: Real cardiac arrest step
 
+**Withdrawn by Amendment A (A7).**
+
 **User Story:** As a viewer, I want to see Banshee keep screaming on a real cardiac arrest, so that I believe it does not silence real emergencies.
 
 **Traces to:** O2, O7, O12, D5, P (scene 2)
@@ -438,3 +440,107 @@ Detail is left to the design, but the scope is fixed here:
 3. WHEN the Preferred_Default_Id passes the Default_Check, THE Problem_Step SHALL enable the Play_Control within 3.0 s of first paint on the laptop target over a 10 Mbps connection.
 4. WHERE the `motion` library is added, THE design SHALL state its gzipped bundle size and the reason it is needed, and THE Guided_App SHALL add no other animation or UI component library.
 5. IF loading the manifest or a record fails, THEN THE Guided_App SHALL show a plain error naming what failed and SHALL keep the Expert_Mode_Control usable.
+
+## Amendment A (product owner, 19:50 IST)
+
+> "We shouldn't call it a 'guided story' bluntly, or it will look like a staged demo. It should be a simplified UI, and then a REAL input-output situation. Not faked or staged."
+
+**Precedence.** Amendment A takes precedence over any conflicting earlier criterion in this document. Where an earlier criterion conflicts (for example Requirement 1.2 "Play the alarm", Requirement 3.10 "Replay", Requirement 14), the Amendment A criterion applies.
+
+**Added glossary terms.**
+
+- **Staging_Words**: the whole words "story", "stories", "guided", "demo", "demos", "scene", "scenes", "walkthrough", "let's" and "imagine", matched case-insensitively, plus any text matching the pattern "step N of M" (N and M digits).
+- **UI_String**: a Strings_Module entry tagged as user-visible, of any tag.
+- **Recording_Picker**: the "Choose a recording" control listing every manifest record.
+- **Random_Control**: the "Random recording" button.
+- **Selected_Record**: the record currently shown and analysed; replaces Story_Case in user-facing behaviour.
+- **First_Analysis_Time**: the elapsed milliseconds, measured with `performance.now()`, around the first un-memoised Engine call for a given record and input.
+
+### Requirement A1: No staging words in visible text
+
+**User Story:** As a viewer, I want the interface to read as a working tool, so that it does not look like a staged demo.
+
+#### Acceptance Criteria
+
+1. THE Guided_App SHALL display only text free of Staging_Words, in every view including Expert_Mode.
+2. THE Guided_App SHALL keep internal identifiers (file names, types, glossary terms such as Guided_Story) out of user-visible text, accessible names and titles.
+3. THE test suite SHALL include a required test that every UI_String in `src/strings.ts` contains no Staging_Words (this covers the existing `hotkeys.scene1`-`hotkeys.scene4` strings, which must be reworded).
+4. THE test suite SHALL include a required test that the rendered DOM text, accessible names and titles of the default view contain no Staging_Words.
+
+### Requirement A2: Real input, visibly real
+
+**User Story:** As a sceptical viewer, I want to see which real recording is being analysed and to choose another, so that I know the input is not staged.
+
+#### Acceptance Criteria
+
+1. THE landing view SHALL show the Selected_Record's record id, its sensors by Plain_Term, and the text "Real ICU recording, PhysioNet/Computing in Cardiology Challenge 2015".
+2. THE Recording_Picker SHALL list every manifest record with its record id and one chip per sensor, and SHALL show no Expert_Label and no Split.
+3. WHEN the user activates the Random_Control, THE Guided_App SHALL select a manifest record using a seed taken from that click event, so that repeated clicks produce varying selections.
+4. WHEN the Guided_App loads, THE Guided_App SHALL select the runtime-verified Default_Case (Requirement 2, `a279l` preferred) as the Selected_Record.
+5. THE Guided_App SHALL present the Default_Case with the same markup, labels and styling as any other Selected_Record, with no badge, highlight or text marking the Default_Case as special.
+
+### Requirement A3: Any record works end to end
+
+**User Story:** As a sceptical viewer, I want every recording to go through the same analysis, so that I see the engine's real output, including where it disagrees with the experts.
+
+#### Acceptance Criteria
+
+1. WHEN the user selects any manifest record, THE Guided_App SHALL run the replay, monitor alarm, per-sensor checks with Annotations, verdict, reasons, Challenge_Step and Expert_Reveal for that record.
+2. THE Guided_App SHALL show the Engine's Verdict and Explanation for the Selected_Record as returned, including RETAIN verdicts on records whose Expert_Label is not asystole.
+3. FOR ALL manifest records (1-4 channels, any mix of ECG, ABP and PLETH roles) and all Decision_Rule ids, every filled Explanation_Template SHALL be a complete sentence with every slot filled and no empty, "undefined", "null" or "NaN" text (property test over the manifest's channel combinations).
+
+### Requirement A4: Control labels
+
+**User Story:** As a viewer, I want controls that describe a real action, so that the interface reads as a tool.
+
+#### Acceptance Criteria
+
+1. THE landing view SHALL label its primary control "Check this alarm", replacing "Play the alarm".
+2. WHEN the user activates "Check this alarm", THE Guided_App SHALL create or resume the Web Audio context inside the same user gesture and start the replay.
+3. THE Guided_App SHALL keep the "Skip to verdict" control (Requirement 3.9).
+4. THE Guided_App SHALL label the restart control "Check again", replacing "Replay".
+
+### Requirement A5: Live proof of analysis
+
+**User Story:** As a sceptical viewer, I want to see that the analysis ran in my browser, so that I know the result was computed, not recorded.
+
+#### Acceptance Criteria
+
+1. WHEN the verdict is shown, THE Guided_App SHALL show "Analysed in your browser in N ms" with N equal to the First_Analysis_Time for the Selected_Record and input.
+2. WHEN the verdict is shown, THE Guided_App SHALL show the number of samples analysed, computed from the Selected_Record's channels.
+3. THE Guided_App SHALL take N and the sample count only from runtime measurement and the record data, with no constant or stored value (unit test with a stubbed `performance.now()` and two records of different length).
+
+### Requirement A6: Replay label
+
+**User Story:** As a viewer, I want to know what the replay is, so that I understand it is real recorded signal.
+
+#### Acceptance Criteria
+
+1. WHILE the replay runs, THE Guided_App SHALL show the label "Replaying the real 30 seconds before the alarm, at 6× speed".
+
+### Requirement A7: Separate arrest step withdrawn
+
+**User Story:** As a viewer, I want to pick any true cardiac arrest myself, so that the arrest example is not hand-picked for me.
+
+#### Acceptance Criteria
+
+1. THE Guided_App SHALL offer no "Now watch a real cardiac arrest" control; Requirement 14 is withdrawn.
+2. THE Recording_Picker SHALL allow the user to select any manifest record whose Label is asystole.
+3. WHERE the pure `verifyArrest` function remains in the codebase, THE Guided_App SHALL make no UI call to `verifyArrest`.
+
+### Requirement A8: Challenge and expert reveal kept
+
+**User Story:** As a sceptical viewer, I want to try to fool Banshee and then check the experts, so that I can test the safety mechanism and judge it fairly.
+
+#### Acceptance Criteria
+
+1. WHEN the verdict is shown, THE Challenge_Step SHALL offer "Try to fool Banshee" with the four Guided_Faults (unplug, interference, freeze, fake heartbeat), computed by the Engine on the faulted signal (Requirements 10 and 11).
+2. THE Expert_Reveal SHALL appear only after the user activates "What did the experts say?" (Requirement 12).
+
+### Requirement A9: Remaining requirements still apply
+
+**User Story:** As the product owner, I want the rest of this spec kept, so that the amendment changes framing, not safety or quality.
+
+#### Acceptance Criteria
+
+1. THE Guided_App SHALL meet the owner's 30-second acceptance criterion and every requirement in this document that does not conflict with Requirements A1-A8.
