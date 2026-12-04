@@ -19,3 +19,6 @@ data/raw/
 
 # Cloudflare wrangler local state
 .wrangler/
+
+# TypeScript incremental build info
+tsconfig.tsbuildinfo
