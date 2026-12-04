@@ -80,8 +80,9 @@ export function AlibiReport({ recordId, label, result, revealCount, showRule, sh
         )}
       </div>
 
-      {label !== null && (
-        <footer className="case-label">{t(label ? "label.expertTrue" : "label.expertFalse")}</footer>
+      {/* The expert label is the answer key: reveal it only with the verdict, never before (demo suspense). */}
+      {label !== null && showVerdict && (
+        <footer className="case-label case-reveal">{t(label ? "label.expertTrue" : "label.expertFalse")}</footer>
       )}
     </section>
   );

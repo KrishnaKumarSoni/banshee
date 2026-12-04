@@ -128,7 +128,7 @@ All user-visible copy lives in `src/strings.ts`. Task 1.1 creates every copy key
     - Scans `src/` outside `src/engine/` for engine-only logic (metric formulas such as `tn / (tn + fp)`, beat detection, trust checks, possessions) and checks those come from `src/engine/` imports
     - _Requirements: 5.7_
 
-- [-] 4. Checkpoint: Ward works for scenes 1-2
+- [x] 4. Checkpoint: Ward works for scenes 1-2
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Possession Lab (scene 3)

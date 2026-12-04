@@ -1,0 +1,235 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for honest wording": {
+      "status": "passed",
+      "lastRunTimestamp": 1796366623977
+    },
+    "2.6 Write property test for witness class mapping": {
+      "status": "passed",
+      "lastRunTimestamp": 1796365951242
+    },
+    "2.4 Write property test for label and split invariance": {
+      "status": "passed",
+      "lastRunTimestamp": 1796366087526
+    },
+    "2.3 Write property test for the verdict banner": {
+      "status": "passed",
+      "lastRunTimestamp": 1796366091586
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the strings module and theme tokens": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365222247
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365328988
+      }
+    ],
+    "1.3 Build the app shell": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365331925
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365481771
+      }
+    ],
+    "1.4 Implement the minimal Audio_Engine": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365332722
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365481787
+      }
+    ],
+    "1.5 Build the \"Enter the ward\" screen and wire audio": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365483971
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365729402
+      }
+    ],
+    "1.2 Write property test for honest wording": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365752166
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365856334
+      }
+    ],
+    "2.1 Implement relative paths and the record store": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365752175
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365856353
+      }
+    ],
+    "2.5 Implement witness classification and the Witness_Card view model": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365752361
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365856852
+      }
+    ],
+    "1. App shell, strings, start screen and minimal audio": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365856340
+      }
+    ],
+    "2.2 Implement the engine adapter `analysis.ts`": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365879141
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365989366
+      }
+    ],
+    "2.6 Write property test for witness class mapping": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365879147
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365990270
+      }
+    ],
+    "3.2 Implement pure Monitor geometry helpers": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365879245
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796365990278
+      }
+    ],
+    "2.3 Write property test for the verdict banner": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366017426
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366129962
+      }
+    ],
+    "2.4 Write property test for label and split invariance": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366017435
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366131007
+      }
+    ],
+    "3.1 Build the Record_Picker": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366017648
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366131411
+      }
+    ],
+    "2. Ward data layer and engine adapters": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366131014
+      }
+    ],
+    "3.4 Build `MonitorCanvas`": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366151129
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366459273
+      }
+    ],
+    "3.5 Build the case-file report components": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366472037
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366636603
+      }
+    ],
+    "3.6 Build the Ward_View and the alibi check sequence": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796366645632
+      }
+    ],
+    "4. Checkpoint: Ward works for scenes 1-2": [
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796367110664
+      },
+      {
+        "executionId": "a3efeb2a-705d-4545-9032-f7b32313a0ce",
+        "chatSessionId": "sess_84815d41-3fb3-4522-a980-6001d2419448",
+        "timestamp": 1796367431379
+      }
+    ]
+  }
+}

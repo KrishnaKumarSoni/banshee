@@ -87,6 +87,14 @@ describe("AlibiReport (Req 4.4, 4.7)", () => {
     expect(s).not.toContain(bannerText("SUPPRESS"));
   });
 
+  it("keeps the expert label (the answer key) hidden until the verdict is shown", () => {
+    for (const label of [true, false]) {
+      const before = report({ label, revealCount: 2, showRule: true, showVerdict: false });
+      expect(before).not.toContain("Expert label");
+      expect(report({ label, showVerdict: true })).toContain("Expert label");
+    }
+  });
+
   it("shows the true asystole expert label", () => {
     expect(report({ label: true })).toContain("Expert label: true asystole");
   });
