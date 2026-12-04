@@ -16,3 +16,6 @@ data/raw/
 
 # OS
 .DS_Store
+
+# Cloudflare wrangler local state
+.wrangler/

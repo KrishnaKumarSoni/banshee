@@ -1,0 +1,10 @@
+// Cloudflare Workers static-assets deploy of the Vite build (no server code).
+// Deploy: npm run build && npx wrangler deploy
+{
+  "name": "banshee",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
